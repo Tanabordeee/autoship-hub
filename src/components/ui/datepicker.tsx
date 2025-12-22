@@ -1,0 +1,48 @@
+import * as React from "react"
+import { ChevronDownIcon } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import { Label } from "@/components/ui/label"
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
+
+export interface DatePickerProps {
+    date: Date | undefined;
+    setDate: (date: Date | undefined) => void;
+}
+
+export function Calendar22({ date, setDate }: DatePickerProps) {
+    const [open, setOpen] = React.useState(false)
+
+    return (
+        <div className="flex flex-col gap-3">
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <Button
+                        variant="outline"
+                        id="date"
+                        className={`w-full justify-between font-normal ${!date && "text-muted-foreground"}`}
+                    >
+                        {date ? date.toLocaleDateString() : "Select date"}
+                        <ChevronDownIcon className="ml-2 h-4 w-4 opacity-50" />
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={(newDate) => {
+                            setDate(newDate)
+                            setOpen(false)
+                        }}
+                        initialFocus
+                    />
+                </PopoverContent>
+            </Popover>
+        </div>
+    )
+}

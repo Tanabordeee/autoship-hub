@@ -45,8 +45,8 @@ export interface Product {
 export interface ProformaInvoice {
   id: string;
   date: string;
-  customerName: string;
-  location: string;
+  consignee: string;
+  notifyParty: string;
   shipper: string;
   totalPrice: number;
   products: Product[];

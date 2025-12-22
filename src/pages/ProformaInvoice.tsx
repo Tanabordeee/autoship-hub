@@ -8,7 +8,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2, FileDown, Check, X } from 'lucide-react';
 import { Product, ProformaInvoice as PIType } from '@/types';
-
+import { Textarea } from '@/components/ui/textarea';
+import { Calendar22 } from '@/components/ui/datepicker';
 export default function ProformaInvoice() {
   const { toast } = useToast();
   const [invoices, setInvoices] = useState<PIType[]>(() => {
@@ -17,11 +18,19 @@ export default function ProformaInvoice() {
   });
 
   const [formData, setFormData] = useState({
-    customerName: '',
-    location: '',
+    consignee: '',
+    notifyParty: '',
     shipper: '',
+    proformaid: '',
+    date: '',
   });
 
+  /*
+    Omit คืออะไร?
+    Omit<T, K>
+    สร้าง type ใหม่จาก T
+    ตัด key ออก เช่นอันนี้ตัด id ออก
+  */
   const [products, setProducts] = useState<Omit<Product, 'id'>[]>([
     { description: '', unit: '', amountUSD: 0, unitPrice: 0 }
   ]);
@@ -48,12 +57,12 @@ export default function ProformaInvoice() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const newInvoice: PIType = {
       id: `PI-${Date.now()}`,
       date: new Date().toISOString().split('T')[0],
-      customerName: formData.customerName,
-      location: formData.location,
+      consignee: formData.consignee,
+      notifyParty: formData.notifyParty,
       shipper: formData.shipper,
       totalPrice: calculateTotal(),
       products: products.map((p, i) => ({ ...p, id: `PROD-${i}-${Date.now()}` })),
@@ -70,15 +79,15 @@ export default function ProformaInvoice() {
     });
 
     // Reset form
-    setFormData({ customerName: '', location: '', shipper: '' });
+    setFormData({ consignee: '', notifyParty: '', shipper: '', proformaid: '', date: '' });
     setProducts([{ description: '', unit: '', amountUSD: 0, unitPrice: 0 }]);
   };
 
   const handleAction = (id: string, action: 'accept' | 'reject') => {
-    const updated = invoices.map(inv => 
+    const updated = invoices.map(inv =>
       inv.id === id ? { ...inv, status: action === 'accept' ? 'accepted' : 'rejected' } : inv
     ) as PIType[];
-    
+
     setInvoices(updated);
     localStorage.setItem('pap_proforma_invoices', JSON.stringify(updated));
 
@@ -104,36 +113,59 @@ export default function ProformaInvoice() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="space-y-2">
-                  <Label htmlFor="customerName">Customer Name</Label>
-                  <Input
-                    id="customerName"
-                    value={formData.customerName}
-                    onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                    required
-                  />
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="customerName">CONSIGNEE</Label>
+                    <Textarea
+                      id="customerName"
+                      value={formData.consignee}
+                      onChange={(e) => setFormData({ ...formData, consignee: e.target.value })}
+                      className="resize-none min-h-[100px]"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="location">NOTIFY PARTY</Label>
+                    <Textarea
+                      id="location"
+                      value={formData.notifyParty}
+                      onChange={(e) => setFormData({ ...formData, notifyParty: e.target.value })}
+                      className="resize-none min-h-[100px]"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="shipper">SHIPPER & BENEFICIARY</Label>
+                    <Textarea
+                      id="shipper"
+                      value={formData.shipper}
+                      onChange={(e) => setFormData({ ...formData, shipper: e.target.value })}
+                      className="resize-none min-h-[100px]"
+                      required
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="location">Location</Label>
-                  <Input
-                    id="location"
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="shipper">Shipper</Label>
-                  <Input
-                    id="shipper"
-                    value={formData.shipper}
-                    onChange={(e) => setFormData({ ...formData, shipper: e.target.value })}
-                    required
-                  />
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="proformaid">PRO-FORMA INVOICE ID</Label>
+                    <Input
+                      id="proformaid"
+                      value={formData.proformaid}
+                      onChange={(e) => setFormData({ ...formData, proformaid: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="date">DATE</Label>
+                    <Calendar22
+                      date={formData.date ? new Date(formData.date) : undefined}
+                      setDate={(date) => setFormData({ ...formData, date: date ? date.toISOString() : '' })}
+                    />
+                  </div>
                 </div>
               </div>
-
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <Label>Products</Label>
@@ -142,7 +174,7 @@ export default function ProformaInvoice() {
                     Add Product
                   </Button>
                 </div>
-                
+
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -249,15 +281,14 @@ export default function ProformaInvoice() {
                     <TableRow key={invoice.id}>
                       <TableCell className="font-medium">{invoice.id}</TableCell>
                       <TableCell>{invoice.date}</TableCell>
-                      <TableCell>{invoice.customerName}</TableCell>
-                      <TableCell>{invoice.location}</TableCell>
+                      <TableCell>{invoice.consignee}</TableCell>
+                      <TableCell>{invoice.notifyParty}</TableCell>
                       <TableCell>${invoice.totalPrice.toLocaleString()}</TableCell>
                       <TableCell>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          invoice.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${invoice.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                           invoice.status === 'accepted' ? 'bg-green-100 text-green-800' :
-                          'bg-red-100 text-red-800'
-                        }`}>
+                            'bg-red-100 text-red-800'
+                          }`}>
                           {invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
                         </span>
                       </TableCell>
