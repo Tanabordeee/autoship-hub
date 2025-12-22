@@ -21,7 +21,7 @@ export default function Login() {
     setIsLoading(true);
 
     const success = await login(email, password);
-    
+
     if (success) {
       toast({
         title: 'Login successful',
@@ -35,7 +35,7 @@ export default function Login() {
         variant: 'destructive',
       });
     }
-    
+
     setIsLoading(false);
   };
 
@@ -53,8 +53,8 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="p-3 bg-primary rounded-lg">
-            <Car className="h-8 w-8 text-primary-foreground" />
+          <div className="p-3 rounded-lg">
+            <img src="/logopap.png" alt="" className="w-20 h-20" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">PAP-AutoTrading</h1>
@@ -104,22 +104,22 @@ export default function Login() {
                 Demo accounts (password: demo123)
               </p>
               <div className="flex flex-col gap-2">
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="w-full"
                   onClick={() => handleDemoLogin('sale')}
                 >
                   Login as Sale
                 </Button>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="w-full"
                   onClick={() => handleDemoLogin('audit')}
                 >
                   Login as Audit
                 </Button>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   className="w-full"
                   onClick={() => handleDemoLogin('admin')}
                 >
