@@ -26,13 +26,6 @@ export default function CommercialInvoice() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 p-4 bg-accent/50 rounded-lg">
-              <AlertCircle className="h-5 w-5 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                Note: To enable full functionality, please enable Cloud backend.
-              </p>
-            </div>
-
             <Button className="w-full" disabled>
               Generate Commercial Invoice
             </Button>
