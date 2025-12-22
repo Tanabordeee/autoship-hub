@@ -1,0 +1,297 @@
+import { useState } from 'react';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useToast } from '@/hooks/use-toast';
+import { Plus, Trash2, FileDown, Check, X } from 'lucide-react';
+import { Product, ProformaInvoice as PIType } from '@/types';
+
+export default function ProformaInvoice() {
+  const { toast } = useToast();
+  const [invoices, setInvoices] = useState<PIType[]>(() => {
+    const stored = localStorage.getItem('pap_proforma_invoices');
+    return stored ? JSON.parse(stored) : [];
+  });
+
+  const [formData, setFormData] = useState({
+    customerName: '',
+    location: '',
+    shipper: '',
+  });
+
+  const [products, setProducts] = useState<Omit<Product, 'id'>[]>([
+    { description: '', unit: '', amountUSD: 0, unitPrice: 0 }
+  ]);
+
+  const addProduct = () => {
+    setProducts([...products, { description: '', unit: '', amountUSD: 0, unitPrice: 0 }]);
+  };
+
+  const removeProduct = (index: number) => {
+    if (products.length > 1) {
+      setProducts(products.filter((_, i) => i !== index));
+    }
+  };
+
+  const updateProduct = (index: number, field: keyof Omit<Product, 'id'>, value: string | number) => {
+    const updated = [...products];
+    updated[index] = { ...updated[index], [field]: value };
+    setProducts(updated);
+  };
+
+  const calculateTotal = () => {
+    return products.reduce((sum, p) => sum + (p.amountUSD * p.unitPrice), 0);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const newInvoice: PIType = {
+      id: `PI-${Date.now()}`,
+      date: new Date().toISOString().split('T')[0],
+      customerName: formData.customerName,
+      location: formData.location,
+      shipper: formData.shipper,
+      totalPrice: calculateTotal(),
+      products: products.map((p, i) => ({ ...p, id: `PROD-${i}-${Date.now()}` })),
+      status: 'pending',
+    };
+
+    const updatedInvoices = [...invoices, newInvoice];
+    setInvoices(updatedInvoices);
+    localStorage.setItem('pap_proforma_invoices', JSON.stringify(updatedInvoices));
+
+    toast({
+      title: 'Invoice Created',
+      description: `Pro-forma Invoice ${newInvoice.id} has been created`,
+    });
+
+    // Reset form
+    setFormData({ customerName: '', location: '', shipper: '' });
+    setProducts([{ description: '', unit: '', amountUSD: 0, unitPrice: 0 }]);
+  };
+
+  const handleAction = (id: string, action: 'accept' | 'reject') => {
+    const updated = invoices.map(inv => 
+      inv.id === id ? { ...inv, status: action === 'accept' ? 'accepted' : 'rejected' } : inv
+    ) as PIType[];
+    
+    setInvoices(updated);
+    localStorage.setItem('pap_proforma_invoices', JSON.stringify(updated));
+
+    toast({
+      title: action === 'accept' ? 'Invoice Accepted' : 'Invoice Rejected',
+      description: `Pro-forma Invoice ${id} has been ${action === 'accept' ? 'accepted and sent for processing' : 'rejected'}`,
+      variant: action === 'reject' ? 'destructive' : 'default',
+    });
+  };
+
+  return (
+    <AppLayout allowedRoles={['sale', 'admin']}>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Pro-forma Invoice</h1>
+          <p className="text-muted-foreground">Create and manage pro-forma invoices</p>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Create New Invoice</CardTitle>
+            <CardDescription>Fill in the details to generate a pro-forma invoice</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="customerName">Customer Name</Label>
+                  <Input
+                    id="customerName"
+                    value={formData.customerName}
+                    onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="location">Location</Label>
+                  <Input
+                    id="location"
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="shipper">Shipper</Label>
+                  <Input
+                    id="shipper"
+                    value={formData.shipper}
+                    onChange={(e) => setFormData({ ...formData, shipper: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label>Products</Label>
+                  <Button type="button" variant="outline" size="sm" onClick={addProduct}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Product
+                  </Button>
+                </div>
+                
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Description</TableHead>
+                      <TableHead>Unit</TableHead>
+                      <TableHead>Amount (USD)</TableHead>
+                      <TableHead>Unit Price</TableHead>
+                      <TableHead>Total</TableHead>
+                      <TableHead className="w-10"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {products.map((product, index) => (
+                      <TableRow key={index}>
+                        <TableCell>
+                          <Input
+                            value={product.description}
+                            onChange={(e) => updateProduct(index, 'description', e.target.value)}
+                            placeholder="Product description"
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Input
+                            value={product.unit}
+                            onChange={(e) => updateProduct(index, 'unit', e.target.value)}
+                            placeholder="Unit"
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Input
+                            type="number"
+                            value={product.amountUSD}
+                            onChange={(e) => updateProduct(index, 'amountUSD', parseFloat(e.target.value) || 0)}
+                          />
+                        </TableCell>
+                        <TableCell>
+                          <Input
+                            type="number"
+                            value={product.unitPrice}
+                            onChange={(e) => updateProduct(index, 'unitPrice', parseFloat(e.target.value) || 0)}
+                          />
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          ${(product.amountUSD * product.unitPrice).toLocaleString()}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeProduct(index)}
+                            disabled={products.length === 1}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+
+                <div className="flex justify-end">
+                  <div className="text-right">
+                    <p className="text-sm text-muted-foreground">Total Amount</p>
+                    <p className="text-2xl font-bold">${calculateTotal().toLocaleString()}</p>
+                  </div>
+                </div>
+              </div>
+
+              <Button type="submit" className="w-full">
+                Create Pro-forma Invoice
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Invoice List</CardTitle>
+            <CardDescription>Manage your created invoices</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Invoice ID</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Location</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {invoices.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center text-muted-foreground">
+                      No invoices created yet
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  invoices.map((invoice) => (
+                    <TableRow key={invoice.id}>
+                      <TableCell className="font-medium">{invoice.id}</TableCell>
+                      <TableCell>{invoice.date}</TableCell>
+                      <TableCell>{invoice.customerName}</TableCell>
+                      <TableCell>{invoice.location}</TableCell>
+                      <TableCell>${invoice.totalPrice.toLocaleString()}</TableCell>
+                      <TableCell>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          invoice.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                          invoice.status === 'accepted' ? 'bg-green-100 text-green-800' :
+                          'bg-red-100 text-red-800'
+                        }`}>
+                          {invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        {invoice.status === 'pending' && (
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleAction(invoice.id, 'accept')}
+                            >
+                              <Check className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleAction(invoice.id, 'reject')}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                            <Button size="sm" variant="outline">
+                              <FileDown className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    </AppLayout>
+  );
+}
