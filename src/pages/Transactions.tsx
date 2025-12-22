@@ -26,7 +26,6 @@ const mockTransactions = [
   { id: 'TRX-002', createdAt: '2024-01-14', status: 'in_progress', currentProcess: 'booking', customer: 'Global Auto Co.' },
   { id: 'TRX-003', createdAt: '2024-01-13', status: 'in_progress', currentProcess: 'bl_check', customer: 'Pacific Trading' },
   { id: 'TRX-004', createdAt: '2024-01-12', status: 'completed', currentProcess: 'bencer', customer: 'Euro Cars GmbH' },
-  { id: 'TRX-005', createdAt: '2024-01-11', status: 'pending', currentProcess: 'proforma_invoice', customer: 'Asia Auto Import' },
   { id: 'TRX-006', createdAt: '2024-01-10', status: 'rejected', currentProcess: 'lc_check', customer: 'North Star Motors' },
 ];
 
@@ -91,7 +90,6 @@ export default function Transactions() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
                   <SelectItem value="in_progress">In Progress</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
                   <SelectItem value="rejected">Rejected</SelectItem>
