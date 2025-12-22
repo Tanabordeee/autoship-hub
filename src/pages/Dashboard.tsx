@@ -7,7 +7,6 @@ export default function Dashboard() {
   const { user } = useAuth();
 
   const stats = [
-    { title: 'Pending Tasks', value: '12', icon: Clock, color: 'text-yellow-600' },
     { title: 'Completed', value: '48', icon: CheckCircle, color: 'text-green-600' },
     { title: 'Rejected', value: '3', icon: XCircle, color: 'text-destructive' },
     { title: 'In Progress', value: '7', icon: AlertCircle, color: 'text-blue-600' },
@@ -32,7 +31,7 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {stats.map((stat) => (
             <Card key={stat.title}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -48,53 +47,7 @@ export default function Dashboard() {
           ))}
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-              <CardDescription>Common tasks for your role</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-3">
-              {user?.role === 'sale' && (
-                <>
-                  <QuickAction 
-                    icon={FileText} 
-                    title="Create Pro-forma Invoice" 
-                    description="Generate a new invoice for customers"
-                  />
-                </>
-              )}
-              {user?.role === 'audit' && (
-                <>
-                  <QuickAction 
-                    icon={FileCheck} 
-                    title="Check LC Documents" 
-                    description="Review and verify LC documents"
-                  />
-                  <QuickAction 
-                    icon={Ship} 
-                    title="Process Booking" 
-                    description="Handle container booking documents"
-                  />
-                  <QuickAction 
-                    icon={Car} 
-                    title="Vehicle Registration" 
-                    description="Extract vehicle registration data"
-                  />
-                </>
-              )}
-              {user?.role === 'admin' && (
-                <>
-                  <QuickAction 
-                    icon={FileText} 
-                    title="View Analytics" 
-                    description="Sales performance and predictions"
-                  />
-                </>
-              )}
-            </CardContent>
-          </Card>
-
+        <div className="grid gap-6 md:grid-cols">
           <Card>
             <CardHeader>
               <CardTitle>Recent Transactions</CardTitle>
@@ -103,8 +56,8 @@ export default function Dashboard() {
             <CardContent>
               <div className="space-y-3">
                 {recentTransactions.map((trx) => (
-                  <div 
-                    key={trx.id} 
+                  <div
+                    key={trx.id}
                     className="flex items-center justify-between p-3 border border-border rounded-lg"
                   >
                     <div>
@@ -126,13 +79,13 @@ export default function Dashboard() {
   );
 }
 
-function QuickAction({ 
-  icon: Icon, 
-  title, 
-  description 
-}: { 
-  icon: React.ElementType; 
-  title: string; 
+function QuickAction({
+  icon: Icon,
+  title,
+  description
+}: {
+  icon: React.ElementType;
+  title: string;
   description: string;
 }) {
   return (
