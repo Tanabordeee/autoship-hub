@@ -70,8 +70,8 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="border-b border-sidebar-border p-4">
         <Link to="/dashboard" className="flex items-center gap-3">
-          <div className="p-2 bg-sidebar-primary rounded-lg">
-            <Car className="h-5 w-5 text-sidebar-primary-foreground" />
+          <div className="p-2 rounded-lg">
+            <img src="/logopap.png" alt="Logo" className="h-5 w-5" />
           </div>
           <div>
             <h1 className="font-bold text-sidebar-foreground">PAP-AutoTrading</h1>
@@ -79,7 +79,7 @@ export function AppSidebar() {
           </div>
         </Link>
       </SidebarHeader>
-      
+
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
@@ -87,8 +87,8 @@ export function AppSidebar() {
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton 
-                    asChild 
+                  <SidebarMenuButton
+                    asChild
                     isActive={location.pathname === item.url}
                   >
                     <Link to={item.url}>
@@ -115,9 +115,9 @@ export function AppSidebar() {
             <p className="text-xs text-muted-foreground truncate">{user.email}</p>
           </div>
         </div>
-        <Button 
-          variant="outline" 
-          size="sm" 
+        <Button
+          variant="outline"
+          size="sm"
           className="w-full"
           onClick={logout}
         >
