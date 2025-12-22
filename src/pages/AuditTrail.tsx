@@ -23,8 +23,8 @@ export default function AuditTrail() {
 
   const filteredLogs = mockAuditLogs.filter(log => {
     const matchesSearch = log.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          log.details.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          log.entityId.toLowerCase().includes(searchTerm.toLowerCase());
+      log.details.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      log.entityId.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesAction = actionFilter === 'all' || log.action === actionFilter;
     return matchesSearch && matchesAction;
   });
@@ -115,17 +115,6 @@ export default function AuditTrail() {
                 )}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-2 p-4 bg-accent/50 rounded-lg">
-              <AlertCircle className="h-5 w-5 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                Note: Showing mock data. Enable Cloud backend for real-time audit trail logging.
-              </p>
-            </div>
           </CardContent>
         </Card>
       </div>

@@ -29,9 +29,9 @@ export default function UserManagement() {
 
   const handleSave = () => {
     let updatedUsers: User[];
-    
+
     if (editingUser) {
-      updatedUsers = users.map(u => 
+      updatedUsers = users.map(u =>
         u.id === editingUser.id ? { ...u, ...formData } : u
       );
       toast({ title: 'User Updated', description: `${formData.name} has been updated` });
@@ -170,17 +170,6 @@ export default function UserManagement() {
                 ))}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-2 p-4 bg-accent/50 rounded-lg">
-              <AlertCircle className="h-5 w-5 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                Note: Users are stored locally. Enable Cloud backend for persistent user management with authentication.
-              </p>
-            </div>
           </CardContent>
         </Card>
       </div>
