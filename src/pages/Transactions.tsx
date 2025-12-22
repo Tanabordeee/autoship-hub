@@ -36,7 +36,7 @@ export default function Transactions() {
 
   const filteredTransactions = mockTransactions.filter(trx => {
     const matchesSearch = trx.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          trx.customer.toLowerCase().includes(searchTerm.toLowerCase());
+      trx.customer.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || trx.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -128,7 +128,7 @@ export default function Transactions() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-                            <div 
+                            <div
                               className="h-full bg-primary transition-all"
                               style={{ width: `${getProgressPercentage(trx.currentProcess)}%` }}
                             />
@@ -143,28 +143,6 @@ export default function Transactions() {
                 )}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Workflow Steps</CardTitle>
-            <CardDescription>Overview of the complete transaction workflow</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {processSteps.map((step, index) => (
-                <div key={step.key} className="flex items-center">
-                  <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-lg">
-                    <span className="text-xs font-medium text-muted-foreground">{step.order}</span>
-                    <span className="text-sm">{step.label}</span>
-                  </div>
-                  {index < processSteps.length - 1 && (
-                    <div className="w-4 h-px bg-border mx-1" />
-                  )}
-                </div>
-              ))}
-            </div>
           </CardContent>
         </Card>
       </div>
