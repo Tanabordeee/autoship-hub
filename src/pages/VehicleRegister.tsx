@@ -55,7 +55,7 @@ export default function VehicleRegister() {
             <div className="flex items-center gap-2 p-4 bg-accent/50 rounded-lg">
               <AlertCircle className="h-5 w-5 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                Note: To enable AI-powered document extraction, please enable Cloud backend.
+                Note : กรุณาตรวจสอบก่อนกดยืนยัน
               </p>
             </div>
           </CardContent>
