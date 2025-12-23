@@ -29,6 +29,7 @@ export default function SIGeneration() {
             <Button className="w-full" disabled>
               Generate SI
             </Button>
+            <Button className='w-full'>ยืนยัน</Button>
           </CardContent>
         </Card>
       </div>

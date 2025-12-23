@@ -29,6 +29,7 @@ export default function CommercialInvoice() {
             <Button className="w-full" disabled>
               Generate Commercial Invoice
             </Button>
+            <Button className='w-full'>ยืนยัน</Button>
           </CardContent>
         </Card>
       </div>

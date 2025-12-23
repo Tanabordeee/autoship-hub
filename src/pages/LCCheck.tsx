@@ -51,7 +51,7 @@ export default function LCCheck() {
                 <Button>Extract Data</Button>
               </div>
             )}
-
+            <Button className='w-full'>ยืนยัน</Button>
             <div className="flex items-center gap-2 p-4 bg-accent/50 rounded-lg">
               <AlertCircle className="h-5 w-5 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">

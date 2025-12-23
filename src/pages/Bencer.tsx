@@ -29,6 +29,7 @@ export default function Bencer() {
             <Button className="w-full" disabled>
               Generate Bencer
             </Button>
+            <Button className='w-full'>ยืนยัน</Button>
           </CardContent>
         </Card>
       </div>
