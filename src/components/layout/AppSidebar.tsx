@@ -58,9 +58,38 @@ const menuItems = {
   ],
 };
 
+import { useProcess } from '@/contexts/ProcessContext';
+
+const PROCESS_URL_MAP: Record<string, string> = {
+  lc_check: '/lc-check',
+  booking: '/booking',
+  bl_check: '/bl-check',
+  bencer: '/bencer',
+  pi: '/pi',
+  vehicle_register: '/vehicle-register',
+  si_generation: '/si-generation',
+  bv_check: '/bv-check',
+  insurance_check: '/insurance-check',
+  commercial_invoice: '/commercial-invoice', // Added based on Sidebar item
+};
+
+const PROCESS_ORDER = [
+  'pi',
+  'lc_check',
+  'booking',
+  'vehicle_register',
+  'si_generation',
+  'bl_check',
+  'bv_check',
+  'insurance_check',
+  'commercial_invoice',
+  'bencer',
+];
+
 export function AppSidebar() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const { activeProcess } = useProcess();
 
   if (!user) return null;
 
@@ -85,19 +114,44 @@ export function AppSidebar() {
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={location.pathname === item.url}
-                  >
-                    <Link to={item.url}>
-                      <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {items.map((item) => {
+                const isAudit = user.role === 'audit';
+                const isDashboard = item.title === 'Dashboard';
+
+                // Find the process key for this item URL
+                const itemProcessKey = Object.keys(PROCESS_URL_MAP).find(key => PROCESS_URL_MAP[key] === item.url);
+
+                // Calculate indices
+                const activeIndex = activeProcess ? PROCESS_ORDER.indexOf(activeProcess) : -1;
+                const itemIndex = itemProcessKey ? PROCESS_ORDER.indexOf(itemProcessKey) : -1;
+
+                // Allow if:
+                // 1. Not an audit user (admin/sale can see everything)
+                // 2. It's the dashboard
+                // 3. We have an active process AND this item is part of the sequence AND it's <= active step
+                const isProcessUnlocked = activeIndex !== -1 && itemIndex !== -1 && itemIndex <= activeIndex;
+
+                // 4. It's 'My Transactions'
+                const isTransactions = item.title === 'My Transactions';
+
+                const isAllowed = !isAudit || isDashboard || isTransactions || isProcessUnlocked;
+                const isDisabled = !isAllowed;
+
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={location.pathname === item.url}
+                      className={isDisabled ? 'pointer-events-none opacity-50' : ''}
+                    >
+                      <Link to={item.url}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

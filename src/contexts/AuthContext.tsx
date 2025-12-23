@@ -15,6 +15,7 @@ const MOCK_USERS: User[] = [
   { id: '1', name: 'Sale User', email: 'sale@pap-auto.com', role: 'sale' },
   { id: '2', name: 'Audit User', email: 'audit@pap-auto.com', role: 'audit' },
   { id: '3', name: 'Admin User', email: 'admin@pap-auto.com', role: 'admin' },
+  { id: '4', name: 'Audit User2', email: 'audit2@pap-auto.com', role: 'audit' },
 ];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -33,9 +34,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string): Promise<boolean> => {
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 500));
-    
+
     const foundUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
-    
+
     if (foundUser && password === 'demo123') {
       setUser(foundUser);
       localStorage.setItem('pap_user', JSON.stringify(foundUser));
