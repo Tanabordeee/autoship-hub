@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 
 const menuItems = {
-  sale: [
+  pi_creator: [
     { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
     { title: 'Pro-forma Invoice', url: '/proforma-invoice', icon: FileText },
     { title: 'My Transactions', url: '/transactions', icon: ClipboardList },

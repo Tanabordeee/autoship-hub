@@ -2,6 +2,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FileOutput, AlertCircle } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 export default function SIGeneration() {
   return (

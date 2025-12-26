@@ -99,7 +99,7 @@ export default function ProformaInvoice() {
   };
 
   return (
-    <AppLayout allowedRoles={['sale', 'admin']}>
+    <AppLayout allowedRoles={['pi_creator', 'admin']}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Pro-forma Invoice</h1>

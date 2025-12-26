@@ -39,9 +39,9 @@ export default function Login() {
     setIsLoading(false);
   };
 
-  const handleDemoLogin = async (role: 'sale' | 'audit' | 'admin') => {
+  const handleDemoLogin = async (role: 'pi_creator' | 'audit' | 'admin') => {
     const emails = {
-      sale: 'sale@pap-auto.com',
+      pi_creator: 'pi_creator@pap-auto.com',
       audit: 'audit@pap-auto.com',
       admin: 'admin@pap-auto.com',
     };
@@ -107,9 +107,9 @@ export default function Login() {
                 <Button
                   variant="outline"
                   className="w-full"
-                  onClick={() => handleDemoLogin('sale')}
+                  onClick={() => handleDemoLogin('pi_creator')}
                 >
-                  Login as Sale
+                  Login as pi_creator
                 </Button>
                 <Button
                   variant="outline"
