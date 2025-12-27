@@ -3,6 +3,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Swal from "sweetalert2";
 import {
   Card,
   CardContent,
@@ -129,10 +130,93 @@ export default function ProformaInvoice() {
     setProducts([{ description: "", unit: "", amountUSD: 0, unitPrice: 0 }]);
   };
 
-  const handleAction = (id: string, action: "accept" | "reject") => {
+  const handleAction = async (id: string, action: "accept" | "reject") => {
+    // 🔴 กรณี Reject → ทำเหมือนเดิม
+    if (action === "reject") {
+      const updated = invoices.map((inv) =>
+        inv.id === id ? { ...inv, status: "rejected" } : inv
+      ) as PIType[];
+
+      setInvoices(updated);
+      localStorage.setItem("pap_proforma_invoices", JSON.stringify(updated));
+
+      toast({
+        title: "Invoice Rejected",
+        description: `Pro-forma Invoice ${id} has been rejected`,
+        variant: "destructive",
+      });
+
+      return;
+    }
+
+    // 🟢 กรณี Accept → เปิด Swal ให้เลือก approver
+    const { value } = await Swal.fire({
+      title: "Approve Pro-forma Invoice",
+      html: `
+      <div style="display:flex; flex-direction:column;">
+      <label class="swal2-label">PI Approver <span style="color:red">*</span></label>
+      <select id="piApprover" class="swal2-select"   style="
+    background-color: #f9fafb;
+    border: 1px solid #d1d5db;
+    color: #111827;
+  ">
+        <option value="">Select PI Approver</option>
+        <option value="alice">Alice</option>
+        <option value="bob">Bob</option>
+      </select>
+      </div>
+
+      <div style="margin-top:15px">
+        <label class="swal2-label">
+        Customer Approver (optional)
+      </label>
+      <select id="customerApprover" class="swal2-select"
+      style="
+    background-color: #f9fafb;
+    border: 1px solid #d1d5db;
+    color: #111827;
+  ">
+        <option value="">Optional</option>
+        <option value="customer_a">Customer A</option>
+        <option value="customer_b">Customer B</option>
+      </select>
+      </div>
+    `,
+      showCancelButton: true,
+      focusConfirm: false,
+      preConfirm: () => {
+        const piApprover = (
+          document.getElementById("piApprover") as HTMLSelectElement
+        )?.value;
+
+        const customerApprover = (
+          document.getElementById("customerApprover") as HTMLSelectElement
+        )?.value;
+
+        if (!piApprover) {
+          Swal.showValidationMessage("PI Approver is required");
+          return;
+        }
+
+        return {
+          piApprover,
+          customerApprover,
+        };
+      },
+    });
+
+    // ถ้ากด cancel
+    if (!value) return;
+
+    // ✅ Update invoice
     const updated = invoices.map((inv) =>
       inv.id === id
-        ? { ...inv, status: action === "accept" ? "accepted" : "rejected" }
+        ? {
+            ...inv,
+            status: "accepted",
+            piApprover: value.piApprover,
+            customerApprover: value.customerApprover || undefined,
+          }
         : inv
     ) as PIType[];
 
@@ -140,11 +224,8 @@ export default function ProformaInvoice() {
     localStorage.setItem("pap_proforma_invoices", JSON.stringify(updated));
 
     toast({
-      title: action === "accept" ? "Invoice Accepted" : "Invoice Rejected",
-      description: `Pro-forma Invoice ${id} has been ${
-        action === "accept" ? "accepted and sent for processing" : "rejected"
-      }`,
-      variant: action === "reject" ? "destructive" : "default",
+      title: "Invoice Accepted",
+      description: `PI ${id} approved by ${value.piApprover}`,
     });
   };
 
