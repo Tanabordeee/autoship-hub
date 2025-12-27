@@ -212,11 +212,11 @@ export default function ProformaInvoice() {
     const updated = invoices.map((inv) =>
       inv.id === id
         ? {
-            ...inv,
-            status: "accepted",
-            piApprover: value.piApprover,
-            customerApprover: value.customerApprover || undefined,
-          }
+          ...inv,
+          status: "accepted",
+          piApprover: value.piApprover,
+          customerApprover: value.customerApprover || undefined,
+        }
         : inv
     ) as PIType[];
 
@@ -578,13 +578,12 @@ export default function ProformaInvoice() {
                       </TableCell>
                       <TableCell>
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            invoice.status === "pending"
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${invoice.status === "pending"
                               ? "bg-yellow-100 text-yellow-800"
                               : invoice.status === "accepted"
-                              ? "bg-green-100 text-green-800"
-                              : "bg-red-100 text-red-800"
-                          }`}
+                                ? "bg-green-100 text-green-800"
+                                : "bg-red-100 text-red-800"
+                            }`}
                         >
                           {invoice.status.charAt(0).toUpperCase() +
                             invoice.status.slice(1)}
