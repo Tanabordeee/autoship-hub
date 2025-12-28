@@ -73,7 +73,6 @@ export interface ProformaInvoice {
 }
 
 // LC Document
-// LC Document
 export interface LCDocumentItem {
   item_no: number;
   doc_type: string;
@@ -117,13 +116,33 @@ export interface LCDocument {
 }
 
 // Booking
-export interface Booking {
+export interface BookingType {
   id: string;
-  carrier: string;
-  placeOfReceipt: string;
-  portOfLoading: string;
-  feeder: string;
-  etd: string;
+  at_before:string;
+  booking_no:string;
+  date:Date;
+  user_id?:string;
+  cut_off_vgm:Date;
+  cut_off_si:Date;
+  name:string;
+  etd:Date;
+  fob_at_quantities:string;
+  consignee:string;
+  return_date:Date;
+  cy_date:Date;
+  cy_at:string;
+  carrier:string;
+  closing_date:Date;
+  port_of_disch:string;
+  shipper:string;
+  port_of_del:string;
+  return_yard:string;
+  port_of_loading:string;
+  eta_dest:Date;
+  feeder:string;
+  place_of_rec:string;
+  paperless_code:string;
+  lc_id:string;
 }
 
 // Vehicle Register
