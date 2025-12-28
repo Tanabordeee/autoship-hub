@@ -222,5 +222,26 @@ export interface BVType{
   bv_ref_no:string;
   lc_id?:string;
   version:number;
-  
+}
+
+export interface InsuranceType{
+  name:string;
+  vessel:string;
+  name_of_insured:string;
+  on_or_about:string;
+  special_condition_and_warranties:string;
+  additional_conditional:string;
+  color:string;
+  year:string;
+  port_of_discharge:string;
+  hs_code:string;
+  chassis_no:string;
+  engine:string;
+  lc_number:string;
+  date_of_issue:string;
+  date:string;
+  commercial_bank:string;
+  certify_vehicle:string;
+  per_commercial_invoice_no:string;
+
 }
