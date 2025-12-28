@@ -9,7 +9,7 @@ export interface User {
 }
 
 // Transaction status
-export type TransactionStatus = 'pending' | 'in_progress' | 'completed' | 'rejected';
+export type TransactionStatus = 'in_progress' | 'completed' | 'rejected';
 
 export type ProcessStep = 
   | 'proforma_invoice'
@@ -36,12 +36,19 @@ export interface Transaction {
 // Pro-forma Invoice
 export interface Product {
   id: string;
-  description: string;
-  unit: string;
-  amountUSD: number;
-  unitPrice: number;
+  year:string;
+  chassis:string;
+  unit_price:number;
 }
-
+export interface PiItems{
+  id:string;
+  unit_price:number;
+  amount_in_usd:number;
+  description:string;
+  item_no:number;
+  unit:number;
+  pi_id:string;
+}
 export interface ProformaInvoice {
   id: string;
   date: string;
@@ -49,7 +56,18 @@ export interface ProformaInvoice {
   notifyParty: string;
   shipper: string;
   totalPrice: number;
-  products: Product[];
+  bank:string;
+  port_of_discharge:string;
+  payment_term:string;
+  swift_code:string;
+  term_condition:string;
+  port_of_loading:string;
+  pi_id:string;
+  customer_confirm:string;
+  pi_approver:string;
+  user_id?:string;
+  lc_id?:string;
+  pi_items: PiItems[];
   status: 'pending' | 'accepted' | 'rejected';
   transactionId?: string;
 }
