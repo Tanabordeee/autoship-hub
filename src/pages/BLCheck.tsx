@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, FileSearch, AlertCircle } from 'lucide-react';
+import { Upload, FileSearch, AlertCircle, FileOutput } from 'lucide-react';
 import { useState } from 'react';
 import { BLType } from '@/types';
 
@@ -134,12 +134,15 @@ export default function BLCheck() {
                 </div>
               </div>
             )}
-            <Button className='w-full'>ยืนยัน</Button>
-            <div className="flex items-center gap-2 p-4 bg-accent/50 rounded-lg">
-              <AlertCircle className="h-5 w-5 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                Note : กรุณาตรวจสอบก่อนกดยืนยัน
-              </p>
+            <Button className='w-full' disabled={!extractedData}>ยืนยัน</Button>
+            <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-5 w-5 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  Note : กรุณาตรวจสอบก่อนกดยืนยัน
+                </p>
+              </div>
+              <Button className='w-[30%] bg-green-500 hover:bg-green-600' disabled={!extractedData}>EXPORT EXCEL <FileOutput className="h-5 w-5" /></Button>
             </div>
           </CardContent>
         </Card>
