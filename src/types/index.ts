@@ -146,14 +146,26 @@ export interface BookingType {
 }
 
 // Vehicle Register
-export interface VehicleRegister {
+export interface VehicleRegisterType {
   id: string;
+  model_year:string;
+  charactenstics:string;
+  car_engine:string;
   chassisNo: string;
+  color:string;
+  total_weight:number;
+  vehicle_weight:number;
+  date_of_registration:Date;
+  type:string;
+  registration_no:string;
+  vehicle_make:string;
+  province:string;
+  model:string;
+  fuel_type:string;
   seat: number;
-  year: number;
   engineNo: string;
-  vehicleWeight: number;
-  transactionId: string;
+  lc_id?:string;
+  user_id?:string;
 }
 
 // Audit Trail
