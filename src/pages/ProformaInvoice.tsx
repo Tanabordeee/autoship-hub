@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, FileDown, Check, X } from "lucide-react";
-import { Product, ProformaInvoice as PIType } from "@/types";
+import { Product, ProformaInvoice as PIType, PiItems as PIItemType } from "@/types";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar22 } from "@/components/ui/datepicker";
 export default function ProformaInvoice() {
@@ -52,35 +52,44 @@ export default function ProformaInvoice() {
     สร้าง type ใหม่จาก T
     ตัด key ออก เช่นอันนี้ตัด id ออก
   */
-  const [products, setProducts] = useState<Omit<Product, "id">[]>([
-    { description: "", unit: "", amountUSD: 0, unitPrice: 0 },
+  const [pi_items, setPiItems] = useState<Omit<PIItemType, "id" | "pi_id" | "item_no">[]>([
+    { description: "", unit: 0, amount_in_usd: 0, unit_price: 0 },
   ]);
 
-  const addProduct = () => {
-    setProducts([
-      ...products,
-      { description: "", unit: "", amountUSD: 0, unitPrice: 0 },
+  const addPiItem = () => {
+    setPiItems([
+      ...pi_items,
+      { description: "", unit: 0, amount_in_usd: 0, unit_price: 0 },
     ]);
   };
 
-  const removeProduct = (index: number) => {
-    if (products.length > 1) {
-      setProducts(products.filter((_, i) => i !== index));
+  const removePiItem = (index: number) => {
+    if (pi_items.length > 1) {
+      setPiItems(pi_items.filter((_, i) => i !== index));
     }
   };
 
-  const updateProduct = (
+  const updatePiItem = (
     index: number,
-    field: keyof Omit<Product, "id">,
+    field: keyof Omit<PIItemType, "id" | "pi_id" | "item_no">,
     value: string | number
   ) => {
-    const updated = [...products];
-    updated[index] = { ...updated[index], [field]: value };
-    setProducts(updated);
+    const updated = [...pi_items];
+    const item = { ...updated[index], [field]: value };
+
+    // Auto-calculate amount if unit or unit_price changes
+    if (field === "unit" || field === "unit_price") {
+      const unit = field === "unit" ? Number(value) : item.unit;
+      const price = field === "unit_price" ? Number(value) : item.unit_price;
+      item.amount_in_usd = unit * price;
+    }
+
+    updated[index] = item;
+    setPiItems(updated);
   };
 
   const calculateTotal = () => {
-    return products.reduce((sum, p) => sum + p.amountUSD * p.unitPrice, 0);
+    return pi_items.reduce((sum, p) => sum + p.amount_in_usd, 0);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -93,11 +102,22 @@ export default function ProformaInvoice() {
       notifyParty: formData.notifyParty,
       shipper: formData.shipper,
       totalPrice: calculateTotal(),
-      products: products.map((p, i) => ({
+      pi_items: pi_items.map((p, i) => ({
         ...p,
-        id: `PROD-${i}-${Date.now()}`,
+        id: `ITEM-${i}-${Date.now()}`,
+        pi_id: `PI-${Date.now()}`, // Temporary ID assignment
+        item_no: i + 1,
       })),
       status: "pending",
+      bank: formData.bank,
+      port_of_discharge: formData.port_of_discharge,
+      payment_term: formData.payment_term,
+      swift_code: formData.swift_code,
+      term_condition: formData.term_condition,
+      port_of_loading: formData.port_of_loading,
+      pi_id: formData.proformaid,
+      customer_confirm: "",
+      pi_approver: "",
     };
 
     const updatedInvoices = [...invoices, newInvoice];
@@ -127,7 +147,7 @@ export default function ProformaInvoice() {
       port_of_discharge: "",
       port_of_loading: "",
     });
-    setProducts([{ description: "", unit: "", amountUSD: 0, unitPrice: 0 }]);
+    setPiItems([{ description: "", unit: 0, amount_in_usd: 0, unit_price: 0 }]);
   };
 
   const handleAction = async (id: string, action: "accept" | "reject") => {
@@ -426,7 +446,7 @@ export default function ProformaInvoice() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={addProduct}
+                    onClick={addPiItem}
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Add Product
@@ -445,13 +465,13 @@ export default function ProformaInvoice() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {products.map((product, index) => (
+                    {pi_items.map((item, index) => (
                       <TableRow key={index}>
                         <TableCell>
                           <Input
-                            value={product.description}
+                            value={item.description}
                             onChange={(e) =>
-                              updateProduct(
+                              updatePiItem(
                                 index,
                                 "description",
                                 e.target.value
@@ -462,9 +482,10 @@ export default function ProformaInvoice() {
                         </TableCell>
                         <TableCell>
                           <Input
-                            value={product.unit}
+                            value={item.unit}
+                            type="number"
                             onChange={(e) =>
-                              updateProduct(index, "unit", e.target.value)
+                              updatePiItem(index, "unit", e.target.value)
                             }
                             placeholder="Unit"
                           />
@@ -472,11 +493,11 @@ export default function ProformaInvoice() {
                         <TableCell>
                           <Input
                             type="number"
-                            value={product.amountUSD}
+                            value={item.amount_in_usd}
                             onChange={(e) =>
-                              updateProduct(
+                              updatePiItem(
                                 index,
-                                "amountUSD",
+                                "amount_in_usd",
                                 parseFloat(e.target.value) || 0
                               )
                             }
@@ -485,11 +506,11 @@ export default function ProformaInvoice() {
                         <TableCell>
                           <Input
                             type="number"
-                            value={product.unitPrice}
+                            value={item.unit_price}
                             onChange={(e) =>
-                              updateProduct(
+                              updatePiItem(
                                 index,
-                                "unitPrice",
+                                "unit_price",
                                 parseFloat(e.target.value) || 0
                               )
                             }
@@ -498,7 +519,7 @@ export default function ProformaInvoice() {
                         <TableCell className="font-medium">
                           $
                           {(
-                            product.amountUSD * product.unitPrice
+                            item.amount_in_usd
                           ).toLocaleString()}
                         </TableCell>
                         <TableCell>
@@ -506,8 +527,8 @@ export default function ProformaInvoice() {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => removeProduct(index)}
-                            disabled={products.length === 1}
+                            onClick={() => removePiItem(index)}
+                            disabled={pi_items.length === 1}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -579,10 +600,10 @@ export default function ProformaInvoice() {
                       <TableCell>
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${invoice.status === "pending"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : invoice.status === "accepted"
-                                ? "bg-green-100 text-green-800"
-                                : "bg-red-100 text-red-800"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : invoice.status === "accepted"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
                             }`}
                         >
                           {invoice.status.charAt(0).toUpperCase() +
