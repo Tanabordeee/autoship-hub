@@ -179,3 +179,21 @@ export interface AuditLog {
   entityType: string;
   entityId: string;
 }
+
+export interface BLType{
+  bl_number:string;
+  jo_number:string;
+  shipper:string;
+  consignee:string;
+  notify_party:string;
+  place_of_receipt:string;
+  port_of_loading:string;
+  port_of_discharge:string;
+  ocean_vessel:string;
+  place_of_delivery:string;
+  freight_payable_at:string;
+  number_of_original_bs:string;
+  gross_weight:number;
+  measurement:number;
+  
+}
