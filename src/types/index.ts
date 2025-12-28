@@ -73,19 +73,47 @@ export interface ProformaInvoice {
 }
 
 // LC Document
+// LC Document
+export interface LCDocumentItem {
+  item_no: number;
+  doc_type: string;
+  conditions: string;
+  issuer?: string;
+  annexures?: string[];
+}
+
+export interface LCDocumentRequired {
+  raw: string;
+  items: LCDocumentItem[];
+}
+
 export interface LCDocument {
   id: string;
-  dateOfIssue: string;
-  beneficiary: string;
-  bankName: string;
-  application: string;
-  descriptionOfGoods: string;
-  moreThan3Years: boolean;
-  asPerProforma: string;
-  documentNumber: string;
-  documentsRequired: string;
-  transactionId: string;
-  status: 'pending' | 'accepted' | 'rejected';
+  beneficiary_59:string;
+  applicant_61:string;
+  a_description_of_good_45A:string;
+  version:number;
+  date_of_issue_32C:string;
+  lc_no:string;
+  document_require_46A: LCDocumentRequired;
+  documentary_credit_number_20:string;
+  port_of_loading_of_departure_44E:string;
+  sequence_of_total_27:string;
+  form_of_documentary_credit_40A:string;
+  applicable_rules_40E:string;
+  date_and_place_of_expiry_31D:string;
+  currency_code_32B:string;
+  avaliable_with_41D:string;
+  partial_shipments_43P:string;
+  transhipment_43T:string;
+  port_of_discharge_44F:string;
+  latest_date_of_shipment_44C:string;
+  charges_71D:string;
+  additional_conditions_47A:string;
+  period_for_presentation_in_days_48:string;
+  confirmation_instructions_49:string;
+  instructions_to_the_paying_accepting_negotiating_bank_78:string;
+  user_id?:string;
 }
 
 // Booking
