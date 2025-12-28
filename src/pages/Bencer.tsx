@@ -2,6 +2,8 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FileText, AlertCircle } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function Bencer() {
   return (
@@ -18,6 +20,10 @@ export default function Bencer() {
             <CardDescription>Select a transaction to generate Bencer from database</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="date">DATE</Label>
+              <Input id="date" type="date" />
+            </div>
             <div className="flex items-center justify-center gap-4 p-8 border border-border rounded-lg">
               <FileText className="h-12 w-12 text-muted-foreground" />
               <div>
