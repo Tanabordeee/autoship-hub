@@ -197,3 +197,30 @@ export interface BLType{
   measurement:number;
   
 }
+
+export interface BVType{
+  type_of_vehicle:string;
+  make:string;
+  model:string;
+  seat:string;
+  commonly_called:string;
+  manufacture_grade:string;
+  body_colour:string;
+  fuel_type:string;
+  year_of_manufacture:string;
+  inspection_mileage:string;
+  engine_capacity:string;
+  engine_no:string;
+  driving_system:string;
+  marks_of_accident_on_chassis:string;
+  condition_of_chassis:string;
+  country_of_origin:string;
+  lc_no?:string;
+  year_month_of_first_registration:string;
+  code_no:string;
+  date:Date;
+  bv_ref_no:string;
+  lc_id?:string;
+  version:number;
+  
+}
