@@ -249,3 +249,24 @@ export interface InsuranceType{
   per_commercial_invoice_no:string;
 
 }
+
+export type PiItemForm = {
+  description: string;
+  unit: number;
+  unit_price: number;
+  amount_in_usd: number;
+
+  year_of_manufacture: string;
+  chassis: string;
+  hs_code: string;
+
+  freight_desc?: string;
+  freight_unit?: number;
+  freight_unit_price?: number;
+  freight_amount?: number;
+
+  insurance_desc?: string;
+  insurance_unit?: number;
+  insurance_unit_price?: number;
+  insurance_amount?: number;
+};
