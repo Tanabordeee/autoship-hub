@@ -9,7 +9,7 @@ import { VehicleRegisterType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
-// import piImg from "@/assets/pi.JPG";
+import vrimg from "@/assets/vr1.jpg";
 export default function VehicleRegister() {
   const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
@@ -174,11 +174,11 @@ export default function VehicleRegister() {
                   </CardHeader>
 
                   <CardContent className="p-5">
-                    {/* <img
-                      src={piImg}
+                    <img
+                      src={vrimg}
                       alt="PI Example"
                       className="w-full h-full object-contain"
-                    /> */}
+                    />
                   </CardContent>
                 </Card>
               </div>
