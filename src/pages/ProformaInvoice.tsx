@@ -52,20 +52,36 @@ export default function ProformaInvoice() {
     return stored ? JSON.parse(stored) : [];
   });
 
+  // const [formData, setFormData] = useState({
+  //   consignee: "",
+  //   notifyParty: "",
+  //   shipper: "",
+  //   proformaid: "",
+  //   date: "",
+  //   payment_term: "",
+  //   account_number: "",
+  //   swift_code: "",
+  //   bank: "",
+  //   term_condition: "",
+  //   port_of_discharge: "",
+  //   port_of_loading: "",
+  // });
+
   const [formData, setFormData] = useState({
-    consignee: "",
-    notifyParty: "",
-    shipper: "",
-    proformaid: "",
-    date: "",
-    payment_term: "",
-    account_number: "",
-    swift_code: "",
-    bank: "",
-    term_condition: "",
-    port_of_discharge: "",
-    port_of_loading: "",
+    consignee: "ABC Import Co., Ltd.",
+    notifyParty: "ABC Import Co., Ltd.",
+    shipper: "XYZ Exporter Ltd.",
+    proformaid: "PI-2024-001",
+    date: "2024-12-29",
+    payment_term: "T/T 100% in advance",
+    account_number: "123-456-7890",
+    swift_code: "BKTHBKK",
+    bank: "Bangkok Bank",
+    term_condition: "All goods are sold as is",
+    port_of_discharge: "Bangkok Port",
+    port_of_loading: "Shanghai Port",
   });
+
 
   /*
     Omit คืออะไร?
@@ -73,38 +89,49 @@ export default function ProformaInvoice() {
     สร้าง type ใหม่จาก T
     ตัด key ออก เช่นอันนี้ตัด id ออก
   */
+  // const [pi_items, setPiItems] = useState<PiItemForm[]>([
+  //   {
+  //     description: "",
+  //     unit: 0,
+  //     unit_price: 0,
+  //     amount_in_usd: 0,
+  //     year_of_manufacture: "",
+  //     chassis: "",
+  //     hs_code: "",
+  //     freight_desc: "",
+  //     freight_unit: 0,
+  //     freight_unit_price: 0,
+  //     freight_amount: 0,
+  //     insurance_desc: "",
+  //     insurance_unit: 0,
+  //     insurance_unit_price: 0,
+  //     insurance_amount: 0,
+  //   },
+  // ]);
+
+
   const [pi_items, setPiItems] = useState<PiItemForm[]>([
     {
-      description: "",
-      unit: 0,
-      unit_price: 0,
-      amount_in_usd: 0,
-      year_of_manufacture: "",
-      chassis: "",
-      hs_code: "",
+      description: "Used Toyota Hilux Pickup Truck",
+      unit: 1,
+      unit_price: 25000,
+      amount_in_usd: 25000,
+
+      year_of_manufacture: "2020",
+      chassis: "JT1234567890ABC",
+      hs_code: "8703.23",
+
+      freight_desc: "Sea Freight",
+      freight_unit: 1,
+      freight_unit_price: 1500,
+      freight_amount: 1500,
+
+      insurance_desc: "Marine Insurance",
+      insurance_unit: 1,
+      insurance_unit_price: 300,
+      insurance_amount: 300,
     },
   ]);
-
-  const addPiItem = () => {
-    setPiItems([
-      ...pi_items,
-      {
-        description: "",
-        unit: 0,
-        unit_price: 0,
-        amount_in_usd: 0,
-        year_of_manufacture: "",
-        chassis: "",
-        hs_code: "",
-      },
-    ]);
-  };
-
-  const removePiItem = (index: number) => {
-    if (pi_items.length > 1) {
-      setPiItems(pi_items.filter((_, i) => i !== index));
-    }
-  };
 
   const updatePiItem = <K extends keyof PiItemForm>(
     index: number,
