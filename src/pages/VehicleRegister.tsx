@@ -37,7 +37,7 @@ export default function VehicleRegister() {
   };
 
   return (
-    <AppLayout allowedRoles={['audit', 'admin']}>
+    <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Vehicle Registration</h1>

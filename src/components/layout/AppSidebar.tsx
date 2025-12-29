@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 
 const menuItems = {
-  audit: [
+  employee: [
     { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
     { title: 'Pro-forma Invoice', url: '/proforma-invoice', icon: FileText },
     { title: 'LC Check', url: '/lc-check', icon: FileCheck },
@@ -111,7 +111,7 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => {
-                const isAudit = user.role === 'audit';
+                const isEmployee = user.role === 'employee';
                 const isDashboard = item.title === 'Dashboard';
 
                 // Find the process key for this item URL
@@ -122,7 +122,7 @@ export function AppSidebar() {
                 const itemIndex = itemProcessKey ? PROCESS_ORDER.indexOf(itemProcessKey) : -1;
 
                 // Allow if:
-                // 1. Not an audit user (admin/sale can see everything)
+                // 1. Not an employee (admin/sale can see everything)
                 // 2. It's the dashboard
                 // 3. We have an active process AND this item is part of the sequence AND it's <= active step
                 const isProcessUnlocked = activeIndex !== -1 && itemIndex !== -1 && itemIndex <= activeIndex;
@@ -130,7 +130,7 @@ export function AppSidebar() {
                 // 4. It's 'My Transactions'
                 const isTransactions = item.title === 'My Transactions';
 
-                const isAllowed = !isAudit || isDashboard || isTransactions || isProcessUnlocked;
+                const isAllowed = !isEmployee || isDashboard || isTransactions || isProcessUnlocked;
                 const isDisabled = !isAllowed;
 
                 return (

@@ -12,9 +12,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Mock users for demo
 const MOCK_USERS: User[] = [
-  { id: '2', name: 'Audit User', email: 'audit@pap-auto.com', role: 'audit' },
+  { id: '2', name: 'Employee User', email: 'employee@pap-auto.com', role: 'employee' },
   { id: '3', name: 'Admin User', email: 'admin@pap-auto.com', role: 'admin' },
-  { id: '4', name: 'Audit User2', email: 'audit2@pap-auto.com', role: 'audit' },
+  { id: '4', name: 'Employee User2', email: 'employee2@pap-auto.com', role: 'employee' },
 ];
 
 export function AuthProvider({ children }: { children: ReactNode }) {

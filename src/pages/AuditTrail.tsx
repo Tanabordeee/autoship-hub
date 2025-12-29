@@ -9,12 +9,12 @@ import { AlertCircle, Search } from 'lucide-react';
 
 // Mock audit logs
 const mockAuditLogs = [
-  { id: '1', userName: 'Audit User', action: 'CREATE', details: 'Created Pro-forma Invoice PI-001', timestamp: '2024-01-15 14:32:00', entityType: 'ProformaInvoice', entityId: 'PI-001' },
-  { id: '2', userName: 'Audit User', action: 'ACCEPT', details: 'Accepted Pro-forma Invoice PI-001', timestamp: '2024-01-15 15:10:00', entityType: 'ProformaInvoice', entityId: 'PI-001' },
-  { id: '3', userName: 'Audit User', action: 'UPLOAD', details: 'Uploaded LC document for TRX-001', timestamp: '2024-01-15 16:00:00', entityType: 'LC', entityId: 'LC-001' },
-  { id: '4', userName: 'Audit User', action: 'ACCEPT', details: 'Accepted LC document LC-001', timestamp: '2024-01-15 16:30:00', entityType: 'LC', entityId: 'LC-001' },
+  { id: '1', userName: 'Employee User', action: 'CREATE', details: 'Created Pro-forma Invoice PI-001', timestamp: '2024-01-15 14:32:00', entityType: 'ProformaInvoice', entityId: 'PI-001' },
+  { id: '2', userName: 'Employee User', action: 'ACCEPT', details: 'Accepted Pro-forma Invoice PI-001', timestamp: '2024-01-15 15:10:00', entityType: 'ProformaInvoice', entityId: 'PI-001' },
+  { id: '3', userName: 'Employee User', action: 'UPLOAD', details: 'Uploaded LC document for TRX-001', timestamp: '2024-01-15 16:00:00', entityType: 'LC', entityId: 'LC-001' },
+  { id: '4', userName: 'Employee User', action: 'ACCEPT', details: 'Accepted LC document LC-001', timestamp: '2024-01-15 16:30:00', entityType: 'LC', entityId: 'LC-001' },
   { id: '5', userName: 'Admin User', action: 'CREATE', details: 'Created new user account', timestamp: '2024-01-14 10:00:00', entityType: 'User', entityId: 'USER-005' },
-  { id: '6', userName: 'Audit User', action: 'REJECT', details: 'Rejected BV document BV-002', timestamp: '2024-01-14 11:45:00', entityType: 'BV', entityId: 'BV-002' },
+  { id: '6', userName: 'Employee User', action: 'REJECT', details: 'Rejected BV document BV-002', timestamp: '2024-01-14 11:45:00', entityType: 'BV', entityId: 'BV-002' },
 ];
 
 export default function AuditTrail() {

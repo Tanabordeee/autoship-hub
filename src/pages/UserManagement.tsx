@@ -17,14 +17,14 @@ export default function UserManagement() {
   const [users, setUsers] = useState<User[]>(() => {
     const stored = localStorage.getItem('pap_users');
     return stored ? JSON.parse(stored) : [
-      { id: '1', name: 'Audit User', email: 'audit@pap-auto.com', role: 'audit' },
+      { id: '1', name: 'Employee User', email: 'employee@pap-auto.com', role: 'employee' },
       { id: '2', name: 'Admin User', email: 'admin@pap-auto.com', role: 'admin' },
     ];
   });
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [formData, setFormData] = useState({ name: '', email: '', role: 'audit' as UserRole });
+  const [formData, setFormData] = useState({ name: '', email: '', role: 'employee' as UserRole });
 
   const handleSave = () => {
     let updatedUsers: User[];
@@ -47,7 +47,7 @@ export default function UserManagement() {
     localStorage.setItem('pap_users', JSON.stringify(updatedUsers));
     setIsDialogOpen(false);
     setEditingUser(null);
-    setFormData({ name: '', email: '', role: 'audit' });
+    setFormData({ name: '', email: '', role: 'employee' });
   };
 
   const handleEdit = (user: User) => {
@@ -66,7 +66,7 @@ export default function UserManagement() {
   const getRoleBadge = (role: UserRole) => {
     const variants: Record<UserRole, 'default' | 'secondary'> = {
       admin: 'default',
-      audit: 'secondary',
+      employee: 'secondary',
     };
     return <Badge variant={variants[role]}>{role.toUpperCase()}</Badge>;
   };
@@ -81,7 +81,7 @@ export default function UserManagement() {
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => { setEditingUser(null); setFormData({ name: '', email: '', role: 'audit' }); }}>
+              <Button onClick={() => { setEditingUser(null); setFormData({ name: '', email: '', role: 'employee' }); }}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add User
               </Button>
@@ -118,7 +118,7 @@ export default function UserManagement() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="audit">Audit</SelectItem>
+                      <SelectItem value="employee">Employee</SelectItem>
                       <SelectItem value="admin">Admin</SelectItem>
                     </SelectContent>
                   </Select>

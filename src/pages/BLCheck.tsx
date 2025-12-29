@@ -30,7 +30,7 @@ export default function BLCheck() {
     });
   };
   return (
-    <AppLayout allowedRoles={['audit', 'admin']}>
+    <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">BL Check</h1>

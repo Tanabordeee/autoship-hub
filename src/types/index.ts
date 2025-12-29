@@ -1,5 +1,5 @@
 // User roles
-export type UserRole = 'audit' | 'admin';
+export type UserRole = 'employee' | 'admin';
 
 export interface User {
   id: string;
@@ -29,8 +29,7 @@ export interface Transaction {
   status: TransactionStatus;
   currentProcess: ProcessStep;
   proformaInvoiceId?: string;
-  assignedAuditId?: string;
-  assignedPiCreatorId?: string;
+  assignedEmployeeId?: string;
 }
 
 // Pro-forma Invoice

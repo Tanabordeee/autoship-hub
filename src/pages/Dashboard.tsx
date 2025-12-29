@@ -136,7 +136,7 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {user?.role === "audit" && <>
+        {user?.role === "employee" && <>
           <Card>
             <CardHeader>
               <CardTitle>All Transactions</CardTitle>

@@ -39,9 +39,9 @@ export default function Login() {
     setIsLoading(false);
   };
 
-  const handleDemoLogin = async (role: 'audit' | 'admin') => {
+  const handleDemoLogin = async (role: 'employee' | 'admin') => {
     const emails = {
-      audit: 'audit@pap-auto.com',
+      employee: 'employee@pap-auto.com',
       admin: 'admin@pap-auto.com',
     };
     setEmail(emails[role]);
@@ -106,9 +106,9 @@ export default function Login() {
                 <Button
                   variant="outline"
                   className="w-full"
-                  onClick={() => handleDemoLogin('audit')}
+                  onClick={() => handleDemoLogin('employee')}
                 >
-                  Login as Audit
+                  Login as Employee
                 </Button>
                 <Button
                   variant="outline"

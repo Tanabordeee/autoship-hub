@@ -36,7 +36,7 @@ export default function InsuranceCheck() {
   }
 
   return (
-    <AppLayout allowedRoles={['audit', 'admin']}>
+    <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Insurance Check</h1>
