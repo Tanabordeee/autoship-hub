@@ -9,11 +9,39 @@ import { LCDocument } from '@/types';
 
 
 import { Textarea } from '@/components/ui/textarea';
+interface LinkedPI {
+  pi_no: string;
+  remark?: string;
+}
+const MOCK_PI_OPTIONS = [
+  { pi_no: 'PI-2024-001', customer: 'Customer A' },
+  { pi_no: 'PI-2024-002', customer: 'Customer B' },
+  { pi_no: 'PI-2024-003', customer: 'Customer C' },
+];
 
 export default function LCCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<LCDocument | null>(null);
 
+  const [linkedPIs, setLinkedPIs] = useState<LinkedPI[]>([]);
+  const [newPiNo, setNewPiNo] = useState("");
+  const addLinkedPI = () => {
+    if (!newPiNo.trim()) return;
+
+    // กันซ้ำ
+    if (linkedPIs.some((pi) => pi.pi_no === newPiNo)) return;
+
+    setLinkedPIs([
+      ...linkedPIs,
+      { pi_no: newPiNo }
+    ]);
+
+    setNewPiNo("");
+  };
+
+  const removeLinkedPI = (pi_no: string) => {
+    setLinkedPIs(linkedPIs.filter((pi) => pi.pi_no !== pi_no));
+  };
   const handleExtract = () => {
     // Mock extraction
     setExtractedData({
@@ -383,6 +411,46 @@ export default function LCCheck() {
                     </div>
                   </div>
                 </div>
+              </div>
+            )}
+            {/* ADD PI */}
+            <div className="flex gap-2">
+              <select
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                value={newPiNo}
+                onChange={(e) => setNewPiNo(e.target.value)}
+              >
+                <option value="">Select PI</option>
+                {MOCK_PI_OPTIONS.map((pi) => (
+                  <option key={pi.pi_no} value={pi.pi_no}>
+                    {pi.pi_no} — {pi.customer}
+                  </option>
+                ))}
+              </select>
+
+              <Button onClick={addLinkedPI} disabled={!newPiNo}>
+                Add
+              </Button>
+            </div>
+
+            {/* LIST PI */}
+            {linkedPIs.length > 0 && (
+              <div className="space-y-2">
+                {linkedPIs.map((pi) => (
+                  <div
+                    key={pi.pi_no}
+                    className="flex items-center justify-between border rounded-md p-3"
+                  >
+                    <span className="font-medium">{pi.pi_no}</span>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => removeLinkedPI(pi.pi_no)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                ))}
               </div>
             )}
 
