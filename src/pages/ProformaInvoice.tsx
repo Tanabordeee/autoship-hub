@@ -73,20 +73,6 @@ export default function ProformaInvoice() {
     ตัด key ออก เช่นอันนี้ตัด id ออก
   */
   const [pi_items, setPiItems] = useState<PiItemForm[]>([
-  {
-    description: "",
-    unit: 0,
-    unit_price: 0,
-    amount_in_usd: 0,
-    year_of_manufacture: "",
-    chassis: "",
-    hs_code: "",
-  },
-]);
-
-const addPiItem = () => {
-  setPiItems([
-    ...pi_items,
     {
       description: "",
       unit: 0,
@@ -97,7 +83,21 @@ const addPiItem = () => {
       hs_code: "",
     },
   ]);
-};
+
+  const addPiItem = () => {
+    setPiItems([
+      ...pi_items,
+      {
+        description: "",
+        unit: 0,
+        unit_price: 0,
+        amount_in_usd: 0,
+        year_of_manufacture: "",
+        chassis: "",
+        hs_code: "",
+      },
+    ]);
+  };
 
   const removePiItem = (index: number) => {
     if (pi_items.length > 1) {
@@ -106,141 +106,141 @@ const addPiItem = () => {
   };
 
   const updatePiItem = <K extends keyof PiItemForm>(
-  index: number,
-  field: K,
-  value: PiItemForm[K]
-) => {
-  const updated = [...pi_items];
-  const item = { ...updated[index], [field]: value };
+    index: number,
+    field: K,
+    value: PiItemForm[K]
+  ) => {
+    const updated = [...pi_items];
+    const item = { ...updated[index], [field]: value };
 
-  // MAIN PRODUCT
-  if (field === "unit" || field === "unit_price") {
+    // MAIN PRODUCT
+    if (field === "unit" || field === "unit_price") {
+      item.amount_in_usd =
+        Number(item.unit || 0) * Number(item.unit_price || 0) +
+        (item.freight_amount || 0) +
+        (item.insurance_amount || 0);
+    }
+
+    // FREIGHT
+    if (field === "freight_unit" || field === "freight_unit_price") {
+      item.freight_amount =
+        Number(item.freight_unit || 0) *
+        Number(item.freight_unit_price || 0);
+    }
+
+    // INSURANCE
+    if (field === "insurance_unit" || field === "insurance_unit_price") {
+      item.insurance_amount =
+        Number(item.insurance_unit || 0) *
+        Number(item.insurance_unit_price || 0);
+    }
+
+    // TOTAL
     item.amount_in_usd =
       Number(item.unit || 0) * Number(item.unit_price || 0) +
       (item.freight_amount || 0) +
       (item.insurance_amount || 0);
-  }
 
-  // FREIGHT
-  if (field === "freight_unit" || field === "freight_unit_price") {
-    item.freight_amount =
-      Number(item.freight_unit || 0) *
-      Number(item.freight_unit_price || 0);
-  }
-
-  // INSURANCE
-  if (field === "insurance_unit" || field === "insurance_unit_price") {
-    item.insurance_amount =
-      Number(item.insurance_unit || 0) *
-      Number(item.insurance_unit_price || 0);
-  }
-
-  // TOTAL
-  item.amount_in_usd =
-    Number(item.unit || 0) * Number(item.unit_price || 0) +
-    (item.freight_amount || 0) +
-    (item.insurance_amount || 0);
-
-  updated[index] = item;
-  setPiItems(updated);
-};
+    updated[index] = item;
+    setPiItems(updated);
+  };
 
   const calculateTotal = () => {
     return pi_items.reduce((sum, p) => sum + p.amount_in_usd, 0);
   };
 
-const handleSubmit = (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
 
-  const piId = `PI-${Date.now()}`;
+    const piId = `PI-${Date.now()}`;
 
-  const newInvoice: PIType = {
-    id: piId,
-    date: new Date().toISOString().split("T")[0],
-    consignee: formData.consignee,
-    notifyParty: formData.notifyParty,
-    shipper: formData.shipper,
-    totalPrice: calculateTotal(),
+    const newInvoice: PIType = {
+      id: piId,
+      date: new Date().toISOString().split("T")[0],
+      consignee: formData.consignee,
+      notifyParty: formData.notifyParty,
+      shipper: formData.shipper,
+      totalPrice: calculateTotal(),
 
-    pi_items: pi_items.map((p, i) => ({
-      id: `ITEM-${i}-${Date.now()}`,
-      pi_id: piId,
-      item_no: i + 1,
+      pi_items: pi_items.map((p, i) => ({
+        id: `ITEM-${i}-${Date.now()}`,
+        pi_id: piId,
+        item_no: i + 1,
 
-      // 🔹 MAIN PRODUCT
-      description: p.description,
-      unit: p.unit,
-      unit_price: p.unit_price,
-      amount_in_usd: p.amount_in_usd,
+        // 🔹 MAIN PRODUCT
+        description: p.description,
+        unit: p.unit,
+        unit_price: p.unit_price,
+        amount_in_usd: p.amount_in_usd,
 
-      // 🔹 EXTRA INFO
-      year_of_manufacture: p.year_of_manufacture,
-      chassis: p.chassis,
-      hs_code: p.hs_code,
+        // 🔹 EXTRA INFO
+        year_of_manufacture: p.year_of_manufacture,
+        chassis: p.chassis,
+        hs_code: p.hs_code,
 
-      // 🔹 OPTIONAL (flatten ให้เป็น string)
-      freight: p.freight_desc
-        ? `${p.freight_desc} | ${p.freight_unit || 0} x ${p.freight_unit_price || 0}`
-        : "",
+        // 🔹 OPTIONAL (flatten ให้เป็น string)
+        freight: p.freight_desc
+          ? `${p.freight_desc} | ${p.freight_unit || 0} x ${p.freight_unit_price || 0}`
+          : "",
 
-      insurance: p.insurance_desc
-        ? `${p.insurance_desc} | ${p.insurance_unit || 0} x ${p.insurance_unit_price || 0}`
-        : "",
-    })),
+        insurance: p.insurance_desc
+          ? `${p.insurance_desc} | ${p.insurance_unit || 0} x ${p.insurance_unit_price || 0}`
+          : "",
+      })),
 
-    status: "pending",
-    bank: formData.bank,
-    port_of_discharge: formData.port_of_discharge,
-    payment_term: formData.payment_term,
-    swift_code: formData.swift_code,
-    term_condition: formData.term_condition,
-    port_of_loading: formData.port_of_loading,
-    pi_id: formData.proformaid,
-    customer_confirm: "",
-    pi_approver: "",
+      status: "pending",
+      bank: formData.bank,
+      port_of_discharge: formData.port_of_discharge,
+      payment_term: formData.payment_term,
+      swift_code: formData.swift_code,
+      term_condition: formData.term_condition,
+      port_of_loading: formData.port_of_loading,
+      pi_id: formData.proformaid,
+      customer_confirm: "",
+      pi_approver: "",
+    };
+
+    const updatedInvoices = [...invoices, newInvoice];
+    setInvoices(updatedInvoices);
+
+    localStorage.setItem(
+      "pap_proforma_invoices",
+      JSON.stringify(updatedInvoices)
+    );
+
+    toast({
+      title: "Invoice Created",
+      description: `Pro-forma Invoice ${newInvoice.id} has been created`,
+    });
+
+    // 🔄 RESET FORM
+    setFormData({
+      consignee: "",
+      notifyParty: "",
+      shipper: "",
+      proformaid: "",
+      date: "",
+      payment_term: "",
+      account_number: "",
+      swift_code: "",
+      bank: "",
+      term_condition: "",
+      port_of_discharge: "",
+      port_of_loading: "",
+    });
+
+    setPiItems([
+      {
+        description: "",
+        unit: 0,
+        unit_price: 0,
+        amount_in_usd: 0,
+        year_of_manufacture: "",
+        chassis: "",
+        hs_code: "",
+      },
+    ]);
   };
-
-  const updatedInvoices = [...invoices, newInvoice];
-  setInvoices(updatedInvoices);
-
-  localStorage.setItem(
-    "pap_proforma_invoices",
-    JSON.stringify(updatedInvoices)
-  );
-
-  toast({
-    title: "Invoice Created",
-    description: `Pro-forma Invoice ${newInvoice.id} has been created`,
-  });
-
-  // 🔄 RESET FORM
-  setFormData({
-    consignee: "",
-    notifyParty: "",
-    shipper: "",
-    proformaid: "",
-    date: "",
-    payment_term: "",
-    account_number: "",
-    swift_code: "",
-    bank: "",
-    term_condition: "",
-    port_of_discharge: "",
-    port_of_loading: "",
-  });
-
-  setPiItems([
-    {
-      description: "",
-      unit: 0,
-      unit_price: 0,
-      amount_in_usd: 0,
-      year_of_manufacture: "",
-      chassis: "",
-      hs_code: "",
-    },
-  ]);
-};
 
   const handleAction = async (id: string, action: "accept" | "reject") => {
     // 🔴 กรณี Reject → ทำเหมือนเดิม
@@ -583,10 +583,10 @@ const handleSubmit = (e: React.FormEvent) => {
                           </TableCell>
 
                           <TableCell>
-                            
-                          <TableCell className="font-medium">
-                            ${(item.amount_in_usd || 0).toLocaleString()}
-                          </TableCell>
+
+                            <TableCell className="font-medium">
+                              ${(item.amount_in_usd || 0).toLocaleString()}
+                            </TableCell>
                           </TableCell>
                         </TableRow>
 
@@ -676,7 +676,7 @@ const handleSubmit = (e: React.FormEvent) => {
                               placeholder="Unit"
                               value={item.insurance_unit}
                               onChange={(e) =>
-                                updatePiItem(index, "insurance_unit",  Number(e.target.value))
+                                updatePiItem(index, "insurance_unit", Number(e.target.value))
                               }
                             />
                           </TableCell>
@@ -686,7 +686,7 @@ const handleSubmit = (e: React.FormEvent) => {
                               placeholder="Unit Price"
                               value={item.insurance_unit_price}
                               onChange={(e) =>
-                                updatePiItem(index, "insurance_unit_price",  Number(e.target.value))
+                                updatePiItem(index, "insurance_unit_price", Number(e.target.value))
                               }
                             />
                           </TableCell>
@@ -786,6 +786,7 @@ const handleSubmit = (e: React.FormEvent) => {
                         >
                           {invoice.status.charAt(0).toUpperCase() +
                             invoice.status.slice(1)}
+
                         </span>
                       </TableCell>
                       <TableCell>
@@ -809,6 +810,13 @@ const handleSubmit = (e: React.FormEvent) => {
                               <FileDown className="h-4 w-4" />
                             </Button>
                           </div>
+                        )}
+                        {invoice.status === "accepted" && (
+                          <>
+                            <Button size="sm" variant="outline">
+                              <FileDown className="h-2 w-2" />
+                            </Button>
+                          </>
                         )}
                       </TableCell>
                     </TableRow>
