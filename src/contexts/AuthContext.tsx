@@ -12,7 +12,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Mock users for demo
 const MOCK_USERS: User[] = [
-  { id: '1', name: 'pi_creator User', email: 'pi_creator@pap-auto.com', role: 'pi_creator' },
   { id: '2', name: 'Audit User', email: 'audit@pap-auto.com', role: 'audit' },
   { id: '3', name: 'Admin User', email: 'admin@pap-auto.com', role: 'admin' },
   { id: '4', name: 'Audit User2', email: 'audit2@pap-auto.com', role: 'audit' },

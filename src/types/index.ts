@@ -1,5 +1,5 @@
 // User roles
-export type UserRole = 'pi_creator' | 'audit' | 'admin';
+export type UserRole = 'audit' | 'admin';
 
 export interface User {
   id: string;

@@ -17,15 +17,14 @@ export default function UserManagement() {
   const [users, setUsers] = useState<User[]>(() => {
     const stored = localStorage.getItem('pap_users');
     return stored ? JSON.parse(stored) : [
-      { id: '1', name: 'pi_creator User', email: 'pi_creator@pap-auto.com', role: 'pi_creator' },
-      { id: '2', name: 'Audit User', email: 'audit@pap-auto.com', role: 'audit' },
-      { id: '3', name: 'Admin User', email: 'admin@pap-auto.com', role: 'admin' },
+      { id: '1', name: 'Audit User', email: 'audit@pap-auto.com', role: 'audit' },
+      { id: '2', name: 'Admin User', email: 'admin@pap-auto.com', role: 'admin' },
     ];
   });
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [formData, setFormData] = useState({ name: '', email: '', role: 'pi_creator' as UserRole });
+  const [formData, setFormData] = useState({ name: '', email: '', role: 'audit' as UserRole });
 
   const handleSave = () => {
     let updatedUsers: User[];
@@ -48,7 +47,7 @@ export default function UserManagement() {
     localStorage.setItem('pap_users', JSON.stringify(updatedUsers));
     setIsDialogOpen(false);
     setEditingUser(null);
-    setFormData({ name: '', email: '', role: 'pi_creator' });
+    setFormData({ name: '', email: '', role: 'audit' });
   };
 
   const handleEdit = (user: User) => {
@@ -65,10 +64,9 @@ export default function UserManagement() {
   };
 
   const getRoleBadge = (role: UserRole) => {
-    const variants: Record<UserRole, 'default' | 'secondary' | 'outline'> = {
+    const variants: Record<UserRole, 'default' | 'secondary'> = {
       admin: 'default',
       audit: 'secondary',
-      pi_creator: 'outline',
     };
     return <Badge variant={variants[role]}>{role.toUpperCase()}</Badge>;
   };
@@ -83,7 +81,7 @@ export default function UserManagement() {
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => { setEditingUser(null); setFormData({ name: '', email: '', role: 'pi_creator' }); }}>
+              <Button onClick={() => { setEditingUser(null); setFormData({ name: '', email: '', role: 'audit' }); }}>
                 <Plus className="mr-2 h-4 w-4" />
                 Add User
               </Button>
@@ -120,7 +118,6 @@ export default function UserManagement() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="pi_creator">pi_creator</SelectItem>
                       <SelectItem value="audit">Audit</SelectItem>
                       <SelectItem value="admin">Admin</SelectItem>
                     </SelectContent>

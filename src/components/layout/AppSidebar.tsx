@@ -31,13 +31,9 @@ import {
 } from 'lucide-react';
 
 const menuItems = {
-  pi_creator: [
-    { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-    { title: 'Pro-forma Invoice', url: '/proforma-invoice', icon: FileText },
-    { title: 'My Transactions', url: '/transactions', icon: ClipboardList },
-  ],
   audit: [
     { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
+    { title: 'Pro-forma Invoice', url: '/proforma-invoice', icon: FileText },
     { title: 'LC Check', url: '/lc-check', icon: FileCheck },
     { title: 'Booking', url: '/booking', icon: Ship },
     { title: 'Vehicle Register', url: '/vehicle-register', icon: Car },
@@ -61,20 +57,20 @@ const menuItems = {
 import { useProcess } from '@/contexts/ProcessContext';
 
 const PROCESS_URL_MAP: Record<string, string> = {
+  proforma_invoice: '/proforma-invoice',
   lc_check: '/lc-check',
   booking: '/booking',
   bl_check: '/bl-check',
   bencer: '/bencer',
-  pi: '/pi',
   vehicle_register: '/vehicle-register',
   si_generation: '/si-generation',
   bv_check: '/bv-check',
   insurance_check: '/insurance-check',
-  commercial_invoice: '/commercial-invoice', // Added based on Sidebar item
+  commercial_invoice: '/commercial-invoice',
 };
 
 const PROCESS_ORDER = [
-  'pi',
+  'proforma_invoice',
   'lc_check',
   'booking',
   'vehicle_register',

@@ -39,9 +39,8 @@ export default function Login() {
     setIsLoading(false);
   };
 
-  const handleDemoLogin = async (role: 'pi_creator' | 'audit' | 'admin') => {
+  const handleDemoLogin = async (role: 'audit' | 'admin') => {
     const emails = {
-      pi_creator: 'pi_creator@pap-auto.com',
       audit: 'audit@pap-auto.com',
       admin: 'admin@pap-auto.com',
     };
@@ -104,13 +103,6 @@ export default function Login() {
                 Demo accounts (password: demo123)
               </p>
               <div className="flex flex-col gap-2">
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => handleDemoLogin('pi_creator')}
-                >
-                  Login as pi_creator
-                </Button>
                 <Button
                   variant="outline"
                   className="w-full"
