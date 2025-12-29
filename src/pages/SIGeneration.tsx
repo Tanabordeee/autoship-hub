@@ -4,20 +4,30 @@ import { Button } from '@/components/ui/button';
 import { FileOutput, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from "@/components/ui/label";
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import { useProcess } from '@/contexts/ProcessContext';
+import { useNavigate } from 'react-router-dom';
 
 export default function SIGeneration() {
+  const { lang } = useChangeLanguage();
+  const { setActiveProcess } = useProcess();
+  const navigate = useNavigate();
+  const handleNext = () => {
+    setActiveProcess('bl_check');
+    navigate('/bl-check');
+  };
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">SI Generation</h1>
-          <p className="text-muted-foreground">Generate Shipping Instructions from transaction data</p>
+          <p className="text-muted-foreground">{lang === "th" ? "สร้างใบ Shipping Instructions" : "Generate Shipping Instructions from transaction data"} </p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Generate SI Document</CardTitle>
-            <CardDescription>Select a transaction to generate SI from database</CardDescription>
+            <CardTitle>{lang === "th" ? "สร้างใบ SI DOCUMENT" : "Generate Shipping Instructions"}</CardTitle>
+            <CardDescription>{lang === "th" ? "กรอกรายละเอียดเพื่อสร้างใบ SI DOCUMENT" : "Fill in the details to generate SI document"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className='grid grid-cols-2 gap-4'>
@@ -55,9 +65,9 @@ export default function SIGeneration() {
             </div>
 
             <Button className="w-full" disabled>
-              Generate SI
+              {lang === "th" ? "สร้างใบ SI" : "Generate SI"}
             </Button>
-            <Button className='w-full'>ยืนยัน</Button>
+            <Button className='w-full' onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
           </CardContent>
         </Card>
       </div>
