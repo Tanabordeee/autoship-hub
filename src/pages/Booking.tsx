@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, Ship, AlertCircle, FileOutput } from 'lucide-react';
+import booking from '@/assets/booking.jpg';
 import { useState } from 'react';
 import { BookingType } from '@/types';
-import piImg from "@/assets/pi.JPG";
 export default function Booking() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BookingType | null>(null);
@@ -193,7 +193,7 @@ export default function Booking() {
 
                   <CardContent className="p-5">
                     <img
-                      src={piImg}
+                      src={booking}
                       alt="PI Example"
                       className="w-full h-full object-contain"
                     />
