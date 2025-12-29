@@ -48,6 +48,11 @@ export interface PiItems{
   item_no:number;
   unit:number;
   pi_id:string;
+    year_of_manufacture:string;
+    chassis: string;
+    freight: string;
+    insurance: string;
+    hs_code: string;
 }
 export interface ProformaInvoice {
   id: string;

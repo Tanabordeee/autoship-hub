@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,26 @@ import { Plus, Trash2, FileDown, Check, X } from "lucide-react";
 import { Product, ProformaInvoice as PIType, PiItems as PIItemType } from "@/types";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar22 } from "@/components/ui/datepicker";
+type PiItemForm = {
+  description: string;
+  unit: number;
+  unit_price: number;
+  amount_in_usd: number;
+
+  year_of_manufacture: string;
+  chassis: string;
+  hs_code: string;
+
+  freight_desc?: string;
+  freight_unit?: number;
+  freight_unit_price?: number;
+  freight_amount?: number;
+
+  insurance_desc?: string;
+  insurance_unit?: number;
+  insurance_unit_price?: number;
+  insurance_amount?: number;
+};
 export default function ProformaInvoice() {
   const { toast } = useToast();
   const [invoices, setInvoices] = useState<PIType[]>(() => {
@@ -52,16 +72,32 @@ export default function ProformaInvoice() {
     สร้าง type ใหม่จาก T
     ตัด key ออก เช่นอันนี้ตัด id ออก
   */
-  const [pi_items, setPiItems] = useState<Omit<PIItemType, "id" | "pi_id" | "item_no">[]>([
-    { description: "", unit: 0, amount_in_usd: 0, unit_price: 0 },
-  ]);
+  const [pi_items, setPiItems] = useState<PiItemForm[]>([
+  {
+    description: "",
+    unit: 0,
+    unit_price: 0,
+    amount_in_usd: 0,
+    year_of_manufacture: "",
+    chassis: "",
+    hs_code: "",
+  },
+]);
 
-  const addPiItem = () => {
-    setPiItems([
-      ...pi_items,
-      { description: "", unit: 0, amount_in_usd: 0, unit_price: 0 },
-    ]);
-  };
+const addPiItem = () => {
+  setPiItems([
+    ...pi_items,
+    {
+      description: "",
+      unit: 0,
+      unit_price: 0,
+      amount_in_usd: 0,
+      year_of_manufacture: "",
+      chassis: "",
+      hs_code: "",
+    },
+  ]);
+};
 
   const removePiItem = (index: number) => {
     if (pi_items.length > 1) {
@@ -69,86 +105,142 @@ export default function ProformaInvoice() {
     }
   };
 
-  const updatePiItem = (
-    index: number,
-    field: keyof Omit<PIItemType, "id" | "pi_id" | "item_no">,
-    value: string | number
-  ) => {
-    const updated = [...pi_items];
-    const item = { ...updated[index], [field]: value };
+  const updatePiItem = <K extends keyof PiItemForm>(
+  index: number,
+  field: K,
+  value: PiItemForm[K]
+) => {
+  const updated = [...pi_items];
+  const item = { ...updated[index], [field]: value };
 
-    // Auto-calculate amount if unit or unit_price changes
-    if (field === "unit" || field === "unit_price") {
-      const unit = field === "unit" ? Number(value) : item.unit;
-      const price = field === "unit_price" ? Number(value) : item.unit_price;
-      item.amount_in_usd = unit * price;
-    }
+  // MAIN PRODUCT
+  if (field === "unit" || field === "unit_price") {
+    item.amount_in_usd =
+      Number(item.unit || 0) * Number(item.unit_price || 0) +
+      (item.freight_amount || 0) +
+      (item.insurance_amount || 0);
+  }
 
-    updated[index] = item;
-    setPiItems(updated);
-  };
+  // FREIGHT
+  if (field === "freight_unit" || field === "freight_unit_price") {
+    item.freight_amount =
+      Number(item.freight_unit || 0) *
+      Number(item.freight_unit_price || 0);
+  }
+
+  // INSURANCE
+  if (field === "insurance_unit" || field === "insurance_unit_price") {
+    item.insurance_amount =
+      Number(item.insurance_unit || 0) *
+      Number(item.insurance_unit_price || 0);
+  }
+
+  // TOTAL
+  item.amount_in_usd =
+    Number(item.unit || 0) * Number(item.unit_price || 0) +
+    (item.freight_amount || 0) +
+    (item.insurance_amount || 0);
+
+  updated[index] = item;
+  setPiItems(updated);
+};
 
   const calculateTotal = () => {
     return pi_items.reduce((sum, p) => sum + p.amount_in_usd, 0);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+const handleSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
 
-    const newInvoice: PIType = {
-      id: `PI-${Date.now()}`,
-      date: new Date().toISOString().split("T")[0],
-      consignee: formData.consignee,
-      notifyParty: formData.notifyParty,
-      shipper: formData.shipper,
-      totalPrice: calculateTotal(),
-      pi_items: pi_items.map((p, i) => ({
-        ...p,
-        id: `ITEM-${i}-${Date.now()}`,
-        pi_id: `PI-${Date.now()}`, // Temporary ID assignment
-        item_no: i + 1,
-      })),
-      status: "pending",
-      bank: formData.bank,
-      port_of_discharge: formData.port_of_discharge,
-      payment_term: formData.payment_term,
-      swift_code: formData.swift_code,
-      term_condition: formData.term_condition,
-      port_of_loading: formData.port_of_loading,
-      pi_id: formData.proformaid,
-      customer_confirm: "",
-      pi_approver: "",
-    };
+  const piId = `PI-${Date.now()}`;
 
-    const updatedInvoices = [...invoices, newInvoice];
-    setInvoices(updatedInvoices);
-    localStorage.setItem(
-      "pap_proforma_invoices",
-      JSON.stringify(updatedInvoices)
-    );
+  const newInvoice: PIType = {
+    id: piId,
+    date: new Date().toISOString().split("T")[0],
+    consignee: formData.consignee,
+    notifyParty: formData.notifyParty,
+    shipper: formData.shipper,
+    totalPrice: calculateTotal(),
 
-    toast({
-      title: "Invoice Created",
-      description: `Pro-forma Invoice ${newInvoice.id} has been created`,
-    });
+    pi_items: pi_items.map((p, i) => ({
+      id: `ITEM-${i}-${Date.now()}`,
+      pi_id: piId,
+      item_no: i + 1,
 
-    // Reset form
-    setFormData({
-      consignee: "",
-      notifyParty: "",
-      shipper: "",
-      proformaid: "",
-      date: "",
-      payment_term: "",
-      account_number: "",
-      swift_code: "",
-      bank: "",
-      term_condition: "",
-      port_of_discharge: "",
-      port_of_loading: "",
-    });
-    setPiItems([{ description: "", unit: 0, amount_in_usd: 0, unit_price: 0 }]);
+      // 🔹 MAIN PRODUCT
+      description: p.description,
+      unit: p.unit,
+      unit_price: p.unit_price,
+      amount_in_usd: p.amount_in_usd,
+
+      // 🔹 EXTRA INFO
+      year_of_manufacture: p.year_of_manufacture,
+      chassis: p.chassis,
+      hs_code: p.hs_code,
+
+      // 🔹 OPTIONAL (flatten ให้เป็น string)
+      freight: p.freight_desc
+        ? `${p.freight_desc} | ${p.freight_unit || 0} x ${p.freight_unit_price || 0}`
+        : "",
+
+      insurance: p.insurance_desc
+        ? `${p.insurance_desc} | ${p.insurance_unit || 0} x ${p.insurance_unit_price || 0}`
+        : "",
+    })),
+
+    status: "pending",
+    bank: formData.bank,
+    port_of_discharge: formData.port_of_discharge,
+    payment_term: formData.payment_term,
+    swift_code: formData.swift_code,
+    term_condition: formData.term_condition,
+    port_of_loading: formData.port_of_loading,
+    pi_id: formData.proformaid,
+    customer_confirm: "",
+    pi_approver: "",
   };
+
+  const updatedInvoices = [...invoices, newInvoice];
+  setInvoices(updatedInvoices);
+
+  localStorage.setItem(
+    "pap_proforma_invoices",
+    JSON.stringify(updatedInvoices)
+  );
+
+  toast({
+    title: "Invoice Created",
+    description: `Pro-forma Invoice ${newInvoice.id} has been created`,
+  });
+
+  // 🔄 RESET FORM
+  setFormData({
+    consignee: "",
+    notifyParty: "",
+    shipper: "",
+    proformaid: "",
+    date: "",
+    payment_term: "",
+    account_number: "",
+    swift_code: "",
+    bank: "",
+    term_condition: "",
+    port_of_discharge: "",
+    port_of_loading: "",
+  });
+
+  setPiItems([
+    {
+      description: "",
+      unit: 0,
+      unit_price: 0,
+      amount_in_usd: 0,
+      year_of_manufacture: "",
+      chassis: "",
+      hs_code: "",
+    },
+  ]);
+};
 
   const handleAction = async (id: string, action: "accept" | "reject") => {
     // 🔴 กรณี Reject → ทำเหมือนเดิม
@@ -442,15 +534,6 @@ export default function ProformaInvoice() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <Label>Products</Label>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={addPiItem}
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Product
-                  </Button>
                 </div>
 
                 <Table>
@@ -458,85 +541,180 @@ export default function ProformaInvoice() {
                     <TableRow>
                       <TableHead>Description</TableHead>
                       <TableHead>Unit</TableHead>
-                      <TableHead>Amount (USD)</TableHead>
                       <TableHead>Unit Price</TableHead>
-                      <TableHead>Total</TableHead>
-                      <TableHead className="w-10"></TableHead>
+                      <TableHead>Amount (USD)</TableHead>
+                      <TableHead className="w-10" />
                     </TableRow>
                   </TableHeader>
+
                   <TableBody>
                     {pi_items.map((item, index) => (
-                      <TableRow key={index}>
-                        <TableCell>
-                          <Input
-                            value={item.description}
-                            onChange={(e) =>
-                              updatePiItem(
-                                index,
-                                "description",
-                                e.target.value
-                              )
-                            }
-                            placeholder="Product description"
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Input
-                            value={item.unit}
-                            type="number"
-                            onChange={(e) =>
-                              updatePiItem(index, "unit", e.target.value)
-                            }
-                            placeholder="Unit"
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Input
-                            type="number"
-                            value={item.amount_in_usd}
-                            onChange={(e) =>
-                              updatePiItem(
-                                index,
-                                "amount_in_usd",
-                                parseFloat(e.target.value) || 0
-                              )
-                            }
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Input
-                            type="number"
-                            value={item.unit_price}
-                            onChange={(e) =>
-                              updatePiItem(
-                                index,
-                                "unit_price",
-                                parseFloat(e.target.value) || 0
-                              )
-                            }
-                          />
-                        </TableCell>
-                        <TableCell className="font-medium">
-                          $
-                          {(
-                            item.amount_in_usd
-                          ).toLocaleString()}
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => removePiItem(index)}
-                            disabled={pi_items.length === 1}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
+                      <Fragment key={index}>
+                        {/* 🔹 MAIN PRODUCT ROW */}
+                        <TableRow>
+                          <TableCell>
+                            <Input
+                              placeholder="Product description"
+                              value={item.description}
+                              onChange={(e) =>
+                                updatePiItem(index, "description", e.target.value)
+                              }
+                            />
+                          </TableCell>
+
+                          <TableCell>
+                            <Input
+                              type="number"
+                              value={item.unit}
+                              onChange={(e) =>
+                                updatePiItem(index, "unit", Number(e.target.value))
+                              }
+                            />
+                          </TableCell>
+
+                          <TableCell>
+                            <Input
+                              type="number"
+                              value={item.unit_price}
+                              onChange={(e) =>
+                                updatePiItem(index, "unit_price", Number(e.target.value))
+                              }
+                            />
+                          </TableCell>
+
+                          <TableCell>
+                            
+                          <TableCell className="font-medium">
+                            ${(item.amount_in_usd || 0).toLocaleString()}
+                          </TableCell>
+                          </TableCell>
+                        </TableRow>
+
+                        {/* 🔸 Year of Manufacture */}
+                        <TableRow>
+                          <TableCell colSpan={6}>
+                            <Input
+                              placeholder="Year of Manufacture"
+                              value={item.year_of_manufacture}
+                              onChange={(e) =>
+                                updatePiItem(index, "year_of_manufacture", e.target.value)
+                              }
+                            />
+                          </TableCell>
+                        </TableRow>
+
+                        {/* 🔸 Chassis */}
+                        <TableRow>
+                          <TableCell colSpan={6}>
+                            <Input
+                              placeholder="Chassis"
+                              value={item.chassis}
+                              onChange={(e) =>
+                                updatePiItem(index, "chassis", e.target.value)
+                              }
+                            />
+                          </TableCell>
+                        </TableRow>
+
+                        {/* 🔹 FREIGHT ROW (6 columns) */}
+                        <TableRow>
+                          <TableCell>
+                            <Input
+                              placeholder="Freight"
+                              value={item.freight_desc}
+                              onChange={(e) =>
+                                updatePiItem(index, "freight_desc", e.target.value)
+                              }
+                            />
+                          </TableCell>
+
+                          <TableCell>
+                            <Input
+                              type="number"
+                              placeholder="Unit"
+                              value={item.freight_unit}
+                              onChange={(e) =>
+                                updatePiItem(index, "freight_unit", Number(e.target.value))
+                              }
+                            />
+                          </TableCell>
+
+
+                          <TableCell>
+                            <Input
+                              type="number"
+                              placeholder="Unit Price"
+                              value={item.freight_unit_price}
+                              onChange={(e) =>
+                                updatePiItem(index, "freight_unit_price", Number(e.target.value))
+                              }
+                            />
+                          </TableCell>
+
+                          <TableCell className="font-medium">
+                            ${(item.freight_amount || 0).toLocaleString()}
+                          </TableCell>
+
+                          <TableCell />
+                        </TableRow>
+
+                        {/* 🔹 INSURANCE ROW (6 columns) */}
+                        <TableRow>
+                          <TableCell>
+                            <Input
+                              placeholder="Insurance"
+                              value={item.insurance_desc}
+                              onChange={(e) =>
+                                updatePiItem(index, "insurance_desc", e.target.value)
+                              }
+                            />
+                          </TableCell>
+
+                          <TableCell>
+                            <Input
+                              type="number"
+                              placeholder="Unit"
+                              value={item.insurance_unit}
+                              onChange={(e) =>
+                                updatePiItem(index, "insurance_unit",  Number(e.target.value))
+                              }
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Input
+                              type="number"
+                              placeholder="Unit Price"
+                              value={item.insurance_unit_price}
+                              onChange={(e) =>
+                                updatePiItem(index, "insurance_unit_price",  Number(e.target.value))
+                              }
+                            />
+                          </TableCell>
+
+                          <TableCell className="font-medium">
+                            ${(item.insurance_amount || 0).toLocaleString()}
+                          </TableCell>
+
+                          <TableCell />
+                        </TableRow>
+
+                        {/* 🔸 HS CODE */}
+                        <TableRow>
+                          <TableCell colSpan={6}>
+                            <Input
+                              placeholder="HS CODE"
+                              value={item.hs_code}
+                              onChange={(e) =>
+                                updatePiItem(index, "hs_code", e.target.value)
+                              }
+                            />
+                          </TableCell>
+                        </TableRow>
+                      </Fragment>
                     ))}
                   </TableBody>
                 </Table>
+
 
                 <div className="flex justify-end">
                   <div className="text-right">
