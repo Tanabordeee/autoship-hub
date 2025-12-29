@@ -8,7 +8,7 @@ interface ProcessContextType {
 const ProcessContext = createContext<ProcessContextType | undefined>(undefined);
 
 export function ProcessProvider({ children }: { children: ReactNode }) {
-    const [activeProcess, setActiveProcessState] = useState<string | null>(null);
+    const [activeProcess, setActiveProcessState] = useState<string | null>('proforma_invoice');
 
     useEffect(() => {
         // Restore from localStorage on mount

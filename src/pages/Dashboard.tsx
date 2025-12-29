@@ -11,7 +11,7 @@ const PROCESS_ROUTES: Record<string, string> = {
   booking: '/booking',
   bl_check: '/bl-check',
   bencer: '/bencer',
-  pi: '/pi',
+  proforma_invoice: '/proforma-invoice',
   vehicle_register: '/vehicle-register',
   si_generation: '/si-generation',
   bv_check: '/bv-check',
@@ -20,7 +20,7 @@ const PROCESS_ROUTES: Record<string, string> = {
 };
 
 const PROCESS_ORDER = [
-  'pi',
+  'proforma_invoice',
   'lc_check',
   'booking',
   'vehicle_register',
@@ -70,8 +70,8 @@ export default function Dashboard() {
     { id: 'TRX-003', createdAt: '2024-01-13', status: 'in_progress', currentProcess: 'bl_check', customer: 'Pacific Trading', assignedTo: '2' },
     { id: 'TRX-004', createdAt: '2024-01-12', status: 'in_progress', currentProcess: 'bencer', customer: 'Euro Cars GmbH', assignedTo: '2' },
     { id: 'TRX-006', createdAt: '2024-01-10', status: 'rejected', currentProcess: 'lc_check', customer: 'North Star Motors', assignedTo: '2' },
-    { id: "TRX-007", createdAt: '2024-01-09', status: 'completed', currentProcess: 'pi', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-008", createdAt: '2024-01-08', status: 'completed', currentProcess: 'pi', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-007", createdAt: '2024-01-09', status: 'completed', currentProcess: 'proforma_invoice', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-008", createdAt: '2024-01-08', status: 'completed', currentProcess: 'proforma_invoice', customer: 'Asia Motors', assignedTo: '2' },
     { id: "TRX-009", createdAt: '2024-01-07', status: 'completed', currentProcess: 'booking', customer: 'Asia Motors', assignedTo: '2' },
     { id: "TRX-010", createdAt: '2024-01-06', status: 'completed', currentProcess: 'vehicle_register', customer: 'Asia Motors', assignedTo: '2' },
     { id: "TRX-011", createdAt: '2024-01-05', status: 'completed', currentProcess: 'si_generation', customer: 'Asia Motors', assignedTo: '2' },
@@ -147,7 +147,7 @@ export default function Dashboard() {
                 {mockTransactions.filter((trx) => {
                   if (trx.status === "completed" && trx.currentProcess === "bencer") return false;
                   if (trx.status === "in_progress" && trx.assignedTo !== user?.id) return false;
-                  if (trx.status === "completed" && trx.currentProcess === "pi") return true;
+                  if (trx.status === "completed" && trx.currentProcess === "proforma_invoice") return true;
                   return true;
                 }).map((trx) => (
                   <QuickAction
