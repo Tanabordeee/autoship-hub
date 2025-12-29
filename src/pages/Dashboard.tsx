@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { FileText, FileCheck, Ship, Car, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 
 const PROCESS_ROUTES: Record<string, string> = {
   lc_check: '/lc-check',
@@ -36,7 +37,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
-
+  const { lang } = useChangeLanguage();
   const handleContinue = (process: string, status: string) => {
     const currentIndex = PROCESS_ORDER.indexOf(process);
     const nextProcess = PROCESS_ORDER[currentIndex + 1];
@@ -85,10 +86,10 @@ export default function Dashboard() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            Welcome back, {user?.name}
+            {lang === "th" ? "ยินดีต้อนรับกลับ" : "Welcome back"} {user?.name}
           </h1>
           <p className="text-muted-foreground">
-            Here's an overview of your activities
+            {lang === "th" ? "ภาพรวมของกิจกรรมของคุณ" : "Overview of your activities"}
           </p>
         </div>
 
@@ -97,7 +98,7 @@ export default function Dashboard() {
             <Card key={stat.title}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {stat.title}
+                  {lang === "th" ? stat.title === "Completed" ? "เสร็จสิ้น" : stat.title === "Rejected" ? "ถูกปฏิเสธ" : stat.title === "In Progress" ? "กำลังดำเนินการ" : stat.title : stat.title}
                 </CardTitle>
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
               </CardHeader>
@@ -111,8 +112,7 @@ export default function Dashboard() {
         <div className="grid gap-6 md:grid-cols">
           <Card>
             <CardHeader>
-              <CardTitle>Recent Transactions</CardTitle>
-              <CardDescription>Latest transaction activities</CardDescription>
+              <CardTitle>{lang === "th" ? "ธุรกรรมล่าสุด" : "Latest Transactions"}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -139,8 +139,8 @@ export default function Dashboard() {
         {user?.role === "employee" && <>
           <Card>
             <CardHeader>
-              <CardTitle>All Transactions</CardTitle>
-              <CardDescription>Choose a transaction to continue</CardDescription>
+              <CardTitle>{lang === "th" ? "ธุรกรรมทั้งหมด" : "All Transactions"}</CardTitle>
+              <CardDescription>{lang === "th" ? "โปรดเลือกธุรกรรมเพื่อดำเนินงานต่อ" : "Please select a transaction to continue"}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -184,6 +184,7 @@ function QuickAction({
   status: string;
   onContinue?: () => void;
 }) {
+  const { lang } = useChangeLanguage();
   const statusColorMap: Record<string, { text: string; bg: string }> = {
     in_progress: {
       text: 'text-blue-600',
@@ -214,13 +215,13 @@ function QuickAction({
       ${statusColorMap[status]?.bg ?? 'bg-muted'}
     `}
         >
-          {status.replace('_', ' ')}
+          {status === "completed" ? lang === "th" ? "เสร็จสิ้น" : "Completed" : status === "in_progress" ? lang === "th" ? "กำลังดำเนินการ" : "In Progress" : lang === "th" ? "ถูกปฏิเสธ" : "Rejected"}
         </p>
       </div>
       <div className='text-center flex flex-col gap-2'>
         <p className="text-base font-medium text-muted-foreground">{currentProcess}</p>
       </div>
-      <Button className='bg-green-500 hover:bg-green-600' onClick={onContinue}>Continue</Button>
+      <Button className='bg-green-500 hover:bg-green-600' onClick={onContinue}>{lang === "th" ? "ดำเนินการต่อ" : "Continue"}</Button>
     </div>
   );
 }

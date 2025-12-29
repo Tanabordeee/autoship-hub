@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
 import { UserRole } from '@/types';
+import { ChangeLanguage } from '../ChangeLanguaue';
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -33,8 +34,11 @@ export function AppLayout({ children, allowedRoles }: AppLayoutProps) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <header className="flex h-14 items-center gap-4 border-b border-border bg-card px-6">
+        <header className="flex h-14 items-center gap-4 border-b border-border bg-card px-6 justify-between">
           <SidebarTrigger />
+          <div>
+            <ChangeLanguage />
+          </div>
         </header>
         <main className="flex-1 p-6">
           {children}
