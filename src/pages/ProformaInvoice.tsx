@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useToast } from "@/hooks/use-toast";
 import { PiItemForm, ProformaInvoice as PIType } from "@/types";
+import { ArrowBigRight } from "lucide-react"
 import Swal from "sweetalert2";
 import {
   Card,
@@ -17,10 +18,12 @@ import ExampleInvoice from "@/components/proforma-invoice/ExampleInvoice";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useProcess } from "@/contexts/ProcessContext";
+import { useChangeLanguage } from "@/contexts/ChangeLanguageContext";
 export default function ProformaInvoice() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
+  const { lang } = useChangeLanguage();
   const [invoices, setInvoices] = useState<PIType[]>(() => {
     const stored = localStorage.getItem("pap_proforma_invoices");
     return stored ? JSON.parse(stored) : [];
@@ -180,18 +183,18 @@ export default function ProformaInvoice() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            Pro-forma Invoice
+            ProForma Invoice
           </h1>
           <p className="text-muted-foreground">
-            Create and manage pro-forma invoices
+            {lang === "th" ? "สร้างและจัดการใบ ProForma Invoices" : "Create and manage ProForma Invoices"}
           </p>
         </div>
         <div className="flex justify-between gap-5">
           <Card>
             <CardHeader>
-              <CardTitle>Create New Invoice</CardTitle>
+              <CardTitle>{lang === "th" ? "สร้างใบ ProForma Invoice" : "Create New ProForma Invoice"}</CardTitle>
               <CardDescription>
-                Fill in the details to generate a pro-forma invoice
+                {lang === "th" ? "กรุณากรอกรายละเอียดเพื่อสร้างใบ ProForma Invoice" : "Fill in the details to generate a pro-forma invoice"}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -206,7 +209,7 @@ export default function ProformaInvoice() {
           </Card>
           <Card className="w-[50%]">
             <CardHeader>
-              <CardTitle>Example Pro-forma Invoice</CardTitle>
+              <CardTitle>{lang === "th" ? "ตัวอย่างใบ ProForma Invoice" : "Example ProForma Invoice"}</CardTitle>
             </CardHeader>
 
             <CardContent className="p-5">
@@ -217,7 +220,9 @@ export default function ProformaInvoice() {
 
         <InvoiceList invoices={invoices} handleAction={handleAction} />
 
-        <Button className="w-full" onClick={handleNext}>ถัดไป</Button>
+        <div className="flex justify-end">
+          <Button className="w-[30%]" onClick={handleNext}>{lang === "th" ? "ถัดไป" : "Next"} <ArrowBigRight className="ml-2 h-4 w-4" /></Button>
+        </div>
       </div>
     </AppLayout>
   );
