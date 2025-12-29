@@ -90,9 +90,9 @@ export default function InsuranceCheck() {
             )}
 
             {extractedData && (
-              <div className="flex gap-5 justify-between">
+              <div className="flex gap-5 justify-between items-start">
                 <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
-                  <h3 className="font-semibold text-lg">Extracted Information</h3>
+                  <h3 className="font-semibold text-lg p-0 m-0">Extracted Information</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <div className='flex items-center gap-2'>
@@ -227,7 +227,7 @@ export default function InsuranceCheck() {
                     <CardTitle>ORGINAL Insurance Document</CardTitle>
                   </CardHeader>
 
-                  <CardContent className="p-5">
+                  <CardContent className="p-5 max-h-[743px] overflow-y-auto">
                     {insuranceImage.map((image, index) => (
                       <img
                         key={index}

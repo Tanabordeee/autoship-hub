@@ -95,7 +95,7 @@ export default function Booking() {
               </div>
             )}
             {extractedData && (
-              <div className='flex gap-5 justify-between'>
+              <div className='flex gap-5  justify-between items-start'>
                 <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
                   <h3 className="font-semibold text-lg">Extracted Information</h3>
                   <div className="grid grid-cols-2 gap-4">
