@@ -3,6 +3,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import piImg from "@/assets/pi.JPG";
 import Swal from "sweetalert2";
 import {
   Card,
@@ -352,388 +353,401 @@ export default function ProformaInvoice() {
             Create and manage pro-forma invoices
           </p>
         </div>
+        <div className="flex justify-between gap-5">
+          <Card>
+            <CardHeader>
+              <CardTitle>Create New Invoice</CardTitle>
+              <CardDescription>
+                Fill in the details to generate a pro-forma invoice
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid gap-6 md:grid-cols-2">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="customerName">CONSIGNEE</Label>
+                      <Textarea
+                        id="customerName"
+                        value={formData.consignee}
+                        onChange={(e) =>
+                          setFormData({ ...formData, consignee: e.target.value })
+                        }
+                        className="resize-none min-h-[100px]"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="location">NOTIFY PARTY</Label>
+                      <Textarea
+                        id="location"
+                        value={formData.notifyParty}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            notifyParty: e.target.value,
+                          })
+                        }
+                        className="resize-none min-h-[100px]"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="shipper">SHIPPER & BENEFICIARY</Label>
+                      <Textarea
+                        id="shipper"
+                        value={formData.shipper}
+                        onChange={(e) =>
+                          setFormData({ ...formData, shipper: e.target.value })
+                        }
+                        className="resize-none min-h-[100px]"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="term_condition">TERM & CONDITION</Label>
+                      <Textarea
+                        id="term_condition"
+                        value={formData.term_condition}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            term_condition: e.target.value,
+                          })
+                        }
+                        className="resize-none min-h-[100px]"
+                        required
+                      />
+                    </div>
+                  </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Create New Invoice</CardTitle>
-            <CardDescription>
-              Fill in the details to generate a pro-forma invoice
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid gap-6 md:grid-cols-2">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="proformaid">PRO-FORMA INVOICE ID</Label>
+                      <Input
+                        id="proformaid"
+                        value={formData.proformaid}
+                        onChange={(e) =>
+                          setFormData({ ...formData, proformaid: e.target.value })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="date">DATE</Label>
+                      <Calendar22
+                        date={formData.date ? new Date(formData.date) : undefined}
+                        setDate={(date) =>
+                          setFormData({
+                            ...formData,
+                            date: date ? date.toISOString() : "",
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="payment_term">PAYMENT TERM</Label>
+                      <Input
+                        id="payment_term"
+                        value={formData.payment_term}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            payment_term: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="account_number">ACCOUNT NUMBER</Label>
+                      <Input
+                        id="account_number"
+                        value={formData.account_number}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            account_number: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="swift_code">SWIFT CODE</Label>
+                      <Input
+                        id="swift_code"
+                        value={formData.swift_code}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            swift_code: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="bank">BANK</Label>
+                      <Textarea
+                        id="bank"
+                        value={formData.bank}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            bank: e.target.value,
+                          })
+                        }
+                        className="resize-none min-h-[100px]"
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="port_of_loading">PORT OF LOADING</Label>
+                  <Input
+                    id="port_of_loading"
+                    value={formData.port_of_loading}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        port_of_loading: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="port_of_discharge">PORT OF DISCHARGE</Label>
+                  <Input
+                    id="port_of_discharge"
+                    value={formData.port_of_discharge}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        port_of_discharge: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
                 <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="customerName">CONSIGNEE</Label>
-                    <Textarea
-                      id="customerName"
-                      value={formData.consignee}
-                      onChange={(e) =>
-                        setFormData({ ...formData, consignee: e.target.value })
-                      }
-                      className="resize-none min-h-[100px]"
-                      required
-                    />
+                  <div className="flex items-center justify-between">
+                    <Label>Products</Label>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="location">NOTIFY PARTY</Label>
-                    <Textarea
-                      id="location"
-                      value={formData.notifyParty}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          notifyParty: e.target.value,
-                        })
-                      }
-                      className="resize-none min-h-[100px]"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="shipper">SHIPPER & BENEFICIARY</Label>
-                    <Textarea
-                      id="shipper"
-                      value={formData.shipper}
-                      onChange={(e) =>
-                        setFormData({ ...formData, shipper: e.target.value })
-                      }
-                      className="resize-none min-h-[100px]"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="term_condition">TERM & CONDITION</Label>
-                    <Textarea
-                      id="term_condition"
-                      value={formData.term_condition}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          term_condition: e.target.value,
-                        })
-                      }
-                      className="resize-none min-h-[100px]"
-                      required
-                    />
-                  </div>
-                </div>
 
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="proformaid">PRO-FORMA INVOICE ID</Label>
-                    <Input
-                      id="proformaid"
-                      value={formData.proformaid}
-                      onChange={(e) =>
-                        setFormData({ ...formData, proformaid: e.target.value })
-                      }
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="date">DATE</Label>
-                    <Calendar22
-                      date={formData.date ? new Date(formData.date) : undefined}
-                      setDate={(date) =>
-                        setFormData({
-                          ...formData,
-                          date: date ? date.toISOString() : "",
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="payment_term">PAYMENT TERM</Label>
-                    <Input
-                      id="payment_term"
-                      value={formData.payment_term}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          payment_term: e.target.value,
-                        })
-                      }
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="account_number">ACCOUNT NUMBER</Label>
-                    <Input
-                      id="account_number"
-                      value={formData.account_number}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          account_number: e.target.value,
-                        })
-                      }
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="swift_code">SWIFT CODE</Label>
-                    <Input
-                      id="swift_code"
-                      value={formData.swift_code}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          swift_code: e.target.value,
-                        })
-                      }
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="bank">BANK</Label>
-                    <Textarea
-                      id="bank"
-                      value={formData.bank}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          bank: e.target.value,
-                        })
-                      }
-                      className="resize-none min-h-[100px]"
-                      required
-                    />
-                  </div>
-                </div>
-              </div>
-              <div>
-                <Label htmlFor="port_of_loading">PORT OF LOADING</Label>
-                <Input
-                  id="port_of_loading"
-                  value={formData.port_of_loading}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      port_of_loading: e.target.value,
-                    })
-                  }
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="port_of_discharge">PORT OF DISCHARGE</Label>
-                <Input
-                  id="port_of_discharge"
-                  value={formData.port_of_discharge}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      port_of_discharge: e.target.value,
-                    })
-                  }
-                  required
-                />
-              </div>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <Label>Products</Label>
-                </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Description</TableHead>
+                        <TableHead>Unit</TableHead>
+                        <TableHead>Unit Price</TableHead>
+                        <TableHead>Amount (USD)</TableHead>
+                        <TableHead className="w-10" />
+                      </TableRow>
+                    </TableHeader>
 
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Description</TableHead>
-                      <TableHead>Unit</TableHead>
-                      <TableHead>Unit Price</TableHead>
-                      <TableHead>Amount (USD)</TableHead>
-                      <TableHead className="w-10" />
-                    </TableRow>
-                  </TableHeader>
+                    <TableBody>
+                      {pi_items.map((item, index) => (
+                        <Fragment key={index}>
+                          {/* 🔹 MAIN PRODUCT ROW */}
+                          <TableRow>
+                            <TableCell>
+                              <Input
+                                placeholder="Product description"
+                                value={item.description}
+                                onChange={(e) =>
+                                  updatePiItem(index, "description", e.target.value)
+                                }
+                              />
+                            </TableCell>
 
-                  <TableBody>
-                    {pi_items.map((item, index) => (
-                      <Fragment key={index}>
-                        {/* 🔹 MAIN PRODUCT ROW */}
-                        <TableRow>
-                          <TableCell>
-                            <Input
-                              placeholder="Product description"
-                              value={item.description}
-                              onChange={(e) =>
-                                updatePiItem(index, "description", e.target.value)
-                              }
-                            />
-                          </TableCell>
+                            <TableCell>
+                              <Input
+                                type="number"
+                                value={item.unit}
+                                onChange={(e) =>
+                                  updatePiItem(index, "unit", Number(e.target.value))
+                                }
+                              />
+                            </TableCell>
 
-                          <TableCell>
-                            <Input
-                              type="number"
-                              value={item.unit}
-                              onChange={(e) =>
-                                updatePiItem(index, "unit", Number(e.target.value))
-                              }
-                            />
-                          </TableCell>
+                            <TableCell>
+                              <Input
+                                type="number"
+                                value={item.unit_price}
+                                onChange={(e) =>
+                                  updatePiItem(index, "unit_price", Number(e.target.value))
+                                }
+                              />
+                            </TableCell>
 
-                          <TableCell>
-                            <Input
-                              type="number"
-                              value={item.unit_price}
-                              onChange={(e) =>
-                                updatePiItem(index, "unit_price", Number(e.target.value))
-                              }
-                            />
-                          </TableCell>
+                            <TableCell>
 
-                          <TableCell>
+                              <TableCell className="font-medium">
+                                ${(item.amount_in_usd || 0).toLocaleString()}
+                              </TableCell>
+                            </TableCell>
+                          </TableRow>
+
+                          {/* 🔸 Year of Manufacture */}
+                          <TableRow>
+                            <TableCell colSpan={6}>
+                              <Input
+                                placeholder="Year of Manufacture"
+                                value={item.year_of_manufacture}
+                                onChange={(e) =>
+                                  updatePiItem(index, "year_of_manufacture", e.target.value)
+                                }
+                              />
+                            </TableCell>
+                          </TableRow>
+
+                          {/* 🔸 Chassis */}
+                          <TableRow>
+                            <TableCell colSpan={6}>
+                              <Input
+                                placeholder="Chassis"
+                                value={item.chassis}
+                                onChange={(e) =>
+                                  updatePiItem(index, "chassis", e.target.value)
+                                }
+                              />
+                            </TableCell>
+                          </TableRow>
+
+                          {/* 🔹 FREIGHT ROW (6 columns) */}
+                          <TableRow>
+                            <TableCell>
+                              <Input
+                                placeholder="Freight"
+                                value={item.freight_desc}
+                                onChange={(e) =>
+                                  updatePiItem(index, "freight_desc", e.target.value)
+                                }
+                              />
+                            </TableCell>
+
+                            <TableCell>
+                              <Input
+                                type="number"
+                                placeholder="Unit"
+                                value={item.freight_unit}
+                                onChange={(e) =>
+                                  updatePiItem(index, "freight_unit", Number(e.target.value))
+                                }
+                              />
+                            </TableCell>
+
+
+                            <TableCell>
+                              <Input
+                                type="number"
+                                placeholder="Unit Price"
+                                value={item.freight_unit_price}
+                                onChange={(e) =>
+                                  updatePiItem(index, "freight_unit_price", Number(e.target.value))
+                                }
+                              />
+                            </TableCell>
 
                             <TableCell className="font-medium">
-                              ${(item.amount_in_usd || 0).toLocaleString()}
+                              ${(item.freight_amount || 0).toLocaleString()}
                             </TableCell>
-                          </TableCell>
-                        </TableRow>
 
-                        {/* 🔸 Year of Manufacture */}
-                        <TableRow>
-                          <TableCell colSpan={6}>
-                            <Input
-                              placeholder="Year of Manufacture"
-                              value={item.year_of_manufacture}
-                              onChange={(e) =>
-                                updatePiItem(index, "year_of_manufacture", e.target.value)
-                              }
-                            />
-                          </TableCell>
-                        </TableRow>
+                            <TableCell />
+                          </TableRow>
 
-                        {/* 🔸 Chassis */}
-                        <TableRow>
-                          <TableCell colSpan={6}>
-                            <Input
-                              placeholder="Chassis"
-                              value={item.chassis}
-                              onChange={(e) =>
-                                updatePiItem(index, "chassis", e.target.value)
-                              }
-                            />
-                          </TableCell>
-                        </TableRow>
+                          {/* 🔹 INSURANCE ROW (6 columns) */}
+                          <TableRow>
+                            <TableCell>
+                              <Input
+                                placeholder="Insurance"
+                                value={item.insurance_desc}
+                                onChange={(e) =>
+                                  updatePiItem(index, "insurance_desc", e.target.value)
+                                }
+                              />
+                            </TableCell>
 
-                        {/* 🔹 FREIGHT ROW (6 columns) */}
-                        <TableRow>
-                          <TableCell>
-                            <Input
-                              placeholder="Freight"
-                              value={item.freight_desc}
-                              onChange={(e) =>
-                                updatePiItem(index, "freight_desc", e.target.value)
-                              }
-                            />
-                          </TableCell>
+                            <TableCell>
+                              <Input
+                                type="number"
+                                placeholder="Unit"
+                                value={item.insurance_unit}
+                                onChange={(e) =>
+                                  updatePiItem(index, "insurance_unit", Number(e.target.value))
+                                }
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <Input
+                                type="number"
+                                placeholder="Unit Price"
+                                value={item.insurance_unit_price}
+                                onChange={(e) =>
+                                  updatePiItem(index, "insurance_unit_price", Number(e.target.value))
+                                }
+                              />
+                            </TableCell>
 
-                          <TableCell>
-                            <Input
-                              type="number"
-                              placeholder="Unit"
-                              value={item.freight_unit}
-                              onChange={(e) =>
-                                updatePiItem(index, "freight_unit", Number(e.target.value))
-                              }
-                            />
-                          </TableCell>
+                            <TableCell className="font-medium">
+                              ${(item.insurance_amount || 0).toLocaleString()}
+                            </TableCell>
 
+                            <TableCell />
+                          </TableRow>
 
-                          <TableCell>
-                            <Input
-                              type="number"
-                              placeholder="Unit Price"
-                              value={item.freight_unit_price}
-                              onChange={(e) =>
-                                updatePiItem(index, "freight_unit_price", Number(e.target.value))
-                              }
-                            />
-                          </TableCell>
+                          {/* 🔸 HS CODE */}
+                          <TableRow>
+                            <TableCell colSpan={6}>
+                              <Input
+                                placeholder="HS CODE"
+                                value={item.hs_code}
+                                onChange={(e) =>
+                                  updatePiItem(index, "hs_code", e.target.value)
+                                }
+                              />
+                            </TableCell>
+                          </TableRow>
+                        </Fragment>
+                      ))}
+                    </TableBody>
+                  </Table>
 
-                          <TableCell className="font-medium">
-                            ${(item.freight_amount || 0).toLocaleString()}
-                          </TableCell>
-
-                          <TableCell />
-                        </TableRow>
-
-                        {/* 🔹 INSURANCE ROW (6 columns) */}
-                        <TableRow>
-                          <TableCell>
-                            <Input
-                              placeholder="Insurance"
-                              value={item.insurance_desc}
-                              onChange={(e) =>
-                                updatePiItem(index, "insurance_desc", e.target.value)
-                              }
-                            />
-                          </TableCell>
-
-                          <TableCell>
-                            <Input
-                              type="number"
-                              placeholder="Unit"
-                              value={item.insurance_unit}
-                              onChange={(e) =>
-                                updatePiItem(index, "insurance_unit", Number(e.target.value))
-                              }
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Input
-                              type="number"
-                              placeholder="Unit Price"
-                              value={item.insurance_unit_price}
-                              onChange={(e) =>
-                                updatePiItem(index, "insurance_unit_price", Number(e.target.value))
-                              }
-                            />
-                          </TableCell>
-
-                          <TableCell className="font-medium">
-                            ${(item.insurance_amount || 0).toLocaleString()}
-                          </TableCell>
-
-                          <TableCell />
-                        </TableRow>
-
-                        {/* 🔸 HS CODE */}
-                        <TableRow>
-                          <TableCell colSpan={6}>
-                            <Input
-                              placeholder="HS CODE"
-                              value={item.hs_code}
-                              onChange={(e) =>
-                                updatePiItem(index, "hs_code", e.target.value)
-                              }
-                            />
-                          </TableCell>
-                        </TableRow>
-                      </Fragment>
-                    ))}
-                  </TableBody>
-                </Table>
-
-
-                <div className="flex justify-end">
-                  <div className="text-right">
-                    <p className="text-sm text-muted-foreground">
-                      Total Amount
-                    </p>
-                    <p className="text-2xl font-bold">
-                      ${calculateTotal().toLocaleString()}
-                    </p>
+                  <div className="flex justify-end">
+                    <div className="text-right">
+                      <p className="text-sm text-muted-foreground">
+                        Total Amount
+                      </p>
+                      <p className="text-2xl font-bold">
+                        ${calculateTotal().toLocaleString()}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <Button type="submit" className="w-full">
-                Create Pro-forma Invoice
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+                <Button type="submit" className="w-full">
+                  Create Pro-forma Invoice
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+          <Card className="w-[50%]">
+            <CardHeader>
+              <CardTitle>Example Pro-forma Invoice</CardTitle>
+            </CardHeader>
+
+            <CardContent className="p-5">
+              <img
+                src={piImg}
+                alt="PI Example"
+                className="w-full h-full object-contain"
+              />
+            </CardContent>
+          </Card>
+        </div>
 
         <Card>
           <CardHeader>
