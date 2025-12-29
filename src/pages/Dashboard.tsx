@@ -65,20 +65,20 @@ export default function Dashboard() {
   ];
   // Mock data
   const mockTransactions = [
-    { id: 'TRX-001', createdAt: '2024-01-15', status: 'in_progress', currentProcess: 'lc_check', customer: 'ABC Motors Ltd.', assignedTo: '2' },
-    { id: 'TRX-002', createdAt: '2024-01-14', status: 'in_progress', currentProcess: 'booking', customer: 'Global Auto Co.', assignedTo: '1' },
-    { id: 'TRX-003', createdAt: '2024-01-13', status: 'in_progress', currentProcess: 'bl_check', customer: 'Pacific Trading', assignedTo: '2' },
-    { id: 'TRX-004', createdAt: '2024-01-12', status: 'in_progress', currentProcess: 'bencer', customer: 'Euro Cars GmbH', assignedTo: '2' },
+    { id: "TRX-001", createdAt: '2024-01-09', status: 'completed', currentProcess: 'proforma_invoice', customer: 'Asia Motors', assignedTo: '2' },
+    { id: 'TRX-002', createdAt: '2024-01-15', status: 'in_progress', currentProcess: 'lc_check', customer: 'ABC Motors Ltd.', assignedTo: '2' },
+    { id: 'TRX-003', createdAt: '2024-01-14', status: 'in_progress', currentProcess: 'booking', customer: 'Global Auto Co.', assignedTo: '1' },
+    { id: 'TRX-004', createdAt: '2024-01-13', status: 'in_progress', currentProcess: 'bl_check', customer: 'Pacific Trading', assignedTo: '2' },
+    { id: 'TRX-005', createdAt: '2024-01-12', status: 'in_progress', currentProcess: 'bencer', customer: 'Euro Cars GmbH', assignedTo: '2' },
     { id: 'TRX-006', createdAt: '2024-01-10', status: 'rejected', currentProcess: 'lc_check', customer: 'North Star Motors', assignedTo: '2' },
-    { id: "TRX-007", createdAt: '2024-01-09', status: 'completed', currentProcess: 'proforma_invoice', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-008", createdAt: '2024-01-08', status: 'completed', currentProcess: 'proforma_invoice', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-009", createdAt: '2024-01-07', status: 'completed', currentProcess: 'booking', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-010", createdAt: '2024-01-06', status: 'completed', currentProcess: 'vehicle_register', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-011", createdAt: '2024-01-05', status: 'completed', currentProcess: 'si_generation', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-012", createdAt: '2024-01-04', status: 'completed', currentProcess: 'bl_check', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-013", createdAt: '2024-01-03', status: 'completed', currentProcess: 'bv_check', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-014", createdAt: '2024-01-02', status: 'completed', currentProcess: 'insurance_check', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-015", createdAt: '2024-01-01', status: 'completed', currentProcess: 'bencer', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-007", createdAt: '2024-01-08', status: 'completed', currentProcess: 'proforma_invoice', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-008", createdAt: '2024-01-07', status: 'completed', currentProcess: 'booking', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-009", createdAt: '2024-01-06', status: 'completed', currentProcess: 'vehicle_register', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-010", createdAt: '2024-01-05', status: 'completed', currentProcess: 'si_generation', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-011", createdAt: '2024-01-04', status: 'completed', currentProcess: 'bl_check', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-012", createdAt: '2024-01-03', status: 'completed', currentProcess: 'bv_check', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-013", createdAt: '2024-01-02', status: 'completed', currentProcess: 'insurance_check', customer: 'Asia Motors', assignedTo: '2' },
+    { id: "TRX-014", createdAt: '2024-01-01', status: 'completed', currentProcess: 'bencer', customer: 'Asia Motors', assignedTo: '2' },
   ];
   return (
     <AppLayout>
