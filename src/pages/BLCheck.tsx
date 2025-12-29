@@ -6,10 +6,16 @@ import { Label } from '@/components/ui/label';
 import { Upload, FileSearch, AlertCircle, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { BLType } from '@/types';
-import piImg from "@/assets/pi.JPG";
+import blimg from "@/assets/bl.png"
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import { useNavigate } from 'react-router-dom';
+import { useProcess } from '@/contexts/ProcessContext';
 export default function BLCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BLType | null>(null);
+  const { lang } = useChangeLanguage();
+  const { setActiveProcess } = useProcess();
+  const navigate = useNavigate();
   const handleExtract = () => {
     // Mock extraction
     setExtractedData({
@@ -29,18 +35,22 @@ export default function BLCheck() {
       measurement: 100,
     });
   };
+  const handleNext = () => {
+    setActiveProcess('bv_check');
+    navigate('/bv-check');
+  };
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">BL Check</h1>
-          <p className="text-muted-foreground">Upload and verify Bill of Lading documents</p>
+          <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสาร BL" : "Upload and verify BL documents"}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Upload BL Document</CardTitle>
-            <CardDescription>Upload a PDF file to verify against database records</CardDescription>
+            <CardTitle>{lang === "th" ? "อัปโหลดเอกสาร BL" : "Upload BL Document"}</CardTitle>
+            <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อแยกและตรวจสอบข้อมูล BL" : "Upload a PDF file to verify against database records"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
@@ -68,7 +78,7 @@ export default function BLCheck() {
                   <p className="font-medium">{file.name}</p>
                   <p className="text-sm text-muted-foreground">{(file.size / 1024).toFixed(1)} KB</p>
                 </div>
-                <Button onClick={handleExtract}>Verify BL</Button>
+                <Button onClick={handleExtract}>{lang === "th" ? "ตรวจสอบเอกสาร BL" : "Verify"}</Button>
               </div>
             )}
             {extractedData && (
@@ -239,7 +249,7 @@ export default function BLCheck() {
 
                   <CardContent className="p-5">
                     <img
-                      src={piImg}
+                      src={blimg}
                       alt="PI Example"
                       className="w-full h-full object-contain"
                     />
@@ -248,14 +258,14 @@ export default function BLCheck() {
               </div>
             )}
             <div className='flex gap-2'>
-              <Button className='w-full' disabled={!extractedData}>ยืนยัน</Button>
-              <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData}>Reject</Button>
+              <Button className='w-full' disabled={!extractedData} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+              <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData}>{lang === "th" ? "ไม่อนุมัติ" : "Reject"}</Button>
             </div>
             <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  Note : กรุณาตรวจสอบก่อนกดยืนยัน
+                  {lang === "th" ? "กรุณาตรวจสอบก่อนกดยืนยัน" : "Please verify before clicking confirm"}
                 </p>
               </div>
             </div>
