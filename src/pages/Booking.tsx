@@ -7,9 +7,20 @@ import { Upload, Ship, AlertCircle, FileOutput } from 'lucide-react';
 import booking from '@/assets/booking.jpg';
 import { useState } from 'react';
 import { BookingType } from '@/types';
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import { useNavigate } from 'react-router-dom';
+import { useProcess } from '@/contexts/ProcessContext';
+import { ArrowBigRight } from 'lucide-react';
 export default function Booking() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BookingType | null>(null);
+  const { lang } = useChangeLanguage();
+  const navigate = useNavigate();
+  const { setActiveProcess } = useProcess();
+  const handleNext = () => {
+    setActiveProcess('vehicle_register');
+    navigate('/vehicle-register');
+  };
   const handleExtract = () => {
     // Mock extraction
     setExtractedData({
@@ -46,13 +57,13 @@ export default function Booking() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Container Booking</h1>
-          <p className="text-muted-foreground">Upload and process booking documents</p>
+          <p className="text-muted-foreground">{lang === "th" ? "อัพโหลดและประมวลผลเอกสารการจองตู้คอนเทนเนอร์" : "Upload and process booking documents"}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Upload Booking Document</CardTitle>
-            <CardDescription>Upload a PDF file to extract booking information</CardDescription>
+            <CardTitle>{lang === "th" ? "อัพโหลดไฟล์เอกสารการจองตู้คอนเทนเนอร์" : "Upload Booking Document"}</CardTitle>
+            <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อแยกและตรวจสอบข้อมูลเอกสารการจองตู้คอนเทนเนอร์" : "Upload a PDF file to extract booking information"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
@@ -80,7 +91,7 @@ export default function Booking() {
                   <p className="font-medium">{file.name}</p>
                   <p className="text-sm text-muted-foreground">{(file.size / 1024).toFixed(1)} KB</p>
                 </div>
-                <Button onClick={handleExtract}>Extract Data</Button>
+                <Button onClick={handleExtract}>{lang === "th" ? "ดึงข้อมูลออกจาก PDF" : "Extract Data"}</Button>
               </div>
             )}
             {extractedData && (
@@ -201,12 +212,12 @@ export default function Booking() {
                 </Card>
               </div>
             )}
-            <Button className='w-full' disabled={!extractedData}>ยืนยัน</Button>
+            <Button className='w-full' disabled={!extractedData} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
             <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  Note : กรุณาตรวจสอบก่อนกดยืนยัน
+                  {lang === "th" ? "กรุณาตรวจสอบก่อนกดยืนยัน" : "Please check before clicking confirm"}
                 </p>
               </div>
               <Button className='w-[30%] bg-green-500 hover:bg-green-600' disabled={!extractedData}>EXPORT EXCEL <FileOutput className="h-5 w-5" /></Button>
