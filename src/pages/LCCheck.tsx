@@ -3,12 +3,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, FileCheck, AlertCircle, FileOutput } from 'lucide-react';
+import { Upload, FileCheck, AlertCircle, FileOutput, ArrowBigRight } from 'lucide-react';
 import { useState } from 'react';
 import { LCDocument } from '@/types';
-import piImg from "@/assets/pi.JPG";
-
+import lc1 from "@/assets/lc1.jpg"
+import lc2 from "@/assets/lc2.jpg"
+import lc3 from "@/assets/lc3.jpg"
 import { Textarea } from '@/components/ui/textarea';
+import { useProcess } from '@/contexts/ProcessContext';
+import { useNavigate } from 'react-router-dom';
 interface LinkedPI {
   pi_no: string;
   remark?: string;
@@ -22,7 +25,9 @@ const MOCK_PI_OPTIONS = [
 export default function LCCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<LCDocument | null>(null);
-
+  const navigate = useNavigate();
+  const [img, setImg] = useState([lc1, lc2, lc3])
+  const { setActiveProcess } = useProcess();
   const [linkedPIs, setLinkedPIs] = useState<LinkedPI[]>([]);
   const [newPiNo, setNewPiNo] = useState("");
   const addLinkedPI = () => {
@@ -42,6 +47,10 @@ export default function LCCheck() {
   const removeLinkedPI = (pi_no: string) => {
     setLinkedPIs(linkedPIs.filter((pi) => pi.pi_no !== pi_no));
   };
+  const handleNext = () => {
+    navigate("/booking")
+    setActiveProcess("booking")
+  }
   const handleExtract = () => {
     // Mock extraction
     setExtractedData({
@@ -419,11 +428,14 @@ export default function LCCheck() {
                   </CardHeader>
 
                   <CardContent className="p-5">
-                    <img
-                      src={piImg}
-                      alt="PI Example"
-                      className="w-full h-full object-contain"
-                    />
+                    {img.map((img, index) => (
+                      <img
+                        key={index}
+                        src={img}
+                        alt="PI Example"
+                        className="w-full h-full object-contain"
+                      />
+                    ))}
                   </CardContent>
                 </Card>
               </div>
@@ -435,7 +447,7 @@ export default function LCCheck() {
                 value={newPiNo}
                 onChange={(e) => setNewPiNo(e.target.value)}
               >
-                <option value="">Select PI</option>
+                <option value="">เลือก PI เพิ่มเติมที่เกี่ยวข้อง (ถ้ามี)</option>
                 {MOCK_PI_OPTIONS.map((pi) => (
                   <option key={pi.pi_no} value={pi.pi_no}>
                     {pi.pi_no} — {pi.customer}
@@ -481,6 +493,9 @@ export default function LCCheck() {
             </div>
           </CardContent>
         </Card>
+        <div className="flex justify-end">
+          <Button className="w-[30%]" disabled={!extractedData} onClick={handleNext}>ถัดไป <ArrowBigRight className="ml-2 h-4 w-4" /></Button>
+        </div>
       </div>
     </AppLayout>
   );
