@@ -78,43 +78,9 @@ export function ProductTable({ items, updatePiItem, calculateTotal }: ProductTab
                                 </TableCell>
                                 <TableCell />
                             </TableRow>
-
-                            {/* 🔸 Year of Manufacture */}
-                            <TableRow>
-                                <TableCell colSpan={6}>
-                                    <Input
-                                        placeholder="Year of Manufacture"
-                                        value={item.year_of_manufacture}
-                                        onChange={(e) =>
-                                            updatePiItem(index, "year_of_manufacture", e.target.value)
-                                        }
-                                    />
-                                </TableCell>
-                            </TableRow>
-
-                            {/* 🔸 Chassis */}
-                            <TableRow>
-                                <TableCell colSpan={6}>
-                                    <Input
-                                        placeholder="Chassis"
-                                        value={item.chassis}
-                                        onChange={(e) =>
-                                            updatePiItem(index, "chassis", e.target.value)
-                                        }
-                                    />
-                                </TableCell>
-                            </TableRow>
-
-                            {/* 🔹 FREIGHT ROW (6 columns) */}
                             <TableRow>
                                 <TableCell>
-                                    <Input
-                                        placeholder="Freight"
-                                        value={item.freight_desc}
-                                        onChange={(e) =>
-                                            updatePiItem(index, "freight_desc", e.target.value)
-                                        }
-                                    />
+                                    <Label>Freight</Label>
                                 </TableCell>
 
                                 <TableCell>
@@ -150,13 +116,7 @@ export function ProductTable({ items, updatePiItem, calculateTotal }: ProductTab
                             {/* 🔹 INSURANCE ROW (6 columns) */}
                             <TableRow>
                                 <TableCell>
-                                    <Input
-                                        placeholder="Insurance"
-                                        value={item.insurance_desc}
-                                        onChange={(e) =>
-                                            updatePiItem(index, "insurance_desc", e.target.value)
-                                        }
-                                    />
+                                    <Label >Insurance</Label>
                                 </TableCell>
 
                                 <TableCell>
@@ -187,15 +147,49 @@ export function ProductTable({ items, updatePiItem, calculateTotal }: ProductTab
                                 <TableCell />
                             </TableRow>
 
+                            {/* 🔸 Year of Manufacture */}
+                            <TableRow>
+                                <TableCell colSpan={6}>
+                                    <Label>Year of Manufacture</Label>
+                                    <Input
+                                        placeholder="Year of Manufacture"
+                                        value={item.year_of_manufacture}
+                                        onChange={(e) =>
+                                            updatePiItem(index, "year_of_manufacture", e.target.value)
+                                        }
+                                        className="mt-2"
+                                    />
+                                </TableCell>
+                            </TableRow>
+
+                            {/* 🔸 Chassis */}
+                            <TableRow>
+                                <TableCell colSpan={6}>
+                                    <Label>Chassis</Label>
+                                    <Input
+                                        placeholder="Chassis"
+                                        value={item.chassis}
+                                        onChange={(e) =>
+                                            updatePiItem(index, "chassis", e.target.value)
+                                        }
+                                        className="mt-2"
+                                    />
+                                </TableCell>
+                            </TableRow>
+
+                            {/* 🔹 FREIGHT ROW (6 columns) */}
+
                             {/* 🔸 HS CODE */}
                             <TableRow>
                                 <TableCell colSpan={6}>
+                                    <Label>HS CODE</Label>
                                     <Input
                                         placeholder="HS CODE"
                                         value={item.hs_code}
                                         onChange={(e) =>
                                             updatePiItem(index, "hs_code", e.target.value)
                                         }
+                                        className="mt-2"
                                     />
                                 </TableCell>
                             </TableRow>

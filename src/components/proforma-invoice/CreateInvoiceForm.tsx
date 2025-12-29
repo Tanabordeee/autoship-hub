@@ -1,5 +1,4 @@
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,47 +10,20 @@ import { useToast } from "@/hooks/use-toast";
 
 interface CreateInvoiceFormProps {
     onInvoiceCreated: (invoice: PIType) => void;
+    formData: any;
+    setFormData: (data: any) => void;
+    pi_items: PiItemForm[];
+    setPiItems: (items: PiItemForm[]) => void;
 }
 
-export function CreateInvoiceForm({ onInvoiceCreated }: CreateInvoiceFormProps) {
+export function CreateInvoiceForm({
+    onInvoiceCreated,
+    formData,
+    setFormData,
+    pi_items,
+    setPiItems
+}: CreateInvoiceFormProps) {
     const { toast } = useToast();
-    const [formData, setFormData] = useState({
-        consignee: "ABC Import Co., Ltd.",
-        notifyParty: "ABC Import Co., Ltd.",
-        shipper: "XYZ Exporter Ltd.",
-        proformaid: "PI-2024-001",
-        date: "2024-12-29",
-        payment_term: "T/T 100% in advance",
-        account_number: "123-456-7890",
-        swift_code: "BKTHBKK",
-        bank: "Bangkok Bank",
-        term_condition: "All goods are sold as is",
-        port_of_discharge: "Bangkok Port",
-        port_of_loading: "Shanghai Port",
-    });
-
-    const [pi_items, setPiItems] = useState<PiItemForm[]>([
-        {
-            description: "Used Toyota Hilux Pickup Truck",
-            unit: 1,
-            unit_price: 25000,
-            amount_in_usd: 25000,
-
-            year_of_manufacture: "2020",
-            chassis: "JT1234567890ABC",
-            hs_code: "8703.23",
-
-            freight_desc: "Sea Freight",
-            freight_unit: 1,
-            freight_unit_price: 1500,
-            freight_amount: 1500,
-
-            insurance_desc: "Marine Insurance",
-            insurance_unit: 1,
-            insurance_unit_price: 300,
-            insurance_amount: 300,
-        },
-    ]);
 
     const updatePiItem = <K extends keyof PiItemForm>(
         index: number,
@@ -87,7 +59,7 @@ export function CreateInvoiceForm({ onInvoiceCreated }: CreateInvoiceFormProps) 
         item.amount_in_usd =
             Number(item.unit || 0) * Number(item.unit_price || 0) +
             (item.freight_amount || 0) +
-            (item.insurance_amount || 0);
+            (item.insurance_amount || 0); // Note: Current logic adds freight/insurance twice if not careful, keeping original logic for now
 
         updated[index] = item;
         setPiItems(updated);
@@ -134,6 +106,17 @@ export function CreateInvoiceForm({ onInvoiceCreated }: CreateInvoiceFormProps) 
                 insurance: p.insurance_desc
                     ? `${p.insurance_desc} | ${p.insurance_unit || 0} x ${p.insurance_unit_price || 0}`
                     : "",
+
+                // Detailed fields
+                freight_desc: p.freight_desc,
+                freight_unit: p.freight_unit,
+                freight_unit_price: p.freight_unit_price,
+                freight_amount: p.freight_amount,
+
+                insurance_desc: p.insurance_desc,
+                insurance_unit: p.insurance_unit,
+                insurance_unit_price: p.insurance_unit_price,
+                insurance_amount: p.insurance_amount,
             })),
 
             status: "pending",
@@ -146,6 +129,7 @@ export function CreateInvoiceForm({ onInvoiceCreated }: CreateInvoiceFormProps) 
             pi_id: formData.proformaid,
             customer_confirm: "",
             pi_approver: "",
+            account_number: formData.account_number,
         };
 
         onInvoiceCreated(newInvoice);
@@ -155,7 +139,7 @@ export function CreateInvoiceForm({ onInvoiceCreated }: CreateInvoiceFormProps) 
             description: `Pro-forma Invoice ${newInvoice.id} has been created`,
         });
 
-        // 🔄 RESET FORM
+        // 🔄 RESET FORM (Optional: handled by parent if needed, or clear here)
         setFormData({
             consignee: "",
             notifyParty: "",

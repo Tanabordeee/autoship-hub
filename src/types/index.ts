@@ -52,6 +52,18 @@ export interface PiItems{
     freight: string;
     insurance: string;
     hs_code: string;
+
+    // Detailed fields to match PiItemForm and ExampleInvoice usage
+    freight_desc?: string;
+    freight_unit?: number;
+    freight_unit_price?: number;
+    freight_amount?: number;
+
+    insurance_desc?: string;
+    insurance_unit?: number;
+    insurance_unit_price?: number;
+    insurance_amount?: number;
+
 }
 export interface ProformaInvoice {
   id: string;
@@ -63,6 +75,7 @@ export interface ProformaInvoice {
   bank:string;
   port_of_discharge:string;
   payment_term:string;
+  account_number:string;
   swift_code:string;
   term_condition:string;
   port_of_loading:string;

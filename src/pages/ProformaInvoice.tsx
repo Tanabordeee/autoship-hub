@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useToast } from "@/hooks/use-toast";
-import { ProformaInvoice as PIType } from "@/types";
+import { PiItemForm, ProformaInvoice as PIType } from "@/types";
 import Swal from "sweetalert2";
 import {
   Card,
@@ -11,9 +11,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import piImg from "@/assets/pi.JPG";
 import { InvoiceList } from "@/components/proforma-invoice/InvoiceList";
 import { CreateInvoiceForm } from "@/components/proforma-invoice/CreateInvoiceForm";
+import ExampleInvoice from "@/components/proforma-invoice/ExampleInvoice";
 
 export default function ProformaInvoice() {
   const { toast } = useToast();
@@ -21,6 +21,41 @@ export default function ProformaInvoice() {
     const stored = localStorage.getItem("pap_proforma_invoices");
     return stored ? JSON.parse(stored) : [];
   });
+
+  const [formData, setFormData] = useState({
+    consignee: "ABC Import Co., Ltd.",
+    notifyParty: "ABC Import Co., Ltd.",
+    shipper: "XYZ Exporter Ltd.",
+    proformaid: "PI-2024-001",
+    date: "2024-12-29",
+    payment_term: "T/T 100% in advance",
+    account_number: "123-456-7890",
+    swift_code: "BKTHBKK",
+    bank: "Bangkok Bank",
+    term_condition: "All goods are sold as is",
+    port_of_discharge: "Bangkok Port",
+    port_of_loading: "Shanghai Port",
+  });
+
+  const [pi_items, setPiItems] = useState<PiItemForm[]>([
+    {
+      description: "Used Toyota Hilux Pickup Truck",
+      unit: 1,
+      unit_price: 25000,
+      amount_in_usd: 25000,
+      year_of_manufacture: "2020",
+      chassis: "JT1234567890ABC",
+      hs_code: "8703.23",
+      freight_desc: "Sea Freight",
+      freight_unit: 1,
+      freight_unit_price: 1500,
+      freight_amount: 1500,
+      insurance_desc: "Marine Insurance",
+      insurance_unit: 1,
+      insurance_unit_price: 300,
+      insurance_amount: 300,
+    },
+  ]);
 
   const handleInvoiceCreated = (newInvoice: PIType) => {
     const updatedInvoices = [...invoices, newInvoice];
@@ -64,22 +99,6 @@ export default function ProformaInvoice() {
         <option value="">Select PI Approver</option>
         <option value="alice">Alice</option>
         <option value="bob">Bob</option>
-      </select>
-      </div>
-
-      <div style="margin-top:15px">
-        <label class="swal2-label">
-        Customer Approver (optional)
-      </label>
-      <select id="customerApprover" class="swal2-select"
-      style="
-    background-color: #f9fafb;
-    border: 1px solid #d1d5db;
-    color: #111827;
-  ">
-        <option value="">Optional</option>
-        <option value="customer_a">Customer A</option>
-        <option value="customer_b">Customer B</option>
       </select>
       </div>
     `,
@@ -130,6 +149,25 @@ export default function ProformaInvoice() {
     });
   };
 
+  // Construct a preview object that matches the PIType structure roughly
+  // We cast it to any or Partial<PIType> because some fields like id might be placeholders
+  const previewInvoice: any = {
+    id: formData.proformaid || "DRAFT",
+    date: formData.date,
+    consignee: formData.consignee,
+    notifyParty: formData.notifyParty,
+    shipper: formData.shipper,
+    payment_term: formData.payment_term,
+    account_number: formData.account_number,
+    swift_code: formData.swift_code,
+    bank: formData.bank,
+    term_condition: formData.term_condition,
+    port_of_discharge: formData.port_of_discharge,
+    port_of_loading: formData.port_of_loading,
+    pi_items: pi_items,
+    totalPrice: pi_items.reduce((sum, p) => sum + (p.amount_in_usd || 0), 0)
+  };
+
   return (
     <AppLayout allowedRoles={["employee", "admin"]}>
       <div className="space-y-6">
@@ -150,7 +188,13 @@ export default function ProformaInvoice() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <CreateInvoiceForm onInvoiceCreated={handleInvoiceCreated} />
+              <CreateInvoiceForm
+                onInvoiceCreated={handleInvoiceCreated}
+                formData={formData}
+                setFormData={setFormData}
+                pi_items={pi_items}
+                setPiItems={setPiItems}
+              />
             </CardContent>
           </Card>
           <Card className="w-[50%]">
@@ -159,11 +203,7 @@ export default function ProformaInvoice() {
             </CardHeader>
 
             <CardContent className="p-5">
-              <img
-                src={piImg}
-                alt="PI Example"
-                className="w-full h-full object-contain"
-              />
+              <ExampleInvoice invoice={previewInvoice} />
             </CardContent>
           </Card>
         </div>
