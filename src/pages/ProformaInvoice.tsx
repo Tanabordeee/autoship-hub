@@ -14,9 +14,11 @@ import {
 import { InvoiceList } from "@/components/proforma-invoice/InvoiceList";
 import { CreateInvoiceForm } from "@/components/proforma-invoice/CreateInvoiceForm";
 import ExampleInvoice from "@/components/proforma-invoice/ExampleInvoice";
-
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 export default function ProformaInvoice() {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [invoices, setInvoices] = useState<PIType[]>(() => {
     const stored = localStorage.getItem("pap_proforma_invoices");
     return stored ? JSON.parse(stored) : [];
@@ -209,6 +211,8 @@ export default function ProformaInvoice() {
         </div>
 
         <InvoiceList invoices={invoices} handleAction={handleAction} />
+
+        <Button className="w-full" onClick={() => navigate("/dashboard")}>BACK TO DASHBOARD</Button>
       </div>
     </AppLayout>
   );
