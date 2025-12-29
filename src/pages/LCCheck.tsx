@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Upload, FileCheck, AlertCircle, FileOutput } from 'lucide-react';
 import { useState } from 'react';
 import { LCDocument } from '@/types';
-
+import piImg from "@/assets/pi.JPG";
 
 import { Textarea } from '@/components/ui/textarea';
 interface LinkedPI {
@@ -166,251 +166,266 @@ export default function LCCheck() {
             )}
 
             {extractedData && (
-              <div className="grid gap-4 border p-4 rounded-lg bg-card">
-                <h3 className="font-semibold text-lg">Extracted Information</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="lc_no">LC No</Label>
-                    <Input
-                      id="lc_no"
-                      value={extractedData.lc_no}
-                      onChange={(e) => setExtractedData({ ...extractedData, lc_no: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="documentary_credit_number_20">Credit Number (20)</Label>
-                    <Input
-                      id="documentary_credit_number_20"
-                      value={extractedData.documentary_credit_number_20}
-                      onChange={(e) => setExtractedData({ ...extractedData, documentary_credit_number_20: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="date_of_issue_32C">Date of Issue (32C)</Label>
-                    <Input
-                      id="date_of_issue_32C"
-                      type="date"
-                      value={extractedData.date_of_issue_32C}
-                      onChange={(e) => setExtractedData({ ...extractedData, date_of_issue_32C: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="date_and_place_of_expiry_31D">Date/Place Expiry (31D)</Label>
-                    <Input
-                      id="date_and_place_of_expiry_31D"
-                      value={extractedData.date_and_place_of_expiry_31D}
-                      onChange={(e) => setExtractedData({ ...extractedData, date_and_place_of_expiry_31D: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="applicant_61">Applicant (61)</Label>
-                    <Input
-                      id="applicant_61"
-                      value={extractedData.applicant_61}
-                      onChange={(e) => setExtractedData({ ...extractedData, applicant_61: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="beneficiary_59">Beneficiary (59)</Label>
-                    <Input
-                      id="beneficiary_59"
-                      value={extractedData.beneficiary_59}
-                      onChange={(e) => setExtractedData({ ...extractedData, beneficiary_59: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="currency_code_32B">Currency (32B)</Label>
-                    <Input
-                      id="currency_code_32B"
-                      value={extractedData.currency_code_32B}
-                      onChange={(e) => setExtractedData({ ...extractedData, currency_code_32B: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="latest_date_of_shipment_44C">Latest Date of Shipment (44C)</Label>
-                    <Input
-                      id="latest_date_of_shipment_44C"
-                      value={extractedData.latest_date_of_shipment_44C}
-                      onChange={(e) => setExtractedData({ ...extractedData, latest_date_of_shipment_44C: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="port_of_loading_of_departure_44E">Port of Loading (44E)</Label>
-                    <Input
-                      id="port_of_loading_of_departure_44E"
-                      value={extractedData.port_of_loading_of_departure_44E}
-                      onChange={(e) => setExtractedData({ ...extractedData, port_of_loading_of_departure_44E: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="port_of_discharge_44F">Port of Discharge (44F)</Label>
-                    <Input
-                      id="port_of_discharge_44F"
-                      value={extractedData.port_of_discharge_44F}
-                      onChange={(e) => setExtractedData({ ...extractedData, port_of_discharge_44F: e.target.value })}
-                    />
-                  </div>
-                  {/* Missing fields as TextAreas */}
-                  <div className="space-y-2">
-                    <Label htmlFor="sequence_of_total_27">Sequence of Total (27)</Label>
-                    <Textarea
-                      id="sequence_of_total_27"
-                      value={extractedData.sequence_of_total_27}
-                      onChange={(e) => setExtractedData({ ...extractedData, sequence_of_total_27: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="form_of_documentary_credit_40A">Form of Documentary Credit (40A)</Label>
-                    <Textarea
-                      id="form_of_documentary_credit_40A"
-                      value={extractedData.form_of_documentary_credit_40A}
-                      onChange={(e) => setExtractedData({ ...extractedData, form_of_documentary_credit_40A: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="applicable_rules_40E">Applicable Rules (40E)</Label>
-                    <Textarea
-                      id="applicable_rules_40E"
-                      value={extractedData.applicable_rules_40E}
-                      onChange={(e) => setExtractedData({ ...extractedData, applicable_rules_40E: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="avaliable_with_41D">Available With (41D)</Label>
-                    <Textarea
-                      id="avaliable_with_41D"
-                      value={extractedData.avaliable_with_41D}
-                      onChange={(e) => setExtractedData({ ...extractedData, avaliable_with_41D: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="partial_shipments_43P">Partial Shipments (43P)</Label>
-                    <Textarea
-                      id="partial_shipments_43P"
-                      value={extractedData.partial_shipments_43P}
-                      onChange={(e) => setExtractedData({ ...extractedData, partial_shipments_43P: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="transhipment_43T">Transhipment (43T)</Label>
-                    <Textarea
-                      id="transhipment_43T"
-                      value={extractedData.transhipment_43T}
-                      onChange={(e) => setExtractedData({ ...extractedData, transhipment_43T: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="charges_71D">Charges (71D)</Label>
-                    <Textarea
-                      id="charges_71D"
-                      value={extractedData.charges_71D}
-                      onChange={(e) => setExtractedData({ ...extractedData, charges_71D: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="period_for_presentation_in_days_48">Period for Presentation (48)</Label>
-                    <Textarea
-                      id="period_for_presentation_in_days_48"
-                      value={extractedData.period_for_presentation_in_days_48}
-                      onChange={(e) => setExtractedData({ ...extractedData, period_for_presentation_in_days_48: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="confirmation_instructions_49">Confirmation Instructions (49)</Label>
-                    <Textarea
-                      id="confirmation_instructions_49"
-                      value={extractedData.confirmation_instructions_49}
-                      onChange={(e) => setExtractedData({ ...extractedData, confirmation_instructions_49: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="instructions_to_the_paying_accepting_negotiating_bank_78">Instructions to Bank (78)</Label>
-                    <Textarea
-                      id="instructions_to_the_paying_accepting_negotiating_bank_78"
-                      value={extractedData.instructions_to_the_paying_accepting_negotiating_bank_78}
-                      onChange={(e) => setExtractedData({ ...extractedData, instructions_to_the_paying_accepting_negotiating_bank_78: e.target.value })}
-                      className="resize-none"
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="additional_conditions_47A">Additional Conditions (47A)</Label>
-                    <Textarea
-                      id="additional_conditions_47A"
-                      value={extractedData.additional_conditions_47A}
-                      onChange={(e) => setExtractedData({ ...extractedData, additional_conditions_47A: e.target.value })}
-                      className="resize-none h-32"
-                    />
-                  </div>
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor="a_description_of_good_45A">Description of Goods (45A)</Label>
-                    <Textarea
-                      id="a_description_of_good_45A"
-                      value={extractedData.a_description_of_good_45A}
-                      onChange={(e) => setExtractedData({ ...extractedData, a_description_of_good_45A: e.target.value })}
-                      className="resize-none h-32"
-                    />
-                  </div>
-                  <div className="space-y-4 col-span-2">
-                    <Label>Documents Required (46A)</Label>
-                    <div className="space-y-4">
-                      {extractedData.document_require_46A.items?.map((item, index) => (
-                        <div key={index} className="space-y-4 p-4">
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium text-base">
-                              {item.doc_type.replace(/_/g, ' ')}
-                            </span>
-                            {item.item_no && (
-                              <span className="text-xs px-2 py-1 bg-muted rounded">
-                                Item {item.item_no}
+              <div className="flex gap-5 justify-between">
+                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
+                  <h3 className="font-semibold text-lg">Extracted Information</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="lc_no">LC No</Label>
+                      <Input
+                        id="lc_no"
+                        value={extractedData.lc_no}
+                        onChange={(e) => setExtractedData({ ...extractedData, lc_no: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="documentary_credit_number_20">Credit Number (20)</Label>
+                      <Input
+                        id="documentary_credit_number_20"
+                        value={extractedData.documentary_credit_number_20}
+                        onChange={(e) => setExtractedData({ ...extractedData, documentary_credit_number_20: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="date_of_issue_32C">Date of Issue (32C)</Label>
+                      <Input
+                        id="date_of_issue_32C"
+                        type="date"
+                        value={extractedData.date_of_issue_32C}
+                        onChange={(e) => setExtractedData({ ...extractedData, date_of_issue_32C: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="date_and_place_of_expiry_31D">Date/Place Expiry (31D)</Label>
+                      <Input
+                        id="date_and_place_of_expiry_31D"
+                        value={extractedData.date_and_place_of_expiry_31D}
+                        onChange={(e) => setExtractedData({ ...extractedData, date_and_place_of_expiry_31D: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="applicant_61">Applicant (61)</Label>
+                      <Input
+                        id="applicant_61"
+                        value={extractedData.applicant_61}
+                        onChange={(e) => setExtractedData({ ...extractedData, applicant_61: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="beneficiary_59">Beneficiary (59)</Label>
+                      <Input
+                        id="beneficiary_59"
+                        value={extractedData.beneficiary_59}
+                        onChange={(e) => setExtractedData({ ...extractedData, beneficiary_59: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="currency_code_32B">Currency (32B)</Label>
+                      <Input
+                        id="currency_code_32B"
+                        value={extractedData.currency_code_32B}
+                        onChange={(e) => setExtractedData({ ...extractedData, currency_code_32B: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="latest_date_of_shipment_44C">Latest Date of Shipment (44C)</Label>
+                      <Input
+                        id="latest_date_of_shipment_44C"
+                        value={extractedData.latest_date_of_shipment_44C}
+                        onChange={(e) => setExtractedData({ ...extractedData, latest_date_of_shipment_44C: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="port_of_loading_of_departure_44E">Port of Loading (44E)</Label>
+                      <Input
+                        id="port_of_loading_of_departure_44E"
+                        value={extractedData.port_of_loading_of_departure_44E}
+                        onChange={(e) => setExtractedData({ ...extractedData, port_of_loading_of_departure_44E: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="port_of_discharge_44F">Port of Discharge (44F)</Label>
+                      <Input
+                        id="port_of_discharge_44F"
+                        value={extractedData.port_of_discharge_44F}
+                        onChange={(e) => setExtractedData({ ...extractedData, port_of_discharge_44F: e.target.value })}
+                      />
+                    </div>
+                    {/* Missing fields as TextAreas */}
+                    <div className="space-y-2">
+                      <Label htmlFor="sequence_of_total_27">Sequence of Total (27)</Label>
+                      <Textarea
+                        id="sequence_of_total_27"
+                        value={extractedData.sequence_of_total_27}
+                        onChange={(e) => setExtractedData({ ...extractedData, sequence_of_total_27: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="form_of_documentary_credit_40A">Form of Documentary Credit (40A)</Label>
+                      <Textarea
+                        id="form_of_documentary_credit_40A"
+                        value={extractedData.form_of_documentary_credit_40A}
+                        onChange={(e) => setExtractedData({ ...extractedData, form_of_documentary_credit_40A: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="applicable_rules_40E">Applicable Rules (40E)</Label>
+                      <Textarea
+                        id="applicable_rules_40E"
+                        value={extractedData.applicable_rules_40E}
+                        onChange={(e) => setExtractedData({ ...extractedData, applicable_rules_40E: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="avaliable_with_41D">Available With (41D)</Label>
+                      <Textarea
+                        id="avaliable_with_41D"
+                        value={extractedData.avaliable_with_41D}
+                        onChange={(e) => setExtractedData({ ...extractedData, avaliable_with_41D: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="partial_shipments_43P">Partial Shipments (43P)</Label>
+                      <Textarea
+                        id="partial_shipments_43P"
+                        value={extractedData.partial_shipments_43P}
+                        onChange={(e) => setExtractedData({ ...extractedData, partial_shipments_43P: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="transhipment_43T">Transhipment (43T)</Label>
+                      <Textarea
+                        id="transhipment_43T"
+                        value={extractedData.transhipment_43T}
+                        onChange={(e) => setExtractedData({ ...extractedData, transhipment_43T: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="charges_71D">Charges (71D)</Label>
+                      <Textarea
+                        id="charges_71D"
+                        value={extractedData.charges_71D}
+                        onChange={(e) => setExtractedData({ ...extractedData, charges_71D: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="period_for_presentation_in_days_48">Period for Presentation (48)</Label>
+                      <Textarea
+                        id="period_for_presentation_in_days_48"
+                        value={extractedData.period_for_presentation_in_days_48}
+                        onChange={(e) => setExtractedData({ ...extractedData, period_for_presentation_in_days_48: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="confirmation_instructions_49">Confirmation Instructions (49)</Label>
+                      <Textarea
+                        id="confirmation_instructions_49"
+                        value={extractedData.confirmation_instructions_49}
+                        onChange={(e) => setExtractedData({ ...extractedData, confirmation_instructions_49: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="instructions_to_the_paying_accepting_negotiating_bank_78">Instructions to Bank (78)</Label>
+                      <Textarea
+                        id="instructions_to_the_paying_accepting_negotiating_bank_78"
+                        value={extractedData.instructions_to_the_paying_accepting_negotiating_bank_78}
+                        onChange={(e) => setExtractedData({ ...extractedData, instructions_to_the_paying_accepting_negotiating_bank_78: e.target.value })}
+                        className="resize-none"
+                      />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="additional_conditions_47A">Additional Conditions (47A)</Label>
+                      <Textarea
+                        id="additional_conditions_47A"
+                        value={extractedData.additional_conditions_47A}
+                        onChange={(e) => setExtractedData({ ...extractedData, additional_conditions_47A: e.target.value })}
+                        className="resize-none h-32"
+                      />
+                    </div>
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="a_description_of_good_45A">Description of Goods (45A)</Label>
+                      <Textarea
+                        id="a_description_of_good_45A"
+                        value={extractedData.a_description_of_good_45A}
+                        onChange={(e) => setExtractedData({ ...extractedData, a_description_of_good_45A: e.target.value })}
+                        className="resize-none h-32"
+                      />
+                    </div>
+                    <div className="space-y-4 col-span-2">
+                      <Label>Documents Required (46A)</Label>
+                      <div className="space-y-4">
+                        {extractedData.document_require_46A.items?.map((item, index) => (
+                          <div key={index} className="space-y-4 p-4">
+                            <div className="flex items-center justify-between">
+                              <span className="font-medium text-base">
+                                {item.doc_type.replace(/_/g, ' ')}
                               </span>
-                            )}
-                          </div>
+                              {item.item_no && (
+                                <span className="text-xs px-2 py-1 bg-muted rounded">
+                                  Item {item.item_no}
+                                </span>
+                              )}
+                            </div>
 
-                          <div className="space-y-2">
-                            <Textarea
-                              id="conditions"
-                              value={item.conditions}
-                              onChange={(e) => setExtractedData({ ...extractedData, document_require_46A: { ...extractedData.document_require_46A, items: extractedData.document_require_46A.items.map((i, idx) => idx === index ? { ...i, conditions: e.target.value } : i) } })}
-                              className="resize-none h-32"
-                            />
+                            <div className="space-y-2">
+                              <Textarea
+                                id="conditions"
+                                value={item.conditions}
+                                onChange={(e) => setExtractedData({ ...extractedData, document_require_46A: { ...extractedData.document_require_46A, items: extractedData.document_require_46A.items.map((i, idx) => idx === index ? { ...i, conditions: e.target.value } : i) } })}
+                                className="resize-none h-32"
+                              />
 
-                            {item.issuer && (
-                              <div>
-                                <span className="font-medium text-sm">Issuer</span>
-                                <Textarea
-                                  id="issuer"
-                                  value={item.issuer}
-                                  onChange={(e) => setExtractedData({ ...extractedData, document_require_46A: { ...extractedData.document_require_46A, items: extractedData.document_require_46A.items.map((i, idx) => idx === index ? { ...i, issuer: e.target.value } : i) } })}
-                                  className="resize-none h-32 mt-2"
-                                />
-                              </div>
-                            )}
-                            {item.annexures && item.annexures.length > 0 && (
-                              <div>
-                                <span className="font-medium text-sm">Annexures:</span>
-                                <Textarea
-                                  id="annexures"
-                                  value={item.annexures ? item.annexures.join('\n') : ''}
-                                  onChange={(e) => setExtractedData({ ...extractedData, document_require_46A: { ...extractedData.document_require_46A, items: extractedData.document_require_46A.items.map((i, idx) => idx === index ? { ...i, annexures: e.target.value.split('\n') } : i) } })}
-                                  className="resize-none h-32 mt-2"
-                                />
-                              </div>
-                            )}
+                              {item.issuer && (
+                                <div>
+                                  <span className="font-medium text-sm">Issuer</span>
+                                  <Textarea
+                                    id="issuer"
+                                    value={item.issuer}
+                                    onChange={(e) => setExtractedData({ ...extractedData, document_require_46A: { ...extractedData.document_require_46A, items: extractedData.document_require_46A.items.map((i, idx) => idx === index ? { ...i, issuer: e.target.value } : i) } })}
+                                    className="resize-none h-32 mt-2"
+                                  />
+                                </div>
+                              )}
+                              {item.annexures && item.annexures.length > 0 && (
+                                <div>
+                                  <span className="font-medium text-sm">Annexures:</span>
+                                  <Textarea
+                                    id="annexures"
+                                    value={item.annexures ? item.annexures.join('\n') : ''}
+                                    onChange={(e) => setExtractedData({ ...extractedData, document_require_46A: { ...extractedData.document_require_46A, items: extractedData.document_require_46A.items.map((i, idx) => idx === index ? { ...i, annexures: e.target.value.split('\n') } : i) } })}
+                                    className="resize-none h-32 mt-2"
+                                  />
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
+                <Card className="w-[50%]">
+                  <CardHeader>
+                    <CardTitle>ORIGINAL LC</CardTitle>
+                  </CardHeader>
+
+                  <CardContent className="p-5">
+                    <img
+                      src={piImg}
+                      alt="PI Example"
+                      className="w-full h-full object-contain"
+                    />
+                  </CardContent>
+                </Card>
               </div>
             )}
             {/* ADD PI */}

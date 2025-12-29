@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Upload, Car, AlertCircle, FileOutput } from 'lucide-react';
 import { useState } from 'react';
 import { VehicleRegisterType } from '@/types';
+import piImg from "@/assets/pi.JPG";
 export default function VehicleRegister() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<VehicleRegisterType | null>(null);
@@ -79,83 +80,98 @@ export default function VehicleRegister() {
             )}
 
             {extractedData && (
-              <div className="grid gap-4 border p-4 rounded-lg bg-card">
-                <h3 className="font-semibold text-lg">Extracted Information</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="registration_no">registration_no</Label>
-                    <Input id="registration_no" value={extractedData.registration_no} onChange={(e) => setExtractedData({ ...extractedData, registration_no: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="model_year">model_year</Label>
-                    <Input id="model_year" value={extractedData.model_year} onChange={(e) => setExtractedData({ ...extractedData, model_year: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="charactenstics">charactenstics</Label>
-                    <Input id="charactenstics" value={extractedData.charactenstics} onChange={(e) => setExtractedData({ ...extractedData, charactenstics: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="car_engine">car_engine</Label>
-                    <Input id="car_engine" value={extractedData.car_engine} onChange={(e) => setExtractedData({ ...extractedData, car_engine: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="chassisNo">chassisNo</Label>
-                    <Input id="chassisNo" value={extractedData.chassisNo} onChange={(e) => setExtractedData({ ...extractedData, chassisNo: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="color">color</Label>
-                    <Input id="color" value={extractedData.color} onChange={(e) => setExtractedData({ ...extractedData, color: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="total_weight">total_weight</Label>
-                    <Input id="total_weight" value={extractedData.total_weight} onChange={(e) => setExtractedData({ ...extractedData, total_weight: Number(e.target.value) })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="vehicle_weight">vehicle_weight</Label>
-                    <Input id="vehicle_weight" value={extractedData.vehicle_weight} onChange={(e) => setExtractedData({ ...extractedData, vehicle_weight: Number(e.target.value) })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="date_of_registration">date_of_registration</Label>
-                    <Input
-                      id="date_of_registration"
-                      type="date"
-                      value={extractedData.date_of_registration instanceof Date ? extractedData.date_of_registration.toISOString().split('T')[0] : ''}
-                      onChange={(e) => setExtractedData({ ...extractedData, date_of_registration: new Date(e.target.value) })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="type">type</Label>
-                    <Input id="type" value={extractedData.type} onChange={(e) => setExtractedData({ ...extractedData, type: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="registration_no">registration_no</Label>
-                    <Input id="registration_no" value={extractedData.registration_no} onChange={(e) => setExtractedData({ ...extractedData, registration_no: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="vehicle_make">vehicle_make</Label>
-                    <Input id="vehicle_make" value={extractedData.vehicle_make} onChange={(e) => setExtractedData({ ...extractedData, vehicle_make: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="province">province</Label>
-                    <Input id="province" value={extractedData.province} onChange={(e) => setExtractedData({ ...extractedData, province: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="model">model</Label>
-                    <Input id="model" value={extractedData.model} onChange={(e) => setExtractedData({ ...extractedData, model: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="fuel_type">fuel_type</Label>
-                    <Input id="fuel_type" value={extractedData.fuel_type} onChange={(e) => setExtractedData({ ...extractedData, fuel_type: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="seat">seat</Label>
-                    <Input id="seat" value={extractedData.seat} onChange={(e) => setExtractedData({ ...extractedData, seat: Number(e.target.value) })} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="engineNo">engineNo</Label>
-                    <Input id="engineNo" value={extractedData.engineNo} onChange={(e) => setExtractedData({ ...extractedData, engineNo: e.target.value })} />
+              <div className='flex gap-5 justify-between'>
+                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
+                  <h3 className="font-semibold text-lg">Extracted Information</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="registration_no">registration_no</Label>
+                      <Input id="registration_no" value={extractedData.registration_no} onChange={(e) => setExtractedData({ ...extractedData, registration_no: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="model_year">model_year</Label>
+                      <Input id="model_year" value={extractedData.model_year} onChange={(e) => setExtractedData({ ...extractedData, model_year: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="charactenstics">charactenstics</Label>
+                      <Input id="charactenstics" value={extractedData.charactenstics} onChange={(e) => setExtractedData({ ...extractedData, charactenstics: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="car_engine">car_engine</Label>
+                      <Input id="car_engine" value={extractedData.car_engine} onChange={(e) => setExtractedData({ ...extractedData, car_engine: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="chassisNo">chassisNo</Label>
+                      <Input id="chassisNo" value={extractedData.chassisNo} onChange={(e) => setExtractedData({ ...extractedData, chassisNo: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="color">color</Label>
+                      <Input id="color" value={extractedData.color} onChange={(e) => setExtractedData({ ...extractedData, color: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="total_weight">total_weight</Label>
+                      <Input id="total_weight" value={extractedData.total_weight} onChange={(e) => setExtractedData({ ...extractedData, total_weight: Number(e.target.value) })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="vehicle_weight">vehicle_weight</Label>
+                      <Input id="vehicle_weight" value={extractedData.vehicle_weight} onChange={(e) => setExtractedData({ ...extractedData, vehicle_weight: Number(e.target.value) })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="date_of_registration">date_of_registration</Label>
+                      <Input
+                        id="date_of_registration"
+                        type="date"
+                        value={extractedData.date_of_registration instanceof Date ? extractedData.date_of_registration.toISOString().split('T')[0] : ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, date_of_registration: new Date(e.target.value) })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="type">type</Label>
+                      <Input id="type" value={extractedData.type} onChange={(e) => setExtractedData({ ...extractedData, type: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="registration_no">registration_no</Label>
+                      <Input id="registration_no" value={extractedData.registration_no} onChange={(e) => setExtractedData({ ...extractedData, registration_no: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="vehicle_make">vehicle_make</Label>
+                      <Input id="vehicle_make" value={extractedData.vehicle_make} onChange={(e) => setExtractedData({ ...extractedData, vehicle_make: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="province">province</Label>
+                      <Input id="province" value={extractedData.province} onChange={(e) => setExtractedData({ ...extractedData, province: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="model">model</Label>
+                      <Input id="model" value={extractedData.model} onChange={(e) => setExtractedData({ ...extractedData, model: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="fuel_type">fuel_type</Label>
+                      <Input id="fuel_type" value={extractedData.fuel_type} onChange={(e) => setExtractedData({ ...extractedData, fuel_type: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="seat">seat</Label>
+                      <Input id="seat" value={extractedData.seat} onChange={(e) => setExtractedData({ ...extractedData, seat: Number(e.target.value) })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="engineNo">engineNo</Label>
+                      <Input id="engineNo" value={extractedData.engineNo} onChange={(e) => setExtractedData({ ...extractedData, engineNo: e.target.value })} />
+                    </div>
                   </div>
                 </div>
+                <Card className="w-[50%]">
+                  <CardHeader>
+                    <CardTitle>Vehicle Registration</CardTitle>
+                  </CardHeader>
+
+                  <CardContent className="p-5">
+                    <img
+                      src={piImg}
+                      alt="PI Example"
+                      className="w-full h-full object-contain"
+                    />
+                  </CardContent>
+                </Card>
               </div>
             )}
             <Button className='w-full' disabled={!extractedData}>ยืนยัน</Button>

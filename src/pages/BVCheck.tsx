@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Upload, FileSearch, AlertCircle, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { BVType } from '@/types';
-
+import piImg from "@/assets/pi.JPG";
 export default function BVCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BVType | null>(null);
@@ -82,230 +82,245 @@ export default function BVCheck() {
               </div>
             )}
             {extractedData && (
-              <div className="grid gap-4 border p-4 rounded-lg bg-card">
-                <h3 className="font-semibold text-lg">Extracted Information</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="bv_ref_no">BV REF NO</Label>
-                      {extractedData.bv_ref_no ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+              <div className='flex gap-5 justify-between'>
+                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
+                  <h3 className="font-semibold text-lg">Extracted Information</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="bv_ref_no">BV REF NO</Label>
+                        {extractedData.bv_ref_no ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="bv_ref_no" value={extractedData.bv_ref_no} onChange={(e) => setExtractedData({ ...extractedData, bv_ref_no: e.target.value })} />
                     </div>
-                    <Input id="bv_ref_no" value={extractedData.bv_ref_no} onChange={(e) => setExtractedData({ ...extractedData, bv_ref_no: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="type_of_vehicle">Type of Vehicle</Label>
-                      {extractedData.type_of_vehicle ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="type_of_vehicle">Type of Vehicle</Label>
+                        {extractedData.type_of_vehicle ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="type_of_vehicle" value={extractedData.type_of_vehicle} onChange={(e) => setExtractedData({ ...extractedData, type_of_vehicle: e.target.value })} />
                     </div>
-                    <Input id="type_of_vehicle" value={extractedData.type_of_vehicle} onChange={(e) => setExtractedData({ ...extractedData, type_of_vehicle: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="make">Make</Label>
-                      {extractedData.make ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="make">Make</Label>
+                        {extractedData.make ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="make" value={extractedData.make} onChange={(e) => setExtractedData({ ...extractedData, make: e.target.value })} />
                     </div>
-                    <Input id="make" value={extractedData.make} onChange={(e) => setExtractedData({ ...extractedData, make: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="model">Model</Label>
-                      {extractedData.model ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="model">Model</Label>
+                        {extractedData.model ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="model" value={extractedData.model} onChange={(e) => setExtractedData({ ...extractedData, model: e.target.value })} />
                     </div>
-                    <Input id="model" value={extractedData.model} onChange={(e) => setExtractedData({ ...extractedData, model: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="seat">Seat</Label>
-                      {extractedData.seat ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="seat">Seat</Label>
+                        {extractedData.seat ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="seat" value={extractedData.seat} onChange={(e) => setExtractedData({ ...extractedData, seat: e.target.value })} />
                     </div>
-                    <Input id="seat" value={extractedData.seat} onChange={(e) => setExtractedData({ ...extractedData, seat: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="commonly_called">Commonly Called</Label>
-                      {extractedData.commonly_called ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="commonly_called">Commonly Called</Label>
+                        {extractedData.commonly_called ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="commonly_called" value={extractedData.commonly_called} onChange={(e) => setExtractedData({ ...extractedData, commonly_called: e.target.value })} />
                     </div>
-                    <Input id="commonly_called" value={extractedData.commonly_called} onChange={(e) => setExtractedData({ ...extractedData, commonly_called: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="manufacture_grade">Manufacture Grade</Label>
-                      {extractedData.manufacture_grade ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="manufacture_grade">Manufacture Grade</Label>
+                        {extractedData.manufacture_grade ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="manufacture_grade" value={extractedData.manufacture_grade} onChange={(e) => setExtractedData({ ...extractedData, manufacture_grade: e.target.value })} />
                     </div>
-                    <Input id="manufacture_grade" value={extractedData.manufacture_grade} onChange={(e) => setExtractedData({ ...extractedData, manufacture_grade: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="body_colour">Body Colour</Label>
-                      {extractedData.body_colour ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="body_colour">Body Colour</Label>
+                        {extractedData.body_colour ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="body_colour" value={extractedData.body_colour} onChange={(e) => setExtractedData({ ...extractedData, body_colour: e.target.value })} />
                     </div>
-                    <Input id="body_colour" value={extractedData.body_colour} onChange={(e) => setExtractedData({ ...extractedData, body_colour: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="fuel_type">Fuel Type</Label>
-                      {extractedData.fuel_type ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="fuel_type">Fuel Type</Label>
+                        {extractedData.fuel_type ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="fuel_type" value={extractedData.fuel_type} onChange={(e) => setExtractedData({ ...extractedData, fuel_type: e.target.value })} />
                     </div>
-                    <Input id="fuel_type" value={extractedData.fuel_type} onChange={(e) => setExtractedData({ ...extractedData, fuel_type: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="year_of_manufacture">Year of Manufacture</Label>
-                      {extractedData.year_of_manufacture ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="year_of_manufacture">Year of Manufacture</Label>
+                        {extractedData.year_of_manufacture ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="year_of_manufacture" value={extractedData.year_of_manufacture} onChange={(e) => setExtractedData({ ...extractedData, year_of_manufacture: e.target.value })} />
                     </div>
-                    <Input id="year_of_manufacture" value={extractedData.year_of_manufacture} onChange={(e) => setExtractedData({ ...extractedData, year_of_manufacture: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="inspection_mileage">Inspection Mileage</Label>
-                      {extractedData.inspection_mileage ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="inspection_mileage">Inspection Mileage</Label>
+                        {extractedData.inspection_mileage ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="inspection_mileage" value={extractedData.inspection_mileage} onChange={(e) => setExtractedData({ ...extractedData, inspection_mileage: e.target.value })} />
                     </div>
-                    <Input id="inspection_mileage" value={extractedData.inspection_mileage} onChange={(e) => setExtractedData({ ...extractedData, inspection_mileage: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="engine_capacity">Engine Capacity</Label>
-                      {extractedData.engine_capacity ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="engine_capacity">Engine Capacity</Label>
+                        {extractedData.engine_capacity ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="engine_capacity" value={extractedData.engine_capacity} onChange={(e) => setExtractedData({ ...extractedData, engine_capacity: e.target.value })} />
                     </div>
-                    <Input id="engine_capacity" value={extractedData.engine_capacity} onChange={(e) => setExtractedData({ ...extractedData, engine_capacity: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="engine_no">Engine No</Label>
-                      {extractedData.engine_no ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="engine_no">Engine No</Label>
+                        {extractedData.engine_no ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="engine_no" value={extractedData.engine_no} onChange={(e) => setExtractedData({ ...extractedData, engine_no: e.target.value })} />
                     </div>
-                    <Input id="engine_no" value={extractedData.engine_no} onChange={(e) => setExtractedData({ ...extractedData, engine_no: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="driving_system">Driving System</Label>
-                      {extractedData.driving_system ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="driving_system">Driving System</Label>
+                        {extractedData.driving_system ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="driving_system" value={extractedData.driving_system} onChange={(e) => setExtractedData({ ...extractedData, driving_system: e.target.value })} />
                     </div>
-                    <Input id="driving_system" value={extractedData.driving_system} onChange={(e) => setExtractedData({ ...extractedData, driving_system: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="marks_of_accident_on_chassis">Marks of Accident on Chassis</Label>
-                      {extractedData.marks_of_accident_on_chassis ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="marks_of_accident_on_chassis">Marks of Accident on Chassis</Label>
+                        {extractedData.marks_of_accident_on_chassis ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="marks_of_accident_on_chassis" value={extractedData.marks_of_accident_on_chassis} onChange={(e) => setExtractedData({ ...extractedData, marks_of_accident_on_chassis: e.target.value })} />
                     </div>
-                    <Input id="marks_of_accident_on_chassis" value={extractedData.marks_of_accident_on_chassis} onChange={(e) => setExtractedData({ ...extractedData, marks_of_accident_on_chassis: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="condition_of_chassis">Condition of Chassis</Label>
-                      {extractedData.condition_of_chassis ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="condition_of_chassis">Condition of Chassis</Label>
+                        {extractedData.condition_of_chassis ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="condition_of_chassis" value={extractedData.condition_of_chassis} onChange={(e) => setExtractedData({ ...extractedData, condition_of_chassis: e.target.value })} />
                     </div>
-                    <Input id="condition_of_chassis" value={extractedData.condition_of_chassis} onChange={(e) => setExtractedData({ ...extractedData, condition_of_chassis: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="country_of_origin">Country of Origin</Label>
-                      {extractedData.country_of_origin ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="country_of_origin">Country of Origin</Label>
+                        {extractedData.country_of_origin ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="country_of_origin" value={extractedData.country_of_origin} onChange={(e) => setExtractedData({ ...extractedData, country_of_origin: e.target.value })} />
                     </div>
-                    <Input id="country_of_origin" value={extractedData.country_of_origin} onChange={(e) => setExtractedData({ ...extractedData, country_of_origin: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="year_month_of_first_registration">Year Month of First Registration</Label>
-                      {extractedData.year_month_of_first_registration ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="year_month_of_first_registration">Year Month of First Registration</Label>
+                        {extractedData.year_month_of_first_registration ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="year_month_of_first_registration" value={extractedData.year_month_of_first_registration} onChange={(e) => setExtractedData({ ...extractedData, year_month_of_first_registration: e.target.value })} />
                     </div>
-                    <Input id="year_month_of_first_registration" value={extractedData.year_month_of_first_registration} onChange={(e) => setExtractedData({ ...extractedData, year_month_of_first_registration: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="code_no">Code No</Label>
-                      {extractedData.code_no ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="code_no">Code No</Label>
+                        {extractedData.code_no ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="code_no" value={extractedData.code_no} onChange={(e) => setExtractedData({ ...extractedData, code_no: e.target.value })} />
                     </div>
-                    <Input id="code_no" value={extractedData.code_no} onChange={(e) => setExtractedData({ ...extractedData, code_no: e.target.value })} />
-                  </div>
-                  <div className="space-y-2">
-                    <div className='flex items-center gap-2'>
-                      <Label htmlFor="date">Date</Label>
-                      {extractedData.date ? (
-                        <Check className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <X className="h-5 w-5 text-red-500" />
-                      )}
+                    <div className="space-y-2">
+                      <div className='flex items-center gap-2'>
+                        <Label htmlFor="date">Date</Label>
+                        {extractedData.date ? (
+                          <Check className="h-5 w-5 text-green-500" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500" />
+                        )}
+                      </div>
+                      <Input id="date" type="date" value={extractedData.date instanceof Date ? extractedData.date.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, date: new Date(e.target.value) })} />
                     </div>
-                    <Input id="date" type="date" value={extractedData.date instanceof Date ? extractedData.date.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, date: new Date(e.target.value) })} />
                   </div>
                 </div>
+                <Card className="w-[50%]">
+                  <CardHeader>
+                    <CardTitle>ORGINAL BV</CardTitle>
+                  </CardHeader>
+
+                  <CardContent className="p-5">
+                    <img
+                      src={piImg}
+                      alt="PI Example"
+                      className="w-full h-full object-contain"
+                    />
+                  </CardContent>
+                </Card>
               </div>
             )}
             <div className='flex gap-2'>
