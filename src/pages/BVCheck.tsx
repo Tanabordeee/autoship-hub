@@ -6,10 +6,20 @@ import { Label } from '@/components/ui/label';
 import { Upload, FileSearch, AlertCircle, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { BVType } from '@/types';
-import piImg from "@/assets/pi.JPG";
+import bvimg from "@/assets/bv.jpg"
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import { useNavigate } from 'react-router-dom';
+import { useProcess } from '@/contexts/ProcessContext';
 export default function BVCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BVType | null>(null);
+  const { lang } = useChangeLanguage();
+  const navigate = useNavigate();
+  const { setActiveProcess } = useProcess();
+  const handleNext = () => {
+    setActiveProcess("insurance_check");
+    navigate("/insurance-check");
+  }
   const handleExtract = () => {
     // Mock extraction
     setExtractedData({
@@ -44,13 +54,13 @@ export default function BVCheck() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">BV Check</h1>
-          <p className="text-muted-foreground">Upload and verify BV documents</p>
+          <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสาร BV" : "Upload and verify BV documents"}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Upload BV Document</CardTitle>
-            <CardDescription>Upload a PDF file to verify against database records</CardDescription>
+            <CardTitle>{lang === "th" ? "อัปโหลดเอกสาร BV" : "Upload BV Document"}</CardTitle>
+            <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อตรวจสอบกับฐานข้อมูล" : "Upload and verify BV documents"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
@@ -315,7 +325,7 @@ export default function BVCheck() {
 
                   <CardContent className="p-5">
                     <img
-                      src={piImg}
+                      src={bvimg}
                       alt="PI Example"
                       className="w-full h-full object-contain"
                     />
@@ -324,14 +334,14 @@ export default function BVCheck() {
               </div>
             )}
             <div className='flex gap-2'>
-              <Button className='w-full' disabled={!extractedData}>ยืนยัน</Button>
+              <Button className='w-full' disabled={!extractedData} onClick={handleNext}>ยืนยัน</Button>
               <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData}>Reject</Button>
             </div>
             <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  Note : กรุณาตรวจสอบก่อนกดยืนยัน
+                  Note : {lang === "th" ? "กรุณาตรวจสอบก่อนกดยืนยัน" : "Please check before clicking confirm"}
                 </p>
               </div>
             </div>

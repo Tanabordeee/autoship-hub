@@ -50,7 +50,7 @@ export default function BLCheck() {
         <Card>
           <CardHeader>
             <CardTitle>{lang === "th" ? "อัปโหลดเอกสาร BL" : "Upload BL Document"}</CardTitle>
-            <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อแยกและตรวจสอบข้อมูล BL" : "Upload a PDF file to verify against database records"}</CardDescription>
+            <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อตรวจสอบกับฐานข้อมูล" : "Upload a PDF file to verify against database records"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">

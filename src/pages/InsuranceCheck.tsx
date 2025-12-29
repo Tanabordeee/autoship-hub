@@ -6,11 +6,22 @@ import { Label } from '@/components/ui/label';
 import { Upload, Shield, AlertCircle, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { InsuranceType } from '@/types';
-import piImg from "@/assets/pi.JPG";
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import { useNavigate } from 'react-router-dom';
+import { useProcess } from '@/contexts/ProcessContext';
+import insurance1 from "@/assets/insurance1.jpg"
+import insurance2 from "@/assets/insurance2.jpg"
 export default function InsuranceCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<InsuranceType | null>(null);
-
+  const { lang } = useChangeLanguage();
+  const [insuranceImage, setInsuranceImage] = useState([insurance1, insurance2])
+  const navigate = useNavigate();
+  const { setActiveProcess } = useProcess();
+  const handleNext = () => {
+    navigate("/commercial-invoice")
+    setActiveProcess("commercial_invoice")
+  }
   const handleVerifyInsurance = () => {
     // Mock extraction
     setExtractedData({
@@ -40,13 +51,13 @@ export default function InsuranceCheck() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Insurance Check</h1>
-          <p className="text-muted-foreground">Upload and verify insurance documents</p>
+          <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสารประกัน" : "Upload and verify insurance documents"}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Upload Insurance Document</CardTitle>
-            <CardDescription>Upload a PDF file to verify against database records</CardDescription>
+            <CardTitle>{lang === "th" ? "อัปโหลดเอกสารประกัน" : "Upload Insurance Document"}</CardTitle>
+            <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อตรวจสอบกับฐานข้อมูล" : "Upload a PDF file to verify against database records"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
@@ -217,18 +228,21 @@ export default function InsuranceCheck() {
                   </CardHeader>
 
                   <CardContent className="p-5">
-                    <img
-                      src={piImg}
-                      alt="PI Example"
-                      className="w-full h-full object-contain"
-                    />
+                    {insuranceImage.map((image, index) => (
+                      <img
+                        key={index}
+                        src={image}
+                        alt="PI Example"
+                        className="w-full h-full object-contain mt-2"
+                      />
+                    ))}
                   </CardContent>
                 </Card>
               </div>
             )}
 
             <div className='flex gap-2'>
-              <Button className='w-full' disabled={!extractedData}>ยืนยัน</Button>
+              <Button className='w-full' disabled={!extractedData} onClick={handleNext}>ยืนยัน</Button>
               <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData}>Reject</Button>
             </div>
 
@@ -236,7 +250,7 @@ export default function InsuranceCheck() {
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  Note : กรุณาตรวจสอบก่อนกดยืนยัน
+                  Note : {lang === "th" ? "กรุณาตรวจสอบก่อนกดยืนยัน" : "Please check before clicking confirm"}
                 </p>
               </div>
             </div>
