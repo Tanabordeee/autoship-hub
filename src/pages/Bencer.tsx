@@ -4,20 +4,24 @@ import { Button } from '@/components/ui/button';
 import { FileText, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import { useProcess } from '@/contexts/ProcessContext';
+import { useNavigate } from 'react-router-dom';
 
 export default function Bencer() {
+  const { lang } = useChangeLanguage();
+  const { setActiveProcess } = useProcess();
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Bencer Generation</h1>
-          <p className="text-muted-foreground">Generate Bencer documents from transaction data</p>
+          <p className="text-muted-foreground">{lang === "th" ? "สร้าง Bencer จากข้อมูลธุรกรรม" : "Generate Bencer from transaction data"}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Generate Bencer Document</CardTitle>
-            <CardDescription>Select a transaction to generate Bencer from database</CardDescription>
+            <CardTitle>{lang === "th" ? "สร้าง Bencer Document" : "Generate Bencer Document"}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -33,9 +37,9 @@ export default function Bencer() {
             </div>
 
             <Button className="w-full" disabled>
-              Generate Bencer
+              {lang === "th" ? "สร้าง Bencer" : "Generate Bencer"}
             </Button>
-            <Button className='w-full'>ยืนยัน</Button>
+            <Button className='w-full'>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
           </CardContent>
         </Card>
       </div>
