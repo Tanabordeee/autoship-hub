@@ -15,6 +15,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { useChangeLanguage } from "@/contexts/ChangeLanguageContext";
 import { ProformaInvoice as PIType } from "@/types";
 import { Check, X, FileDown } from "lucide-react";
 
@@ -24,11 +25,12 @@ interface InvoiceListProps {
 }
 
 export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
+    const { lang } = useChangeLanguage();
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Invoice List</CardTitle>
-                <CardDescription>Manage your created invoices</CardDescription>
+                <CardTitle>{lang === "th" ? "รายการใบ ProForma Invoice" : "Invoice List"}</CardTitle>
+                <CardDescription>{lang === "th" ? "จัดการใบ ProForma Invoice" : "Manage your created pro-forma invoices"}</CardDescription>
             </CardHeader>
             <CardContent>
                 <Table>
