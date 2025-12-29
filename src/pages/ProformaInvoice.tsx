@@ -217,7 +217,7 @@ export default function ProformaInvoice() {
 
         <InvoiceList invoices={invoices} handleAction={handleAction} />
 
-        <Button className="w-full" onClick={handleNext}>NEXT</Button>
+        <Button className="w-full" onClick={handleNext}>ถัดไป</Button>
       </div>
     </AppLayout>
   );
