@@ -449,7 +449,7 @@ export default function LCCheck() {
                 value={newPiNo}
                 onChange={(e) => setNewPiNo(e.target.value)}
               >
-                <option value="">เลือก PI เพิ่มเติมที่เกี่ยวข้อง (ถ้ามี)</option>
+                <option value="">{lang === "th" ? "เลือก PI เพิ่มเติมที่เกี่ยวข้อง (ถ้ามี)" : "Select additional PI (if any)"}</option>
                 {MOCK_PI_OPTIONS.map((pi) => (
                   <option key={pi.pi_no} value={pi.pi_no}>
                     {pi.pi_no} — {pi.customer}
