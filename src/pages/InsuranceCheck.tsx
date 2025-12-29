@@ -85,7 +85,7 @@ export default function InsuranceCheck() {
                   <p className="font-medium">{file.name}</p>
                   <p className="text-sm text-muted-foreground">{(file.size / 1024).toFixed(1)} KB</p>
                 </div>
-                <Button onClick={handleVerifyInsurance}>Verify Insurance</Button>
+                <Button onClick={handleVerifyInsurance}>{lang === "th" ? "ตรวจสอบเอกสารประกัน" : "Verify Insurance"}</Button>
               </div>
             )}
 
@@ -242,8 +242,8 @@ export default function InsuranceCheck() {
             )}
 
             <div className='flex gap-2'>
-              <Button className='w-full' disabled={!extractedData} onClick={handleNext}>ยืนยัน</Button>
-              <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData}>Reject</Button>
+              <Button className='w-full' disabled={!extractedData} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+              <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData}>{lang === "th" ? "ปฏิเสธ" : "Reject"}</Button>
             </div>
 
             <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
