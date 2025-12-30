@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, Search } from 'lucide-react';
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 
 // Mock audit logs
 const mockAuditLogs = [
@@ -20,7 +21,7 @@ const mockAuditLogs = [
 export default function AuditTrail() {
   const [searchTerm, setSearchTerm] = useState('');
   const [actionFilter, setActionFilter] = useState<string>('all');
-
+  const { lang } = useChangeLanguage();
   const filteredLogs = mockAuditLogs.filter(log => {
     const matchesSearch = log.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       log.details.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -45,14 +46,14 @@ export default function AuditTrail() {
     <AppLayout allowedRoles={['admin']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Audit Trail</h1>
-          <p className="text-muted-foreground">Track all user activities in the system</p>
+          <h1 className="text-2xl font-bold text-foreground">{lang === "th" ? "บันทึกการดำเนินการ" : "Audit Trail"}</h1>
+          <p className="text-muted-foreground">{lang === "th" ? "ติดตามกิจกรรมของผู้ใช้ในระบบ" : "Track all user activities in the system"}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Activity Logs</CardTitle>
-            <CardDescription>Complete history of user actions</CardDescription>
+            <CardTitle>{lang === "th" ? "บันทึกกิจกรรม" : "Activity Logs"}</CardTitle>
+            <CardDescription>{lang === "th" ? "ประวัติการดำเนินการของผู้ใช้" : "Complete history of user actions"}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex gap-4 mb-6">
