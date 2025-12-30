@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search } from 'lucide-react';
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 
 const processSteps = [
   { key: 'proforma_invoice', label: 'Pro-forma Invoice', order: 1 },
@@ -32,7 +33,7 @@ const mockTransactions = [
 export default function Transactions() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-
+  const { lang } = useChangeLanguage();
   const filteredTransactions = mockTransactions.filter(trx => {
     const matchesSearch = trx.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       trx.customer.toLowerCase().includes(searchTerm.toLowerCase());
@@ -64,14 +65,14 @@ export default function Transactions() {
     <AppLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Transactions</h1>
-          <p className="text-muted-foreground">View and manage all transactions</p>
+          <h1 className="text-2xl font-bold text-foreground">{lang === "th" ? "รายการธุรกรรมของฉัน" : "Transactions"}</h1>
+          <p className="text-muted-foreground">{lang === "th" ? "ดูและจัดการธุรกรรมทั้งหมด" : "View and manage all transactions"}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Transaction Overview</CardTitle>
-            <CardDescription>Track the progress of each transaction through the workflow</CardDescription>
+            <CardTitle>{lang === "th" ? "ภาพรวมธุรกรรมของฉันทั้งหมด" : "Transaction Overview"}</CardTitle>
+            <CardDescription>{lang === "th" ? "ติดตามความคืบหน้าของแต่ละธุรกรรม" : "Track the progress of each transaction through the workflow"}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex gap-4 mb-6">
