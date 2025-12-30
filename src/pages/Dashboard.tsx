@@ -139,8 +139,8 @@ export default function Dashboard() {
         {user?.role === "employee" && <>
           <Card>
             <CardHeader>
-              <CardTitle>{lang === "th" ? "ธุรกรรมทั้งหมด" : "All Transactions"}</CardTitle>
-              <CardDescription>{lang === "th" ? "โปรดเลือกธุรกรรมเพื่อดำเนินงานต่อ" : "Please select a transaction to continue"}</CardDescription>
+              <CardTitle>{lang === "th" ? "สถานะธุรกรรมทั้งหมด" : "All Transactions Status"}</CardTitle>
+              <CardDescription>{lang === "th" ? "โปรดกดเลือกธุรกรรมเพื่อดำเนินการต่อ" : "Please click on a transaction to continue"}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
