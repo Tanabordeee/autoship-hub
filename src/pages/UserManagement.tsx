@@ -11,9 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Pencil, Trash2, AlertCircle } from 'lucide-react';
 import { User, UserRole } from '@/types';
+import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 
 export default function UserManagement() {
   const { toast } = useToast();
+  const { lang } = useChangeLanguage();
   const [users, setUsers] = useState<User[]>(() => {
     const stored = localStorage.getItem('pap_users');
     return stored ? JSON.parse(stored) : [
@@ -76,26 +78,26 @@ export default function UserManagement() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">User Management</h1>
-            <p className="text-muted-foreground">Manage users and their roles</p>
+            <h1 className="text-2xl font-bold text-foreground">{lang === "th" ? "การจัดการผู้ใช้" : "User Management"}</h1>
+            <p className="text-muted-foreground">{lang === "th" ? "จัดการผู้ใช้และบทบาทของพวกเขา" : "Manage users and their roles"}</p>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button onClick={() => { setEditingUser(null); setFormData({ name: '', email: '', role: 'employee' }); }}>
                 <Plus className="mr-2 h-4 w-4" />
-                Add User
+                {lang === "th" ? "เพิ่มผู้ใช้" : "Add User"}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>{editingUser ? 'Edit User' : 'Add New User'}</DialogTitle>
+                <DialogTitle>{editingUser ? lang === "th" ? "แก้ไขผู้ใช้" : "Edit User" : lang === "th" ? "เพิ่มผู้ใช้" : "Add New User"}</DialogTitle>
                 <DialogDescription>
-                  {editingUser ? 'Update user information' : 'Create a new user account'}
+                  {editingUser ? lang === "th" ? "อัปเดตข้อมูลผู้ใช้" : "Update user information" : lang === "th" ? "สร้างผู้ใช้ใหม่" : "Create a new user account"}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Name</Label>
+                  <Label htmlFor="name">{lang === "th" ? "ชื่อ" : "Name"}</Label>
                   <Input
                     id="name"
                     value={formData.name}
@@ -103,7 +105,7 @@ export default function UserManagement() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">{lang === "th" ? "อีเมล" : "Email"}</Label>
                   <Input
                     id="email"
                     type="email"
@@ -112,7 +114,7 @@ export default function UserManagement() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="role">Role</Label>
+                  <Label htmlFor="role">{lang === "th" ? "บทบาท" : "Role"}</Label>
                   <Select value={formData.role} onValueChange={(v) => setFormData({ ...formData, role: v as UserRole })}>
                     <SelectTrigger>
                       <SelectValue />
@@ -125,8 +127,8 @@ export default function UserManagement() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-                <Button onClick={handleSave}>Save</Button>
+                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>{lang === "th" ? "ยกเลิก" : "Cancel"}</Button>
+                <Button onClick={handleSave}>{lang === "th" ? "บันทึก" : "Save"}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -134,17 +136,17 @@ export default function UserManagement() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Users</CardTitle>
-            <CardDescription>All registered users in the system</CardDescription>
+            <CardTitle>{lang === "th" ? "ผู้ใช้" : "Users"}</CardTitle>
+            <CardDescription>{lang === "th" ? "ผู้ใช้ที่ลงทะเบียนในระบบ" : "All registered users in the system"}</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead>{lang === "th" ? "ชื่อ" : "Name"}</TableHead>
+                  <TableHead>{lang === "th" ? "อีเมล" : "Email"}</TableHead>
+                  <TableHead>{lang === "th" ? "บทบาท" : "Role"}</TableHead>
+                  <TableHead>{lang === "th" ? "การดำเนินการ" : "Actions"}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
