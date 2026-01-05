@@ -23,6 +23,31 @@ const MOCK_PI_OPTIONS = [
   { pi_no: 'PI-2024-003', customer: 'Customer C' },
 ];
 
+// Mock Data for Comparison
+const MOCK_PI_COMPARISON = {
+  shipper: 'GLOBAL EXPORT SYSTEMS INC.', // matches beneficiary_59
+  consignee: 'MOCK IMPORT CO., LTD.', // matches applicant_61
+  port_of_loading: 'SHANGHAI', // matches 44E
+  port_of_discharge: 'BANGKOK', // matches 44F
+  date: '2024-01-14', // matches 31C
+  items: [
+    `01 UNIT OF USED TOYOTA YARIS CROSS 1.5 AUTO - HEV PREMIUM 
+LUXURY - WHITE PEARL COLOR WITH BLACK ROOF
+CHASSIS NO : MR2A78BF104070317
+YEAR : 2025
+CIF ANY PORT IN SRI LANKA
+H.S. CODE. 8703.40.35
+UNIT PRICE 19,283`,
+    `02 UNIT OF USED TOYOTA YARIS CROSS 1.5 AUTO - HEV PREMIUM 
+LUXURY - WHITE PEARL COLOR WITH BLACK ROOF
+CHASSIS NO : MR2A78BF104070317
+YEAR : 2025
+CIF ANY PORT IN SRI LANKA
+H.S. CODE. 8703.40.35
+UNIT PRICE 19,283`
+  ]
+};
+
 export default function LCCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<LCDocument | null>(null);
@@ -32,6 +57,12 @@ export default function LCCheck() {
   const { setActiveProcess } = useProcess();
   const [linkedPIs, setLinkedPIs] = useState<LinkedPI[]>([]);
   const [newPiNo, setNewPiNo] = useState("");
+
+  const checkMatch = (value: string | undefined, expected: string) => {
+    if (!value) return false;
+    return value.trim() === expected.trim();
+  };
+
   const addLinkedPI = () => {
     if (!newPiNo.trim()) return;
 
@@ -232,13 +263,19 @@ UNIT PRICE 19,283`
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="date_of_issue_32C">Date of Issue (32C)</Label>
+                      <label htmlFor="date_of_issue_32C" className="flex items-center gap-2">
+                        <span>Date of Issue (32C)</span>
+                      </label>
                       <Input
                         id="date_of_issue_32C"
                         type="date"
                         value={extractedData.date_of_issue_32C}
                         onChange={(e) => setExtractedData({ ...extractedData, date_of_issue_32C: e.target.value })}
+                        className={!checkMatch(extractedData.date_of_issue_32C, MOCK_PI_COMPARISON.date) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                       />
+                      {!checkMatch(extractedData.date_of_issue_32C, MOCK_PI_COMPARISON.date) && (
+                        <span className="text-xs text-red-500">From PI: {MOCK_PI_COMPARISON.date}</span>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="date_and_place_of_expiry_31D">Date/Place Expiry (31D)</Label>
@@ -249,20 +286,32 @@ UNIT PRICE 19,283`
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="applicant_61">Applicant (61)</Label>
+                      <label htmlFor="applicant_61" className="flex items-center gap-2">
+                        <span>Applicant (61)</span>
+                      </label>
                       <Input
                         id="applicant_61"
                         value={extractedData.applicant_61}
                         onChange={(e) => setExtractedData({ ...extractedData, applicant_61: e.target.value })}
+                        className={!checkMatch(extractedData.applicant_61, MOCK_PI_COMPARISON.consignee) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                       />
+                      {!checkMatch(extractedData.applicant_61, MOCK_PI_COMPARISON.consignee) && (
+                        <span className="text-xs text-red-500">From PI Consignee: {MOCK_PI_COMPARISON.consignee}</span>
+                      )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="beneficiary_59">Beneficiary (59)</Label>
+                      <label htmlFor="beneficiary_59" className="flex items-center gap-2">
+                        <span>Beneficiary (59)</span>
+                      </label>
                       <Input
                         id="beneficiary_59"
                         value={extractedData.beneficiary_59}
                         onChange={(e) => setExtractedData({ ...extractedData, beneficiary_59: e.target.value })}
+                        className={!checkMatch(extractedData.beneficiary_59, MOCK_PI_COMPARISON.shipper) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                       />
+                      {!checkMatch(extractedData.beneficiary_59, MOCK_PI_COMPARISON.shipper) && (
+                        <span className="text-xs text-red-500">From PI Shipper: {MOCK_PI_COMPARISON.shipper}</span>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="currency_code_32B">Currency (32B)</Label>
@@ -281,30 +330,47 @@ UNIT PRICE 19,283`
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="port_of_loading_of_departure_44E">Port of Loading (44E)</Label>
+                      <label htmlFor="port_of_loading_of_departure_44E" className="flex items-center gap-2">
+                        <span>Port of Loading (44E)</span>
+                      </label>
                       <Input
                         id="port_of_loading_of_departure_44E"
                         value={extractedData.port_of_loading_of_departure_44E}
                         onChange={(e) => setExtractedData({ ...extractedData, port_of_loading_of_departure_44E: e.target.value })}
+                        className={!checkMatch(extractedData.port_of_loading_of_departure_44E, MOCK_PI_COMPARISON.port_of_loading) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                       />
+                      {!checkMatch(extractedData.port_of_loading_of_departure_44E, MOCK_PI_COMPARISON.port_of_loading) && (
+                        <span className="text-xs text-red-500">From PI: {MOCK_PI_COMPARISON.port_of_loading}</span>
+                      )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="port_of_discharge_44F">Port of Discharge (44F)</Label>
+                      <label htmlFor="port_of_discharge_44F" className="flex items-center gap-2">
+                        <span>Port of Discharge (44F)</span>
+                      </label>
                       <Input
                         id="port_of_discharge_44F"
                         value={extractedData.port_of_discharge_44F}
                         onChange={(e) => setExtractedData({ ...extractedData, port_of_discharge_44F: e.target.value })}
+                        className={!checkMatch(extractedData.port_of_discharge_44F, MOCK_PI_COMPARISON.port_of_discharge) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                       />
+                      {!checkMatch(extractedData.port_of_discharge_44F, MOCK_PI_COMPARISON.port_of_discharge) && (
+                        <span className="text-xs text-red-500">From PI: {MOCK_PI_COMPARISON.port_of_discharge}</span>
+                      )}
                     </div>
-                    {/* NEW FIELDS */}
                     <div className="space-y-2">
-                      <Label htmlFor="Date_of_issue_31C">Date of Issue (31C)</Label>
+                      <label htmlFor="Date_of_issue_31C" className="flex items-center gap-2">
+                        <span>Date of Issue (31C)</span>
+                      </label>
                       <Input
                         id="Date_of_issue_31C"
                         type="date"
                         value={extractedData.Date_of_issue_31C || ''}
                         onChange={(e) => setExtractedData({ ...extractedData, Date_of_issue_31C: e.target.value })}
+                        className={!checkMatch(extractedData.Date_of_issue_31C, MOCK_PI_COMPARISON.date) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                       />
+                      {!checkMatch(extractedData.Date_of_issue_31C, MOCK_PI_COMPARISON.date) && (
+                        <span className="text-xs text-red-500">From PI: {MOCK_PI_COMPARISON.date}</span>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="sender_reference_20">Sender Reference (20)</Label>
@@ -479,7 +545,9 @@ UNIT PRICE 19,283`
                       />
                     </div>
                     <div className="space-y-2 col-span-2">
-                      <Label htmlFor="additional_conditions_47A">Additional Conditions (47A)</Label>
+                      <div className="flex justify-between items-center">
+                        <Label htmlFor="additional_conditions_47A">Additional Conditions (47A)</Label>
+                      </div>
                       <Textarea
                         id="additional_conditions_47A"
                         value={extractedData.additional_conditions_47A}
@@ -505,8 +573,19 @@ UNIT PRICE 19,283`
                                   a_description_of_good_45A: { items: newItems }
                                 });
                               }}
-                              className="resize-none h-32 font-mono text-sm"
+                              className={`resize-none h-32 font-mono text-sm ${!checkMatch(item.description, MOCK_PI_COMPARISON.items[index])
+                                ? "border-red-500 bg-red-50"
+                                : "border-green-500 bg-green-50"
+                                }`}
                             />
+                            {!checkMatch(item.description, MOCK_PI_COMPARISON.items[index]) && (
+                              <div className="text-xs text-red-500 mt-1 p-2 bg-white rounded border border-red-200">
+                                <p className="font-bold underline mb-1">Mismatch with PI:</p>
+                                <pre className="whitespace-pre-wrap font-mono relative">
+                                  {MOCK_PI_COMPARISON.items[index] || "No corresponding item in PI"}
+                                </pre>
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -639,6 +718,6 @@ UNIT PRICE 19,283`
           <Button className="w-[30%]" disabled={!extractedData} onClick={handleNext}>{lang === "th" ? "ถัดไป" : "Next"} <ArrowBigRight className="ml-2 h-4 w-4" /></Button>
         </div>
       </div>
-    </AppLayout>
+    </AppLayout >
   );
 }
