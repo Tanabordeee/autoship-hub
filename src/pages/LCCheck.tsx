@@ -59,7 +59,30 @@ export default function LCCheck() {
       id: 'LC-MOCK-001',
       beneficiary_59: 'GLOBAL EXPORT SYSTEMS INC.',
       applicant_61: 'MOCK IMPORT CO., LTD.',
-      a_description_of_good_45A: 'ELECTRONIC COMPONENTS',
+      a_description_of_good_45A: {
+        items: [
+          {
+            item_no: 1,
+            description: `01 UNIT OF USED TOYOTA YARIS CROSS 1.5 AUTO - HEV PREMIUM 
+LUXURY - WHITE PEARL COLOR WITH BLACK ROOF
+CHASSIS NO : MR2A78BF104070317
+YEAR : 2025
+CIF ANY PORT IN SRI LANKA
+H.S. CODE. 8703.40.35
+UNIT PRICE 19,283`
+          },
+          {
+            item_no: 2,
+            description: `02 UNIT OF USED TOYOTA YARIS CROSS 1.5 AUTO - HEV PREMIUM 
+LUXURY - WHITE PEARL COLOR WITH BLACK ROOF
+CHASSIS NO : MR2A78BF104070317
+YEAR : 2025
+CIF ANY PORT IN SRI LANKA
+H.S. CODE. 8703.40.35
+UNIT PRICE 19,283`
+          }
+        ]
+      },
       version: 1,
       date_of_issue_32C: '2024-01-15',
       lc_no: 'LC-2024-8899',
@@ -130,6 +153,17 @@ export default function LCCheck() {
       period_for_presentation_in_days_48: '21',
       confirmation_instructions_49: 'WITHOUT',
       instructions_to_the_paying_accepting_negotiating_bank_78: 'PAY UPON RECEIPT',
+      Date_of_issue_31C: '2024-01-14',
+      sender_reference_20: 'REF-SENDER-001',
+      receiver_reference_21: 'REF-RECEIVER-002',
+      issuing_bank_reference_23: 'REF-BANK-003',
+      issuing_bank_52A: 'BANK OF CHINA',
+      number_of_amendment_26E: '1',
+      date_of_amendment_30: '2024-02-01',
+      purpose_of_message_22A: 'ISSUANCE',
+      applicant_bank_51D: 'BANGKOK BANK',
+      drafts_at_42C: 'AT SIGHT',
+      drawee_42A: 'VICTORY BANK',
     });
   };
 
@@ -262,6 +296,97 @@ export default function LCCheck() {
                         onChange={(e) => setExtractedData({ ...extractedData, port_of_discharge_44F: e.target.value })}
                       />
                     </div>
+                    {/* NEW FIELDS */}
+                    <div className="space-y-2">
+                      <Label htmlFor="Date_of_issue_31C">Date of Issue (31C)</Label>
+                      <Input
+                        id="Date_of_issue_31C"
+                        type="date"
+                        value={extractedData.Date_of_issue_31C || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, Date_of_issue_31C: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="sender_reference_20">Sender Reference (20)</Label>
+                      <Input
+                        id="sender_reference_20"
+                        value={extractedData.sender_reference_20 || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, sender_reference_20: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="receiver_reference_21">Receiver Reference (21)</Label>
+                      <Input
+                        id="receiver_reference_21"
+                        value={extractedData.receiver_reference_21 || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, receiver_reference_21: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="issuing_bank_reference_23">Issuing Bank Ref (23)</Label>
+                      <Input
+                        id="issuing_bank_reference_23"
+                        value={extractedData.issuing_bank_reference_23 || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, issuing_bank_reference_23: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="issuing_bank_52A">Issuing Bank (52A)</Label>
+                      <Input
+                        id="issuing_bank_52A"
+                        value={extractedData.issuing_bank_52A || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, issuing_bank_52A: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="number_of_amendment_26E">Amenment No (26E)</Label>
+                      <Input
+                        id="number_of_amendment_26E"
+                        value={extractedData.number_of_amendment_26E || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, number_of_amendment_26E: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="date_of_amendment_30">Date of Amendment (30)</Label>
+                      <Input
+                        id="date_of_amendment_30"
+                        type="date"
+                        value={extractedData.date_of_amendment_30 || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, date_of_amendment_30: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="purpose_of_message_22A">Purpose (22A)</Label>
+                      <Input
+                        id="purpose_of_message_22A"
+                        value={extractedData.purpose_of_message_22A || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, purpose_of_message_22A: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="applicant_bank_51D">Applicant Bank (51D)</Label>
+                      <Input
+                        id="applicant_bank_51D"
+                        value={extractedData.applicant_bank_51D || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, applicant_bank_51D: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="drafts_at_42C">Drafts at (42C)</Label>
+                      <Input
+                        id="drafts_at_42C"
+                        value={extractedData.drafts_at_42C || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, drafts_at_42C: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="drawee_42A">Drawee (42A)</Label>
+                      <Input
+                        id="drawee_42A"
+                        value={extractedData.drawee_42A || ''}
+                        onChange={(e) => setExtractedData({ ...extractedData, drawee_42A: e.target.value })}
+                      />
+                    </div>
                     {/* Missing fields as TextAreas */}
                     <div className="space-y-2">
                       <Label htmlFor="sequence_of_total_27">Sequence of Total (27)</Label>
@@ -362,14 +487,29 @@ export default function LCCheck() {
                         className="resize-none h-32"
                       />
                     </div>
-                    <div className="space-y-2 col-span-2">
-                      <Label htmlFor="a_description_of_good_45A">Description of Goods (45A)</Label>
-                      <Textarea
-                        id="a_description_of_good_45A"
-                        value={extractedData.a_description_of_good_45A}
-                        onChange={(e) => setExtractedData({ ...extractedData, a_description_of_good_45A: e.target.value })}
-                        className="resize-none h-32"
-                      />
+                    <div className="space-y-4 col-span-2">
+                      <Label>Description of Goods (45A)</Label>
+                      <div className="space-y-4">
+                        {extractedData.a_description_of_good_45A.items?.map((item, index) => (
+                          <div key={index} className="space-y-2 p-4 border rounded-md">
+                            <div className="flex items-center justify-between">
+                              <span className="font-medium text-base">Item {item.item_no}</span>
+                            </div>
+                            <Textarea
+                              value={item.description}
+                              onChange={(e) => {
+                                const newItems = [...extractedData.a_description_of_good_45A.items];
+                                newItems[index] = { ...newItems[index], description: e.target.value };
+                                setExtractedData({
+                                  ...extractedData,
+                                  a_description_of_good_45A: { items: newItems }
+                                });
+                              }}
+                              className="resize-none h-32 font-mono text-sm"
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
                     <div className="space-y-4 col-span-2">
                       <Label>Documents Required (46A)</Label>
