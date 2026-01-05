@@ -287,7 +287,7 @@ export default function InsuranceCheck() {
                   <CardContent className="p-5">
                     <iframe
                       src={docs[activeVersion % docs.length]}
-                      title={`LC Document V${activeVersion + 1}`}
+                      title={`Insurance Document V${activeVersion + 1}`}
                       className="w-full h-[600px] border-none"
                     />
                   </CardContent>

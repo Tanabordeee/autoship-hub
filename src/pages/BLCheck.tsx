@@ -306,7 +306,7 @@ export default function BLCheck() {
                   <CardContent className="p-5">
                     <iframe
                       src={docs[activeVersion % docs.length]}
-                      title={`LC Document V${activeVersion + 1}`}
+                      title={`BL Document V${activeVersion + 1}`}
                       className="w-full h-[600px] border-none"
                     />
                   </CardContent>
