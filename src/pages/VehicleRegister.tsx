@@ -9,6 +9,7 @@ import { VehicleRegisterType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
+import vrpdf from "@/assets/vr1.pdf"
 const MOCK_CHASSIS_OPTIONS = [
   "MR2A78BF104070317",
   "MR2A78BF104070318",
@@ -19,6 +20,7 @@ export default function VehicleRegister() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<VehicleRegisterType | null>(null);
   const { lang } = useChangeLanguage();
+  const [docs, setDocs] = useState([vrpdf])
   const { setActiveProcess } = useProcess();
   const handleNext = () => {
     setActiveProcess('si_generation');
@@ -196,10 +198,10 @@ export default function VehicleRegister() {
                   </CardHeader>
 
                   <CardContent className="p-5">
-                    <img
-                      src={vrimg}
-                      alt="PI Example"
-                      className="w-full h-full object-contain"
+                    <iframe
+                      src={docs[0]}
+                      title={`Vehicle Registration Document`}
+                      className="w-full h-[600px] border-none"
                     />
                   </CardContent>
                 </Card>

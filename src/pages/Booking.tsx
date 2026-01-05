@@ -10,7 +10,7 @@ import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
 import { ArrowBigRight } from 'lucide-react';
-
+import bookingpdf from "@/assets/booking.pdf"
 const MOCK_CHASSIS_OPTIONS = [
   "MR2A78BF104070317",
   "MR2A78BF104070318",
@@ -24,7 +24,7 @@ export default function Booking() {
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
   const [selectedChassis, setSelectedChassis] = useState<string>("");
-
+  const [docs, setDocs] = useState([bookingpdf])
   const handleNext = () => {
     setActiveProcess('vehicle_register');
     navigate('/vehicle-register');
@@ -230,10 +230,10 @@ export default function Booking() {
                   </CardHeader>
 
                   <CardContent className="p-5">
-                    <img
-                      src={booking}
-                      alt="PI Example"
-                      className="w-full h-full object-contain"
+                    <iframe
+                      src={docs[0]}
+                      title={`Booking Document`}
+                      className="w-full h-[600px] border-none"
                     />
                   </CardContent>
                 </Card>
