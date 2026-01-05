@@ -9,7 +9,6 @@ import { VehicleRegisterType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
-import vrimg from "@/assets/vr1.jpg";
 const MOCK_CHASSIS_OPTIONS = [
   "MR2A78BF104070317",
   "MR2A78BF104070318",

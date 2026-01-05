@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, Ship, AlertCircle, FileOutput } from 'lucide-react';
-import booking from '@/assets/booking.jpg';
 import { useState } from 'react';
 import { BookingType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
