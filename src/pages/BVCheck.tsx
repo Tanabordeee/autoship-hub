@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Upload, FileSearch, AlertCircle, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { BVType } from '@/types';
-import bvimg from "@/assets/bv.jpg"
+import bvpdf from "@/assets/bv.pdf"
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
@@ -14,6 +14,7 @@ export default function BVCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BVType | null>(null);
   const { lang } = useChangeLanguage();
+  const [docs, setDocs] = useState([bvpdf])
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
   const handleNext = () => {
@@ -381,10 +382,10 @@ export default function BVCheck() {
                   </CardHeader>
 
                   <CardContent className="p-5">
-                    <img
-                      src={bvimg}
-                      alt="PI Example"
-                      className="w-full h-full object-contain"
+                    <iframe
+                      src={docs[activeVersion % docs.length]}
+                      title={`LC Document V${activeVersion + 1}`}
+                      className="w-full h-[600px] border-none"
                     />
                   </CardContent>
                 </Card>

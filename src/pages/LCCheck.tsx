@@ -6,9 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Upload, FileCheck, AlertCircle, FileOutput, ArrowBigRight } from 'lucide-react';
 import { useState } from 'react';
 import { LCDocument } from '@/types';
-import lc1 from "@/assets/lc1.jpg"
-import lc2 from "@/assets/lc2.jpg"
-import lc3 from "@/assets/lc3.jpg"
+import lc1Pdf from "@/assets/lc_1.pdf"
+import lc2Pdf from "@/assets/lc_2.pdf"
 import { useProcess } from '@/contexts/ProcessContext';
 import { useNavigate } from 'react-router-dom';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
@@ -29,7 +28,7 @@ export default function LCCheck() {
   const [extractedData, setExtractedData] = useState<LCDocument | null>(null);
   const { lang } = useChangeLanguage();
   const navigate = useNavigate();
-  const [img, setImg] = useState([lc1, lc2, lc3])
+  const [docs, setDocs] = useState([lc1Pdf, lc2Pdf])
   const { setActiveProcess } = useProcess();
   const [linkedPIs, setLinkedPIs] = useState<LinkedPI[]>([]);
   const [newPiNo, setNewPiNo] = useState("");
@@ -37,6 +36,10 @@ export default function LCCheck() {
   // Versioning State
   const [history, setHistory] = useState<LCDocument[]>([]);
   const [activeVersion, setActiveVersion] = useState<number>(0); // 0 means current/latest if history is empty, or the index in history + latest
+
+  //... (skip unchanged lines)
+
+
 
   const addLinkedPI = () => {
     if (!newPiNo.trim()) return;
@@ -297,10 +300,10 @@ UNIT PRICE 19,283`
                   </CardHeader>
 
                   <CardContent className="p-5">
-                    <img
-                      src={img[activeVersion % img.length]}
-                      alt={`LC Document V${activeVersion + 1}`}
-                      className="w-full h-full object-contain"
+                    <iframe
+                      src={docs[activeVersion % docs.length]}
+                      title={`LC Document V${activeVersion + 1}`}
+                      className="w-full h-[600px] border-none"
                     />
                   </CardContent>
                 </Card>

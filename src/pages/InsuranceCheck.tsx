@@ -9,13 +9,12 @@ import { InsuranceType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
-import insurance1 from "@/assets/insurance1.jpg"
-import insurance2 from "@/assets/insurance2.jpg"
+import insurancepdf from "@/assets/insurance.pdf"
 export default function InsuranceCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<InsuranceType | null>(null);
   const { lang } = useChangeLanguage();
-  const [insuranceImage, setInsuranceImage] = useState([insurance1, insurance2])
+  const [docs, setDocs] = useState([insurancepdf])
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
 
@@ -285,15 +284,12 @@ export default function InsuranceCheck() {
                     <CardTitle>ORGINAL Insurance Document {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>
 
-                  <CardContent className="p-5 max-h-[743px] overflow-y-auto">
-                    {insuranceImage.map((image, index) => (
-                      <img
-                        key={index}
-                        src={image}
-                        alt="PI Example"
-                        className="w-full h-full object-contain mt-2"
-                      />
-                    ))}
+                  <CardContent className="p-5">
+                    <iframe
+                      src={docs[activeVersion % docs.length]}
+                      title={`LC Document V${activeVersion + 1}`}
+                      className="w-full h-[600px] border-none"
+                    />
                   </CardContent>
                 </Card>
               </div>

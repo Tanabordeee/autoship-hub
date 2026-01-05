@@ -6,14 +6,15 @@ import { Label } from '@/components/ui/label';
 import { Upload, FileSearch, AlertCircle, Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { BLType } from '@/types';
-import blimg from "@/assets/bl.png"
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
+import blpdf from "@/assets/bl.pdf"
 export default function BLCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BLType | null>(null);
   const { lang } = useChangeLanguage();
+  const [docs, setDocs] = useState([blpdf])
   const { setActiveProcess } = useProcess();
   const navigate = useNavigate();
   // Versioning State
@@ -302,11 +303,11 @@ export default function BLCheck() {
                     <CardTitle>ORGINAL BL {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>
 
-                  <CardContent className="p-5  max-h-[575px] overflow-y-auto">
-                    <img
-                      src={blimg}
-                      alt="PI Example"
-                      className="w-full h-full object-contain"
+                  <CardContent className="p-5">
+                    <iframe
+                      src={docs[activeVersion % docs.length]}
+                      title={`LC Document V${activeVersion + 1}`}
+                      className="w-full h-[600px] border-none"
                     />
                   </CardContent>
                 </Card>
