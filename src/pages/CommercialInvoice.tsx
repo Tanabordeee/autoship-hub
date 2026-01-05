@@ -5,6 +5,8 @@ import { Receipt, AlertCircle } from 'lucide-react';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useProcess } from '@/contexts/ProcessContext';
 import { useNavigate } from 'react-router-dom';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function CommercialInvoice() {
   const { lang } = useChangeLanguage();
@@ -20,11 +22,14 @@ export default function CommercialInvoice() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Commercial Invoice</h1>
           <p className="text-muted-foreground">{lang === "th" ? "สร้าง Commercial Invoice จากข้อมูลธุรกรรม" : "Generate Commercial Invoice from transaction data"}</p>
-        </div>
 
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>{lang === "th" ? "สร้าง Commercial Invoice" : "Generate Commercial Invoice"}</CardTitle>
+            <br />
+            <p className='text-sm font-bold'>{lang === "th" ? "ชื่อ Director" : "Director Name"}</p>
+            <Input placeholder="ใส่ชื่อ Director" />
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-center gap-4 p-8 border border-border rounded-lg">
