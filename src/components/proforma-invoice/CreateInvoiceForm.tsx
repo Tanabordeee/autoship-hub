@@ -168,6 +168,21 @@ export function CreateInvoiceForm({
         ]);
     };
 
+    const addProduct = () => {
+        setPiItems([
+            ...pi_items,
+            {
+                description: "",
+                unit: 0,
+                unit_price: 0,
+                amount_in_usd: 0,
+                year_of_manufacture: "",
+                chassis: "",
+                hs_code: "",
+            },
+        ]);
+    };
+
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2">
@@ -344,6 +359,7 @@ export function CreateInvoiceForm({
                 items={pi_items}
                 updatePiItem={updatePiItem}
                 calculateTotal={calculateTotal}
+                addProduct={addProduct}
             />
 
             <Button type="submit" className="w-full">

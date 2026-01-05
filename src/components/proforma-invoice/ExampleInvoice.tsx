@@ -1,4 +1,5 @@
 import { ProformaInvoice as PIType } from "@/types";
+import { Fragment } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 
 export default function ExampleInvoice({ invoice }: { invoice: PIType }) {
@@ -94,120 +95,124 @@ export default function ExampleInvoice({ invoice }: { invoice: PIType }) {
                         </tr>
 
                         {/* Row: Actual data */}
-                        <tr>
-                            <td className="p-1 align-top">
-                                <div className="grid grid-cols-[24px_1fr] gap-1">
-                                    <div className="text-center">1</div>
+                        {invoice.pi_items.map((item, index) => (
+                            <Fragment key={index}>
+                                <tr>
+                                    <td className="p-1 align-top">
+                                        <div className="grid grid-cols-[24px_1fr] gap-1">
+                                            <div className="text-center">{1 + index * 6}</div>
 
-                                    <div>
-                                        <div className="whitespace-pre-wrap break-words">{invoice.pi_items[0].description}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td className="border-l border-black text-center p-1">
-                                {invoice.pi_items[0].unit_price?.toLocaleString()}
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                                {invoice.pi_items[0].unit}
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                                {invoice.pi_items[0].amount_in_usd?.toLocaleString()}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td className="p-1 align-top">
-                                <div className="grid grid-cols-[24px_1fr] gap-1">
-                                    <div className="text-center">2</div>
+                                            <div>
+                                                <div className="whitespace-pre-wrap break-words">{item.description}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="border-l border-black text-center p-1">
+                                        {item.unit_price?.toLocaleString()}
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                        {item.unit}
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                        {item.amount_in_usd?.toLocaleString()}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="p-1 align-top">
+                                        <div className="grid grid-cols-[24px_1fr] gap-1">
+                                            <div className="text-center">{2 + index * 6}</div>
 
-                                    <div>
-                                        <span>YEAR OF MANUFACTURE : </span><span>{invoice.pi_items[0].year_of_manufacture}</span>
-                                    </div>
-                                </div>
-                            </td>
-                            <td className="border-l border-black text-center p-1">
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td className="p-1 align-top">
-                                <div className="grid grid-cols-[24px_1fr] gap-1">
-                                    <div className="text-center">3</div>
+                                            <div>
+                                                <span>YEAR OF MANUFACTURE : </span><span>{item.year_of_manufacture}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="border-l border-black text-center p-1">
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="p-1 align-top">
+                                        <div className="grid grid-cols-[24px_1fr] gap-1">
+                                            <div className="text-center">{3 + index * 6}</div>
 
-                                    <div>
-                                        <span>CHASSIS : </span><span>{invoice.pi_items[0].chassis}</span>
-                                    </div>
-                                </div>
-                            </td>
-                            <td className="border-l border-black text-center p-1">
+                                            <div>
+                                                <span>CHASSIS : </span><span>{item.chassis}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="border-l border-black text-center p-1">
 
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
 
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
 
-                            </td>
-                        </tr>
-                        <tr>
-                            <td className="p-1 align-top">
-                                <div className="grid grid-cols-[24px_1fr] gap-1">
-                                    <div className="text-center">4</div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="p-1 align-top">
+                                        <div className="grid grid-cols-[24px_1fr] gap-1">
+                                            <div className="text-center">{4 + index * 6}</div>
 
-                                    <div>
-                                        <p>FREIGHT</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td className="border-l border-black text-center p-1">
-                                {invoice.pi_items[0].freight_unit_price?.toLocaleString()}
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                                {invoice.pi_items[0].freight_unit}
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                                {invoice.pi_items[0].freight_amount?.toLocaleString()}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td className="p-1 align-top">
-                                <div className="grid grid-cols-[24px_1fr] gap-1">
-                                    <div className="text-center">5</div>
+                                            <div>
+                                                <p>FREIGHT</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="border-l border-black text-center p-1">
+                                        {item.freight_unit_price?.toLocaleString()}
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                        {item.freight_unit}
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                        {item.freight_amount?.toLocaleString()}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="p-1 align-top">
+                                        <div className="grid grid-cols-[24px_1fr] gap-1">
+                                            <div className="text-center">{5 + index * 6}</div>
 
-                                    <div>
-                                        <p>INSURANCE</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td className="border-l border-black text-center p-1">
-                                {invoice.pi_items[0].insurance_unit_price?.toLocaleString()}
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                                {invoice.pi_items[0].insurance_unit}
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                                {invoice.pi_items[0].insurance_amount?.toLocaleString()}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td className="p-1 align-top">
-                                <div className="grid grid-cols-[24px_1fr] gap-1">
-                                    <div className="text-center">6</div>
+                                            <div>
+                                                <p>INSURANCE</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="border-l border-black text-center p-1">
+                                        {item.insurance_unit_price?.toLocaleString()}
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                        {item.insurance_unit}
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                        {item.insurance_amount?.toLocaleString()}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="p-1 align-top">
+                                        <div className="grid grid-cols-[24px_1fr] gap-1">
+                                            <div className="text-center">{6 + index * 6}</div>
 
-                                    <div>
-                                        <p>H.S. CODE {invoice.pi_items[0].hs_code}</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td className="border-l border-black text-center p-1">
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                            </td>
-                            <td className="border-l border-black p-1 text-center">
-                            </td>
-                        </tr>
+                                            <div>
+                                                <p>H.S. CODE {item.hs_code}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="border-l border-black text-center p-1">
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                    </td>
+                                    <td className="border-l border-black p-1 text-center">
+                                    </td>
+                                </tr>
+                            </Fragment>
+                        ))}
                         <tr>
                             <td className="p-1 align-top">
                                 <div className="grid grid-cols-[24px_1fr] gap-1">
@@ -284,6 +289,5 @@ export default function ExampleInvoice({ invoice }: { invoice: PIType }) {
 
             </CardContent>
         </Card>
-
     );
 }

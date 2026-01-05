@@ -2,6 +2,7 @@
 import { Fragment } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import {
     Table,
     TableBody,
@@ -16,13 +17,15 @@ interface ProductTableProps {
     items: PiItemForm[];
     updatePiItem: <K extends keyof PiItemForm>(index: number, field: K, value: PiItemForm[K]) => void;
     calculateTotal: () => number;
+    addProduct: () => void;
 }
 
-export function ProductTable({ items, updatePiItem, calculateTotal }: ProductTableProps) {
+export function ProductTable({ items, updatePiItem, calculateTotal, addProduct }: ProductTableProps) {
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
                 <Label>Products</Label>
+                <Button type="button" onClick={addProduct}>Add Product</Button>
             </div>
 
             <Table>
@@ -40,7 +43,7 @@ export function ProductTable({ items, updatePiItem, calculateTotal }: ProductTab
                     {items.map((item, index) => (
                         <Fragment key={index}>
                             {/* 🔹 MAIN PRODUCT ROW */}
-                            <TableRow>
+                            <TableRow className="border-t-4 border-muted bg-muted/30">
                                 <TableCell>
                                     <Input
                                         placeholder="Product description"
@@ -54,7 +57,7 @@ export function ProductTable({ items, updatePiItem, calculateTotal }: ProductTab
                                 <TableCell>
                                     <Input
                                         type="number"
-                                        value={item.unit}
+                                        value={item.unit || ""}
                                         onChange={(e) =>
                                             updatePiItem(index, "unit", Number(e.target.value))
                                         }
@@ -64,7 +67,7 @@ export function ProductTable({ items, updatePiItem, calculateTotal }: ProductTab
                                 <TableCell>
                                     <Input
                                         type="number"
-                                        value={item.unit_price}
+                                        value={item.unit_price || ""}
                                         onChange={(e) =>
                                             updatePiItem(index, "unit_price", Number(e.target.value))
                                         }
