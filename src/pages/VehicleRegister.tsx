@@ -10,6 +10,11 @@ import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
 import vrimg from "@/assets/vr1.jpg";
+const MOCK_CHASSIS_OPTIONS = [
+  "MR2A78BF104070317",
+  "MR2A78BF104070318",
+  "MR2A78BF104070319"
+];
 export default function VehicleRegister() {
   const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
@@ -20,6 +25,7 @@ export default function VehicleRegister() {
     setActiveProcess('si_generation');
     navigate('/si-generation');
   };
+  const [selectedChassis, setSelectedChassis] = useState<string>("");
   const handleExtract = () => {
     // Mock extraction
     setExtractedData({
@@ -58,7 +64,23 @@ export default function VehicleRegister() {
             <CardTitle>{lang === "th" ? "อัปโหลดเอกสาร Vehicle Registration" : "Upload Vehicle Registration"}</CardTitle>
             <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อแยกและตรวจสอบข้อมูล Vehicle Registration" : "Upload a PDF file to extract vehicle information"}</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="chassis-select">{lang === "th" ? "เลือก Chassis" : "Select Chassis"}</Label>
+              <select
+                id="chassis-select"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedChassis}
+                onChange={(e) => setSelectedChassis(e.target.value)}
+              >
+                <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
+                {MOCK_CHASSIS_OPTIONS.map((chassis) => (
+                  <option key={chassis} value={chassis}>
+                    {chassis}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
               <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <div className="space-y-2">
@@ -72,6 +94,7 @@ export default function VehicleRegister() {
                   accept=".pdf"
                   className="hidden"
                   onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  disabled={!selectedChassis}
                 />
                 <p className="text-xs text-muted-foreground">PDF files only</p>
               </div>

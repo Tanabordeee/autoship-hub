@@ -11,12 +11,21 @@ import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
 import { ArrowBigRight } from 'lucide-react';
+
+const MOCK_CHASSIS_OPTIONS = [
+  "MR2A78BF104070317",
+  "MR2A78BF104070318",
+  "MR2A78BF104070319"
+];
+
 export default function Booking() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BookingType | null>(null);
   const { lang } = useChangeLanguage();
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
+  const [selectedChassis, setSelectedChassis] = useState<string>("");
+
   const handleNext = () => {
     setActiveProcess('vehicle_register');
     navigate('/vehicle-register');
@@ -63,10 +72,28 @@ export default function Booking() {
         <Card>
           <CardHeader>
             <CardTitle>{lang === "th" ? "อัพโหลดไฟล์เอกสารการจองตู้คอนเทนเนอร์" : "Upload Booking Document"}</CardTitle>
-            <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อแยกและตรวจสอบข้อมูลเอกสารการจองตู้คอนเทนเนอร์" : "Upload a PDF file to extract booking information"}</CardDescription>
+            <CardDescription>{lang === "th" ? "เลือก Chassis และคลิกอัพโหลดไฟล์ PDF" : "Select Chassis and upload a PDF file"}</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
+          <CardContent className="space-y-6">
+
+            <div className="space-y-2">
+              <Label htmlFor="chassis-select">{lang === "th" ? "เลือก Chassis" : "Select Chassis"}</Label>
+              <select
+                id="chassis-select"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedChassis}
+                onChange={(e) => setSelectedChassis(e.target.value)}
+              >
+                <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
+                {MOCK_CHASSIS_OPTIONS.map((chassis) => (
+                  <option key={chassis} value={chassis}>
+                    {chassis}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className={`border-2 border-dashed border-border rounded-lg p-8 text-center ${!selectedChassis ? 'opacity-50 pointer-events-none' : ''}`}>
               <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <div className="space-y-2">
                 <Label htmlFor="booking-file" className="cursor-pointer">
@@ -79,6 +106,7 @@ export default function Booking() {
                   accept=".pdf"
                   className="hidden"
                   onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  disabled={!selectedChassis}
                 />
                 <p className="text-xs text-muted-foreground">PDF files only</p>
               </div>
