@@ -71,6 +71,13 @@ export default function LCCheck() {
         lc_no: `LC-2024-8899-V${nextVersion + 1}`,
         beneficiary_59: 'GLOBAL EXPORT SYSTEMS INC. (UPDATED)',
         date_of_issue_32C: '2024-01-20',
+        a_description_of_good_45A: {
+          ...extractedData.a_description_of_good_45A,
+          items: extractedData.a_description_of_good_45A.items?.map(item => ({
+            ...item,
+            description: item.description.replace("19,283", "19,500")
+          })) || []
+        }
       });
       // Automatically switch to the new "current" version
       setActiveVersion(newHistory.length);
@@ -286,18 +293,15 @@ UNIT PRICE 19,283`
 
                 <Card className="w-[50%]">
                   <CardHeader>
-                    <CardTitle>ORIGINAL LC</CardTitle>
+                    <CardTitle>ORIGINAL LC {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>
 
                   <CardContent className="p-5">
-                    {img.map((img, index) => (
-                      <img
-                        key={index}
-                        src={img}
-                        alt="PI Example"
-                        className="w-full h-full object-contain"
-                      />
-                    ))}
+                    <img
+                      src={img[activeVersion % img.length]}
+                      alt={`LC Document V${activeVersion + 1}`}
+                      className="w-full h-full object-contain"
+                    />
                   </CardContent>
                 </Card>
               </div>
