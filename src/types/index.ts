@@ -103,11 +103,20 @@ export interface LCDocumentRequired {
   items: LCDocumentItem[];
 }
 
+export interface LCDescriptionOfGoodsItem {
+  item_no: number;
+  description: string;
+}
+
+export interface LCDescriptionOfGoods {
+  items: LCDescriptionOfGoodsItem[];
+}
+
 export interface LCDocument {
   id: string;
   beneficiary_59:string;
   applicant_61:string;
-  a_description_of_good_45A:string;
+  a_description_of_good_45A: LCDescriptionOfGoods;
   version:number;
   date_of_issue_32C:string;
   lc_no:string;
@@ -130,6 +139,17 @@ export interface LCDocument {
   confirmation_instructions_49:string;
   instructions_to_the_paying_accepting_negotiating_bank_78:string;
   user_id?:string;
+  Date_of_issue_31C?: string;
+  sender_reference_20?: string;
+  receiver_reference_21?: string;
+  issuing_bank_reference_23?: string;
+  issuing_bank_52A?: string;
+  number_of_amendment_26E?: string;
+  date_of_amendment_30?: string;
+  purpose_of_message_22A?: string;
+  applicant_bank_51D?: string;
+  drafts_at_42C?: string;
+  drawee_42A?: string;
 }
 
 // Booking
