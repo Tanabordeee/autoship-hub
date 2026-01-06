@@ -31,7 +31,7 @@ export default function Bencer() {
               <Label htmlFor="date">DATE</Label>
               <Input id="date" value={date} onChange={(e) => setDate(e.target.value)} type="date" />
             </div>
-            {bencer_document ? (
+            {bencer_document && date ? (
               <div className='text-xs p-20 border border-border rounded-lg mx-auto bg-white shadow-lg a4'>
                 <div className='flex'>
                   <img src="logopap.png" alt="" className='w-28' />
@@ -87,16 +87,16 @@ export default function Bencer() {
               (<div className='flex items-center justify-center gap-4 border border-border rounded-lg p-8'>
                 <FileText className="h-12 w-12 text-muted-foreground" />
                 <div>
-                  <p className="font-medium">No transactions ready for Bencer</p>
-                  <p className="text-sm text-muted-foreground">Complete earlier steps first</p>
+                  <p className="font-medium">PLEASE SELECT DATE FOR GENERATE BENCER</p>
+                  <p className="text-sm text-muted-foreground">WAITING FOR GENERATE BENCER DOCUMENT</p>
                 </div>
               </div>
               )}
 
-            <Button className="w-full" >
+            <Button className="w-full" disabled={!date}>
               {lang === "th" ? "สร้าง Bencer" : "Generate Bencer"}
             </Button>
-            <Button className='w-full'>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+            <Button className='w-full' disabled={!bencer_document}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
           </CardContent>
         </Card>
       </div>
