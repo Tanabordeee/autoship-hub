@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useToast } from "@/hooks/use-toast";
 import { PiItemForm, ProformaInvoice as PIType } from "@/types";
@@ -25,17 +25,18 @@ export default function ProformaInvoice() {
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
   const { lang } = useChangeLanguage();
-  const [invoices, setInvoices] = useState<PIType[]>(() => {
-    const stored = localStorage.getItem("pap_proforma_invoices");
-    return stored ? JSON.parse(stored) : [];
-  });
+  const [invoices, setInvoices] = useState<PIType[]>([]);
   const handleNext = () => {
     navigate("/lc-check")
     setActiveProcess("lc_check")
   }
   const [formData, setFormData] = useState({
-    consignee: "ABC Import Co., Ltd.",
-    notifyParty: "ABC Import Co., Ltd.",
+    consignee: `DOOKDIK CUSTOMER
+199, AKINA
+GUNMA JAPAN`,
+    notifyParty: `DOOKDIK CUSTOMER
+199, AKINA
+GUNMA JAPAN`,
     shipper: "XYZ Exporter Ltd.",
     proformaid: "PI-2024-001",
     date: "2024-12-29",
@@ -67,14 +68,20 @@ export default function ProformaInvoice() {
       insurance_amount: 300,
     },
   ]);
-
+  useEffect(() => {
+    fetch_invoice()
+  }, [])
+  const fetch_invoice = async () => {
+    try {
+      const res = await api.get("/proforma_invoices")
+      setInvoices(res.data)
+    } catch (error) {
+      console.log(error)
+    }
+  }
   const handleInvoiceCreated = (newInvoice: PIType) => {
-    const updatedInvoices = [...invoices, newInvoice];
-    setInvoices(updatedInvoices);
-    localStorage.setItem(
-      "pap_proforma_invoices",
-      JSON.stringify(updatedInvoices)
-    );
+    // Refresh from server to ensure we have the latest data
+    fetch_invoice();
   };
 
   const handleAction = async (id: string, action: "accept" | "reject" | "download") => {
@@ -103,12 +110,9 @@ export default function ProformaInvoice() {
     if (action === "reject") {
       try {
         await api.post(`/proforma_invoices/reject/${id}`);
-        const updated = invoices.map((inv) =>
-          inv.id === id ? { ...inv, status: "rejected" } : inv
-        ) as PIType[];
 
-        setInvoices(updated);
-        localStorage.setItem("pap_proforma_invoices", JSON.stringify(updated));
+        // Refresh from server
+        fetch_invoice();
 
         toast({
           title: "Invoice Rejected",
@@ -154,18 +158,8 @@ export default function ProformaInvoice() {
         approver: value.piApprover,
       });
 
-      const updated = invoices.map((inv) =>
-        inv.id === id
-          ? {
-            ...inv,
-            status: "accepted",
-            pi_approver: value.piApprover,
-          }
-          : inv
-      ) as PIType[];
-
-      setInvoices(updated);
-      localStorage.setItem("pap_proforma_invoices", JSON.stringify(updated));
+      // Refresh from server
+      fetch_invoice();
 
       toast({
         title: "Invoice Accepted",
