@@ -26,7 +26,7 @@ export default function UserManagement() {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [formData, setFormData] = useState({ name: '', email: '', role: 'employee' as UserRole });
+  const [formData, setFormData] = useState({ email: '', role: 'employee' as UserRole, password: '' });
 
   const handleSave = () => {
     let updatedUsers: User[];
@@ -35,26 +35,26 @@ export default function UserManagement() {
       updatedUsers = users.map(u =>
         u.id === editingUser.id ? { ...u, ...formData } : u
       );
-      toast({ title: 'User Updated', description: `${formData.name} has been updated` });
+      toast({ title: 'User Updated', description: `${formData.email} has been updated` });
     } else {
       const newUser: User = {
         id: `USER-${Date.now()}`,
         ...formData,
       };
       updatedUsers = [...users, newUser];
-      toast({ title: 'User Created', description: `${formData.name} has been created` });
+      toast({ title: 'User Created', description: `${formData.email} has been created` });
     }
 
     setUsers(updatedUsers);
     localStorage.setItem('pap_users', JSON.stringify(updatedUsers));
     setIsDialogOpen(false);
     setEditingUser(null);
-    setFormData({ name: '', email: '', role: 'employee' });
+    setFormData({ email: '', role: 'employee', password: '' });
   };
 
   const handleEdit = (user: User) => {
     setEditingUser(user);
-    setFormData({ name: user.name, email: user.email, role: user.role });
+    setFormData({ email: user.email, role: user.role, password: user.password });
     setIsDialogOpen(true);
   };
 
@@ -83,7 +83,7 @@ export default function UserManagement() {
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => { setEditingUser(null); setFormData({ name: '', email: '', role: 'employee' }); }}>
+              <Button onClick={() => { setEditingUser(null); setFormData({ email: '', role: 'employee', password: '' }); }}>
                 <Plus className="mr-2 h-4 w-4" />
                 {lang === "th" ? "เพิ่มผู้ใช้" : "Add User"}
               </Button>
@@ -97,20 +97,21 @@ export default function UserManagement() {
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">{lang === "th" ? "ชื่อ" : "Name"}</Label>
-                  <Input
-                    id="name"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  />
-                </div>
-                <div className="space-y-2">
                   <Label htmlFor="email">{lang === "th" ? "อีเมล" : "Email"}</Label>
                   <Input
                     id="email"
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">{lang === "th" ? "รหัสผ่าน" : "Password"}</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
@@ -152,8 +153,7 @@ export default function UserManagement() {
               <TableBody>
                 {users.map((user) => (
                   <TableRow key={user.id}>
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell>{user.email}</TableCell>
+                    <TableCell className="font-medium">{user.email}</TableCell>
                     <TableCell>{getRoleBadge(user.role)}</TableCell>
                     <TableCell>
                       <div className="flex gap-2">
