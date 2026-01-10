@@ -5,8 +5,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar22 } from "@/components/ui/datepicker";
 import { ProductTable } from "./ProductTable";
-import { PiItemForm, ProformaInvoice as PIType } from "@/types";
+import { PiItemForm, ProformaInvoice as PIType, CreateProformaInvoicePayload } from "@/types";
 import { useToast } from "@/hooks/use-toast";
+import api from "@/lib/axios";
 
 interface CreateInvoiceFormProps {
     onInvoiceCreated: (invoice: PIType) => void;
@@ -33,139 +34,226 @@ export function CreateInvoiceForm({
         const updated = [...pi_items];
         const item = { ...updated[index], [field]: value };
 
-        // MAIN PRODUCT
+        // 1. MAIN PRODUCT TOTAL (PURE)
         if (field === "unit" || field === "unit_price") {
             item.amount_in_usd =
-                Number(item.unit || 0) * Number(item.unit_price || 0) +
-                (item.freight_amount || 0) +
-                (item.insurance_amount || 0);
+                Number(item.unit || 0) * Number(item.unit_price || 0);
         }
 
-        // FREIGHT
+        // 2. FREIGHT TOTAL (PURE)
         if (field === "freight_unit" || field === "freight_unit_price") {
             item.freight_amount =
                 Number(item.freight_unit || 0) *
                 Number(item.freight_unit_price || 0);
         }
 
-        // INSURANCE
+        // 3. INSURANCE TOTAL (PURE)
         if (field === "insurance_unit" || field === "insurance_unit_price") {
             item.insurance_amount =
                 Number(item.insurance_unit || 0) *
                 Number(item.insurance_unit_price || 0);
         }
 
-        // TOTAL
-        item.amount_in_usd =
-            Number(item.unit || 0) * Number(item.unit_price || 0) +
-            (item.freight_amount || 0) +
-            (item.insurance_amount || 0); // Note: Current logic adds freight/insurance twice if not careful, keeping original logic for now
-
         updated[index] = item;
         setPiItems(updated);
     };
 
     const calculateTotal = () => {
-        return pi_items.reduce((sum, p) => sum + p.amount_in_usd, 0);
+        return pi_items.reduce(
+            (sum, p) =>
+                sum +
+                (p.amount_in_usd || 0) +
+                (p.freight_amount || 0) +
+                (p.insurance_amount || 0),
+            0
+        );
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const piId = `PI-${Date.now()}`;
+        try {
+            const payload: CreateProformaInvoicePayload = {
+                pi_id: formData.proformaid,
+                date: new Date(formData.date).toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: '2-digit',
+                    year: 'numeric',
+                }),
+                shipper: formData.shipper,
+                consignee_name: formData.consignee,
+                notify_party_name: formData.notifyParty,
+                port_of_loading: formData.port_of_loading,
+                port_of_discharge: formData.port_of_discharge,
+                payment_term: formData.payment_term,
+                term_condition: formData.term_condition,
+                bank: formData.bank,
+                account_number: formData.account_number,
+                swift_code: formData.swift_code,
+                total_price: calculateTotal(),
+                pi_approver: "", // Default empty as per current structure
+                items: (() => {
+                    const flattened: any[] = [];
+                    let currentItemNo = 1;
 
-        const newInvoice: PIType = {
-            id: piId,
-            date: new Date().toISOString().split("T")[0],
-            consignee: formData.consignee,
-            notifyParty: formData.notifyParty,
-            shipper: formData.shipper,
-            totalPrice: calculateTotal(),
+                    pi_items.forEach((p) => {
+                        const mainProductItemNo = currentItemNo++;
 
-            pi_items: pi_items.map((p, i) => ({
-                id: `ITEM-${i}-${Date.now()}`,
-                pi_id: piId,
-                item_no: i + 1,
+                        // 1. Main Product
+                        flattened.push({
+                            description: p.description,
+                            item_no: mainProductItemNo,
+                            unit: p.unit,
+                            unit_price: p.unit_price,
+                            amount_in_usd: p.amount_in_usd || 0,
+                            parent_items: undefined
+                        });
 
-                // 🔹 MAIN PRODUCT
-                description: p.description,
-                unit: p.unit,
-                unit_price: p.unit_price,
-                amount_in_usd: p.amount_in_usd,
+                        // 2. Year of manufacture
+                        flattened.push({
+                            description: `${p.year_of_manufacture}`,
+                            item_no: currentItemNo++,
+                            unit: 1,
+                            unit_price: 0,
+                            amount_in_usd: 0,
+                            parent_items: mainProductItemNo
+                        });
 
-                // 🔹 EXTRA INFO
-                year_of_manufacture: p.year_of_manufacture,
-                chassis: p.chassis,
-                hs_code: p.hs_code,
+                        // 3. Chassis
+                        flattened.push({
+                            description: `${p.chassis}`,
+                            item_no: currentItemNo++,
+                            unit: 1,
+                            unit_price: 0,
+                            amount_in_usd: 0,
+                            parent_items: mainProductItemNo
+                        });
 
-                // 🔹 OPTIONAL (flatten ให้เป็น string)
-                freight: p.freight_desc
-                    ? `${p.freight_desc} | ${p.freight_unit || 0} x ${p.freight_unit_price || 0}`
-                    : "",
+                        // 4. HS Code
+                        flattened.push({
+                            description: `${p.hs_code}`,
+                            item_no: currentItemNo++,
+                            unit: 0,
+                            unit_price: 0,
+                            amount_in_usd: 0,
+                            parent_items: mainProductItemNo
+                        });
 
-                insurance: p.insurance_desc
-                    ? `${p.insurance_desc} | ${p.insurance_unit || 0} x ${p.insurance_unit_price || 0}`
-                    : "",
+                        // 5. Freight
+                        if (p.freight_desc) {
+                            flattened.push({
+                                description: "Freight",
+                                item_no: currentItemNo++,
+                                unit: p.freight_unit || 0,
+                                unit_price: p.freight_unit_price || 0,
+                                amount_in_usd: p.freight_amount || 0,
+                                parent_items: mainProductItemNo
+                            });
+                        }
 
-                // Detailed fields
-                freight_desc: p.freight_desc,
-                freight_unit: p.freight_unit,
-                freight_unit_price: p.freight_unit_price,
-                freight_amount: p.freight_amount,
+                        // 6. Insurance
+                        if (p.insurance_desc) {
+                            flattened.push({
+                                description: "Insurance",
+                                item_no: currentItemNo++,
+                                unit: p.insurance_unit || 0,
+                                unit_price: p.insurance_unit_price || 0,
+                                amount_in_usd: p.insurance_amount || 0,
+                                parent_items: mainProductItemNo
+                            });
+                        }
+                    });
+                    return flattened;
+                })()
+            };
 
-                insurance_desc: p.insurance_desc,
-                insurance_unit: p.insurance_unit,
-                insurance_unit_price: p.insurance_unit_price,
-                insurance_amount: p.insurance_amount,
-            })),
+            const response = await api.post('/proforma_invoices', payload);
 
-            status: "pending",
-            bank: formData.bank,
-            port_of_discharge: formData.port_of_discharge,
-            payment_term: formData.payment_term,
-            swift_code: formData.swift_code,
-            term_condition: formData.term_condition,
-            port_of_loading: formData.port_of_loading,
-            pi_id: formData.proformaid,
-            customer_confirm: "",
-            pi_approver: "",
-            account_number: formData.account_number,
-        };
+            if (response.status === 200 || response.status === 201) {
+                // Map backend response back to PIType if needed, or use payload for immediate update
+                const newInvoice: PIType = {
+                    id: payload.pi_id,
+                    pi_id: payload.pi_id,
+                    date: payload.date,
+                    consignee: payload.consignee_name,
+                    notifyParty: payload.notify_party_name,
+                    shipper: payload.shipper,
+                    totalPrice: payload.total_price,
+                    status: "pending",
+                    bank: payload.bank,
+                    port_of_discharge: payload.port_of_discharge,
+                    payment_term: payload.payment_term,
+                    swift_code: payload.swift_code,
+                    term_condition: payload.term_condition,
+                    port_of_loading: payload.port_of_loading,
+                    customer_confirm: "",
+                    pi_approver: payload.pi_approver,
+                    account_number: payload.account_number,
+                    pi_items: pi_items.map((p, i) => ({
+                        ...p,
+                        id: `ITEM-${i}-${Date.now()}`,
+                        pi_id: payload.pi_id,
+                        item_no: i + 1,
+                        freight: p.freight_desc
+                            ? `${p.freight_desc} | ${p.freight_unit || 0} x ${p.freight_unit_price || 0}`
+                            : "",
+                        insurance: p.insurance_desc
+                            ? `${p.insurance_desc} | ${p.insurance_unit || 0} x ${p.insurance_unit_price || 0}`
+                            : "",
+                    }))
+                };
 
-        onInvoiceCreated(newInvoice);
+                onInvoiceCreated(newInvoice);
 
-        toast({
-            title: "Invoice Created",
-            description: `Pro-forma Invoice ${newInvoice.id} has been created`,
-        });
+                toast({
+                    title: "Invoice Created",
+                    description: `Pro-forma Invoice ${payload.pi_id} has been created and synced with server`,
+                });
 
-        // 🔄 RESET FORM (Optional: handled by parent if needed, or clear here)
-        setFormData({
-            consignee: "",
-            notifyParty: "",
-            shipper: "",
-            proformaid: "",
-            date: "",
-            payment_term: "",
-            account_number: "",
-            swift_code: "",
-            bank: "",
-            term_condition: "",
-            port_of_discharge: "",
-            port_of_loading: "",
-        });
+                // 🔄 RESET FORM
+                setFormData({
+                    consignee: "",
+                    notifyParty: "",
+                    shipper: "",
+                    proformaid: "",
+                    date: "",
+                    payment_term: "",
+                    account_number: "",
+                    swift_code: "",
+                    bank: "",
+                    term_condition: "",
+                    port_of_discharge: "",
+                    port_of_loading: "",
+                });
 
-        setPiItems([
-            {
-                description: "",
-                unit: 0,
-                unit_price: 0,
-                amount_in_usd: 0,
-                year_of_manufacture: "",
-                chassis: "",
-                hs_code: "",
-            },
-        ]);
+                setPiItems([
+                    {
+                        description: "",
+                        unit: 0,
+                        unit_price: 0,
+                        amount_in_usd: 0,
+                        year_of_manufacture: "",
+                        chassis: "",
+                        hs_code: "",
+                        freight_desc: "Freight",
+                        freight_unit: 0,
+                        freight_unit_price: 0,
+                        freight_amount: 0,
+                        insurance_desc: "Insurance",
+                        insurance_unit: 0,
+                        insurance_unit_price: 0,
+                        insurance_amount: 0,
+                    },
+                ]);
+            }
+        } catch (error) {
+            console.error("Error creating invoice:", error);
+            toast({
+                title: "Error",
+                description: "Failed to create invoice on the server",
+                variant: "destructive",
+            });
+        }
     };
 
     const addProduct = () => {
@@ -179,6 +267,14 @@ export function CreateInvoiceForm({
                 year_of_manufacture: "",
                 chassis: "",
                 hs_code: "",
+                freight_desc: "Freight",
+                freight_unit: 0,
+                freight_unit_price: 0,
+                freight_amount: 0,
+                insurance_desc: "Insurance",
+                insurance_unit: 0,
+                insurance_unit_price: 0,
+                insurance_amount: 0,
             },
         ]);
     };
@@ -262,7 +358,12 @@ export function CreateInvoiceForm({
                             setDate={(date) =>
                                 setFormData({
                                     ...formData,
-                                    date: date ? date.toISOString() : "",
+                                    date: date ? new Date(date).toLocaleDateString('en-US', {
+                                        month: 'long',
+                                        day: '2-digit',
+                                        year: 'numeric',
+                                    })
+                                        .toUpperCase() : "",
                                 })
                             }
                         />

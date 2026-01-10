@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useToast } from "@/hooks/use-toast";
 import { PiItemForm, ProformaInvoice as PIType } from "@/types";
+import api from "@/lib/axios";
 import { ArrowBigRight } from "lucide-react"
 import Swal from "sweetalert2";
 import {
@@ -76,36 +77,58 @@ export default function ProformaInvoice() {
     );
   };
 
-  const handleAction = async (id: string, action: "accept" | "reject") => {
-    // 🔴 กรณี Reject → ทำเหมือนเดิม
-    if (action === "reject") {
-      const updated = invoices.map((inv) =>
-        inv.id === id ? { ...inv, status: "rejected" } : inv
-      ) as PIType[];
-
-      setInvoices(updated);
-      localStorage.setItem("pap_proforma_invoices", JSON.stringify(updated));
-
-      toast({
-        title: "Invoice Rejected",
-        description: `Pro-forma Invoice ${id} has been rejected`,
-        variant: "destructive",
-      });
-
+  const handleAction = async (id: string, action: "accept" | "reject" | "download") => {
+    // ⬇️ DOWNLOAD PDF
+    if (action === "download") {
+      try {
+        const response = await api.get(`/proforma_invoices/${id}/pdf`, {
+          responseType: "blob",
+        });
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", `invoice_${id}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        toast({ title: "Success", description: "PDF downloaded successfully" });
+      } catch (error) {
+        console.error("Download error:", error);
+        toast({ title: "Error", description: "Failed to download PDF", variant: "destructive" });
+      }
       return;
     }
 
-    // 🟢 กรณี Accept → เปิด Swal ให้เลือก approver
+    // 🔴 REJECT
+    if (action === "reject") {
+      try {
+        await api.post(`/proforma_invoices/reject/${id}`);
+        const updated = invoices.map((inv) =>
+          inv.id === id ? { ...inv, status: "rejected" } : inv
+        ) as PIType[];
+
+        setInvoices(updated);
+        localStorage.setItem("pap_proforma_invoices", JSON.stringify(updated));
+
+        toast({
+          title: "Invoice Rejected",
+          description: `Pro-forma Invoice ${id} has been rejected on server`,
+          variant: "destructive",
+        });
+      } catch (error) {
+        console.error("Reject error:", error);
+        toast({ title: "Error", description: "Failed to reject invoice", variant: "destructive" });
+      }
+      return;
+    }
+
+    // 🟢 ACCEPT (Approve)
     const { value } = await Swal.fire({
       title: "Approve Pro-forma Invoice",
       html: `
       <div style="display:flex; flex-direction:column;">
       <label class="swal2-label">PI Approver <span style="color:red">*</span></label>
-      <select id="piApprover" class="swal2-select"   style="
-    background-color: #f9fafb;
-    border: 1px solid #d1d5db;
-    color: #111827;
-  ">
+      <select id="piApprover" class="swal2-select" style="background-color: #f9fafb; border: 1px solid #d1d5db; color: #111827;">
         <option value="">Select PI Approver</option>
         <option value="alice">Alice</option>
         <option value="bob">Bob</option>
@@ -115,48 +138,43 @@ export default function ProformaInvoice() {
       showCancelButton: true,
       focusConfirm: false,
       preConfirm: () => {
-        const piApprover = (
-          document.getElementById("piApprover") as HTMLSelectElement
-        )?.value;
-
-        const customerApprover = (
-          document.getElementById("customerApprover") as HTMLSelectElement
-        )?.value;
-
+        const piApprover = (document.getElementById("piApprover") as HTMLSelectElement)?.value;
         if (!piApprover) {
           Swal.showValidationMessage("PI Approver is required");
           return;
         }
-
-        return {
-          piApprover,
-          customerApprover,
-        };
+        return { piApprover };
       },
     });
 
-    // ถ้ากด cancel
     if (!value) return;
 
-    // ✅ Update invoice
-    const updated = invoices.map((inv) =>
-      inv.id === id
-        ? {
-          ...inv,
-          status: "accepted",
-          piApprover: value.piApprover,
-          customerApprover: value.customerApprover || undefined,
-        }
-        : inv
-    ) as PIType[];
+    try {
+      await api.post(`/proforma_invoices/approve/${id}`, {
+        approver: value.piApprover,
+      });
 
-    setInvoices(updated);
-    localStorage.setItem("pap_proforma_invoices", JSON.stringify(updated));
+      const updated = invoices.map((inv) =>
+        inv.id === id
+          ? {
+            ...inv,
+            status: "accepted",
+            pi_approver: value.piApprover,
+          }
+          : inv
+      ) as PIType[];
 
-    toast({
-      title: "Invoice Accepted",
-      description: `PI ${id} approved by ${value.piApprover}`,
-    });
+      setInvoices(updated);
+      localStorage.setItem("pap_proforma_invoices", JSON.stringify(updated));
+
+      toast({
+        title: "Invoice Accepted",
+        description: `PI ${id} approved by ${value.piApprover} on server`,
+      });
+    } catch (error) {
+      console.error("Approve error:", error);
+      toast({ title: "Error", description: "Failed to approve invoice", variant: "destructive" });
+    }
   };
 
   // Construct a preview object that matches the PIType structure roughly

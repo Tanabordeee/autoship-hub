@@ -39,54 +39,87 @@ export interface Product {
   chassis:string;
   unit_price:number;
 }
-export interface PiItems{
-  id:string;
-  unit_price:number;
-  amount_in_usd:number;
-  description:string;
-  item_no:number;
-  unit:number;
-  pi_id:string;
-    year_of_manufacture:string;
-    chassis: string;
-    freight: string;
-    insurance: string;
-    hs_code: string;
+export interface PiItems {
+  id: string;
+  unit_price: number;
+  amount_in_usd: number;
+  description: string;
+  item_no: number;
+  unit: number;
+  pi_id: string;
+  year_of_manufacture: string;
+  chassis: string;
+  hs_code: string;
+  parent_items?: number; // Plural as per user preference
 
-    // Detailed fields to match PiItemForm and ExampleInvoice usage
-    freight_desc?: string;
-    freight_unit?: number;
-    freight_unit_price?: number;
-    freight_amount?: number;
+  // Detailed fields to match PiItemForm and ExampleInvoice usage
+  freight_desc?: string;
+  freight_unit?: number;
+  freight_unit_price?: number;
+  freight_amount?: number;
 
-    insurance_desc?: string;
-    insurance_unit?: number;
-    insurance_unit_price?: number;
-    insurance_amount?: number;
-
+  insurance_desc?: string;
+  insurance_unit?: number;
+  insurance_unit_price?: number;
+  insurance_amount?: number;
 }
 export interface ProformaInvoice {
-  id: string;
+  id: string; // Internal frontend ID or mapping to pi_id
+  pi_id: string;
   date: string;
-  consignee: string;
-  notifyParty: string;
+  consignee: string; // Display name
+  consignee_name?: string; // Backend name
+  notifyParty: string; // Display name
+  notify_party_name?: string; // Backend name
   shipper: string;
-  totalPrice: number;
-  bank:string;
-  port_of_discharge:string;
-  payment_term:string;
-  account_number:string;
-  swift_code:string;
-  term_condition:string;
-  port_of_loading:string;
-  pi_id:string;
-  customer_confirm:string;
-  pi_approver:string;
-  user_id?:string;
-  lc_id?:string;
+  totalPrice: number; // Display name
+  total_price?: number; // Backend name
+  bank: string;
+  port_of_discharge: string;
+  payment_term: string;
+  account_number: string;
+  swift_code: string;
+  term_condition: string;
+  port_of_loading: string;
+  customer_confirm: string;
+  pi_approver: string;
+  user_id?: string;
+  lc_id?: string;
   pi_items: PiItems[];
-  status: 'pending' | 'accepted' | 'rejected';
+  status: "pending" | "accepted" | "rejected";
   transactionId?: string;
+}
+
+// Backend Payload Types
+export interface PiItemCreate {
+  description: string;
+  item_no: number;
+  unit: number;
+  unit_price: number;
+  amount_in_usd: number;
+  parent_items?: number;
+}
+
+export interface CreateProformaInvoicePayload {
+  pi_id: string;
+  date: string;
+  shipper: string;
+  consignee_name: string;
+  notify_party_name: string;
+  port_of_loading: string;
+  port_of_discharge: string;
+  payment_term: string;
+  term_condition: string;
+  bank: string;
+  account_number: string;
+  swift_code: string;
+  total_price: number;
+  pi_approver: string;
+  items: PiItemCreate[];
+}
+
+export interface ApproveProformaInvoicePayload {
+  approver: string;
 }
 
 // LC Document

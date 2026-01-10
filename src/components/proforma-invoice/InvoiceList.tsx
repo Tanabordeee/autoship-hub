@@ -21,7 +21,7 @@ import { Check, X, FileDown } from "lucide-react";
 
 interface InvoiceListProps {
     invoices: PIType[];
-    handleAction: (id: string, action: "accept" | "reject") => void;
+    handleAction: (id: string, action: "accept" | "reject" | "download") => void;
 }
 
 export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
@@ -98,17 +98,16 @@ export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
                                                 >
                                                     <X className="h-4 w-4" />
                                                 </Button>
-                                                <Button size="sm" variant="outline">
-                                                    <FileDown className="h-4 w-4" />
-                                                </Button>
                                             </div>
                                         )}
                                         {invoice.status === "accepted" && (
-                                            <>
-                                                <Button size="sm" variant="outline">
-                                                    <FileDown className="h-2 w-2" />
-                                                </Button>
-                                            </>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => handleAction(invoice.id, "download")}
+                                            >
+                                                <FileDown className="h-4 w-4" />
+                                            </Button>
                                         )}
                                     </TableCell>
                                 </TableRow>
