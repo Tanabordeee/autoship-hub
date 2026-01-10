@@ -49,6 +49,17 @@ GUNMA JAPAN`,
     port_of_loading: "Shanghai Port",
   });
 
+  const [isDuplicate, setIsDuplicate] = useState(false);
+
+  useEffect(() => {
+    if (formData.proformaid) {
+      const exists = invoices.map((inv) => inv.invoice_id).includes(formData.proformaid);
+      setIsDuplicate(exists);
+    } else {
+      setIsDuplicate(false);
+    }
+  }, [formData.proformaid, invoices]);
+
   const [pi_items, setPiItems] = useState<PiItemForm[]>([
     {
       description: "Used Toyota Hilux Pickup Truck",
@@ -216,6 +227,7 @@ GUNMA JAPAN`,
                 setFormData={setFormData}
                 pi_items={pi_items}
                 setPiItems={setPiItems}
+                isDuplicate={isDuplicate}
               />
             </CardContent>
           </Card>

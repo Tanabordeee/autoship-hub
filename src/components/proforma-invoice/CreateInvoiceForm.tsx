@@ -15,6 +15,7 @@ interface CreateInvoiceFormProps {
     setFormData: (data: any) => void;
     pi_items: PiItemForm[];
     setPiItems: (items: PiItemForm[]) => void;
+    isDuplicate: boolean;
 }
 
 export function CreateInvoiceForm({
@@ -22,7 +23,8 @@ export function CreateInvoiceForm({
     formData,
     setFormData,
     pi_items,
-    setPiItems
+    setPiItems,
+    isDuplicate
 }: CreateInvoiceFormProps) {
     const { toast } = useToast();
 
@@ -341,12 +343,19 @@ export function CreateInvoiceForm({
 
                 <div className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="proformaid">PRO-FORMA INVOICE ID</Label>
+                        <Label htmlFor="proformaid">PRO-FORMA INVOICE ID {isDuplicate && "(ซ้ำ)"}</Label>
                         <Input
                             id="proformaid"
                             value={formData.proformaid}
                             onChange={(e) =>
                                 setFormData({ ...formData, proformaid: e.target.value })
+                            }
+                            className={
+                                formData.proformaid
+                                    ? (isDuplicate
+                                        ? "border-red-500 focus-visible:ring-red-500"
+                                        : "border-green-500 focus-visible:ring-green-500")
+                                    : ""
                             }
                             required
                         />
