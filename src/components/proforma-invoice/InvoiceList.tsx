@@ -59,19 +59,19 @@ export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
                             invoices.map((invoice) => (
                                 <TableRow key={invoice.id}>
                                     <TableCell className="font-medium">
-                                        {invoice.id}
+                                        {invoice.invoice_id || invoice.id}
                                     </TableCell>
                                     <TableCell>{invoice.date}</TableCell>
-                                    <TableCell>{invoice.consignee}</TableCell>
-                                    <TableCell>{invoice.notifyParty}</TableCell>
+                                    <TableCell>{invoice.customer || invoice.consignee}</TableCell>
+                                    <TableCell>{invoice.location || invoice.notifyParty}</TableCell>
                                     <TableCell>
-                                        ${invoice.totalPrice.toLocaleString()}
+                                        ${(invoice.total !== undefined ? invoice.total : invoice.totalPrice).toLocaleString()}
                                     </TableCell>
                                     <TableCell>
                                         <span
                                             className={`px-2 py-1 rounded-full text-xs font-medium ${invoice.status === "pending"
                                                 ? "bg-yellow-100 text-yellow-800"
-                                                : invoice.status === "accepted"
+                                                : invoice.status === "approved"
                                                     ? "bg-green-100 text-green-800"
                                                     : "bg-red-100 text-red-800"
                                                 }`}
@@ -87,24 +87,24 @@ export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    onClick={() => handleAction(invoice.id, "accept")}
+                                                    onClick={() => handleAction(invoice.invoice_id, "accept")}
                                                 >
                                                     <Check className="h-4 w-4" />
                                                 </Button>
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    onClick={() => handleAction(invoice.id, "reject")}
+                                                    onClick={() => handleAction(invoice.invoice_id, "reject")}
                                                 >
                                                     <X className="h-4 w-4" />
                                                 </Button>
                                             </div>
                                         )}
-                                        {invoice.status === "accepted" && (
+                                        {invoice.status === "approved" && (
                                             <Button
                                                 size="sm"
                                                 variant="outline"
-                                                onClick={() => handleAction(invoice.id, "download")}
+                                                onClick={() => handleAction(invoice.invoice_id, "download")}
                                             >
                                                 <FileDown className="h-4 w-4" />
                                             </Button>

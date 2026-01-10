@@ -86,8 +86,14 @@ export interface ProformaInvoice {
   user_id?: string;
   lc_id?: string;
   pi_items: PiItems[];
-  status: "pending" | "accepted" | "rejected";
+  status: "pending" | "approved" | "rejected";
   transactionId?: string;
+
+  // Added to match backend list DTO keys from ProformaInvoice.get_all
+  invoice_id?: string;
+  customer?: string;
+  location?: string;
+  total?: number;
 }
 
 // Backend Payload Types
