@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, UserRole } from '@/types';
+import { jwtDecode } from 'jwt-decode';
+import api from '@/lib/axios';
 
 interface AuthContextType {
   user: User | null;
@@ -8,21 +10,20 @@ interface AuthContextType {
   isLoading: boolean;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+interface DecodedToken {
+  sub: string;
+  email: string;
+  role: UserRole;
+  exp: number;
+}
 
-// Mock users for demo
-const MOCK_USERS: User[] = [
-  { id: '2', name: 'Employee User', email: 'employee@pap-auto.com', role: 'employee' },
-  { id: '3', name: 'Admin User', email: 'admin@pap-auto.com', role: 'admin' },
-  { id: '4', name: 'Employee User2', email: 'employee2@pap-auto.com', role: 'employee' },
-];
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for stored user on mount
     const storedUser = localStorage.getItem('pap_user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
@@ -31,17 +32,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 500));
+    try {
+      setIsLoading(true);
+      const response = await api.post('/login', { email, password });
 
-    const foundUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
+      if (response.data && response.data.token) {
+        const token = response.data.token;
+        const decoded = jwtDecode<DecodedToken>(token);
 
-    if (foundUser && password === 'demo123') {
-      setUser(foundUser);
-      localStorage.setItem('pap_user', JSON.stringify(foundUser));
-      return true;
+        const userData = {
+          id: decoded.sub || `USER-${Date.now()}`,
+          email: decoded.email || email,
+          role: decoded.role || 'employee',
+          token: token
+        };
+
+        setUser(userData);
+        localStorage.setItem('pap_user', JSON.stringify(userData));
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Login error:', error);
+      return false;
+    } finally {
+      setIsLoading(false);
     }
-    return false;
   };
 
   const logout = () => {

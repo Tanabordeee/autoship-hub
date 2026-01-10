@@ -41,11 +41,11 @@ export default function Login() {
 
   const handleDemoLogin = async (role: 'employee' | 'admin') => {
     const emails = {
-      employee: 'employee@pap-auto.com',
-      admin: 'admin@pap-auto.com',
+      employee: 'test@gmail.com',
+      admin: 'yok@gmail.com',
     };
     setEmail(emails[role]);
-    setPassword('demo123');
+    setPassword('test123456');
   };
 
   return (
@@ -86,7 +86,6 @@ export default function Login() {
                 <Input
                   id="password"
                   type="password"
-                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
