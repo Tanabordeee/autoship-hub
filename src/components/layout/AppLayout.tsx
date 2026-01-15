@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SidebarProvider, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
 import { UserRole } from '@/types';
-import { ChangeLanguage } from '../ChangeLanguaue';
+import { ChangeLanguage } from '../ChangeLanguage';
 
 interface AppLayoutProps {
   children: ReactNode;
