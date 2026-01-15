@@ -87,7 +87,7 @@ export interface ProformaInvoice {
   lc_id?: string;
   pi_items: PiItems[];
   status: "pending" | "approved" | "rejected";
-  transactionId?: string;
+  transaction_id?: string;
 
   // Added to match backend list DTO keys from ProformaInvoice.get_all
   invoice_id?: string;
@@ -129,6 +129,17 @@ export interface ApproveProformaInvoicePayload {
 }
 
 // LC Document
+// LC Document
+export interface LCItem {
+  item_no: number;
+  description: string;
+}
+
+export interface LCGoodsDescription {
+  full_text: string;
+  items: LCItem[];
+}
+
 export interface LCDocumentItem {
   item_no: number;
   doc_type: string;
@@ -142,53 +153,47 @@ export interface LCDocumentRequired {
   items: LCDocumentItem[];
 }
 
-export interface LCDescriptionOfGoodsItem {
-  item_no: number;
-  description: string;
-}
-
-export interface LCDescriptionOfGoods {
-  items: LCDescriptionOfGoodsItem[];
-}
-
 export interface LCDocument {
-  id: string;
-  beneficiary_59:string;
-  applicant_61:string;
-  a_description_of_good_45A: LCDescriptionOfGoods;
-  version:number;
-  date_of_issue_32C:string;
-  lc_no:string;
-  document_require_46A: LCDocumentRequired;
-  documentary_credit_number_20:string;
-  port_of_loading_of_departure_44E:string;
-  sequence_of_total_27:string;
-  form_of_documentary_credit_40A:string;
-  applicable_rules_40E:string;
-  date_and_place_of_expiry_31D:string;
-  currency_code_32B:string;
-  avaliable_with_41D:string;
-  partial_shipments_43P:string;
-  transhipment_43T:string;
-  port_of_discharge_44F:string;
-  latest_date_of_shipment_44C:string;
-  charges_71D:string;
-  additional_conditions_47A:string;
-  period_for_presentation_in_days_48:string;
-  confirmation_instructions_49:string;
-  instructions_to_the_paying_accepting_negotiating_bank_78:string;
-  user_id?:string;
-  Date_of_issue_31C?: string;
+  id?: string;
+  lc_no: string;
+  beneficiary_59: string;
+  applicant_50: string;
+  date_of_issue_31c: string;
+  date_and_place_of_expiry_31d: string;
+  docmentary_credit_number_20: string;
+  sequence_of_total_27: string;
+  form_of_documentary_credit_40a: string;
+  applicable_rules_40e: string;
+  currency_code_32b: string;
+  available_with_41d: string;
+  partial_shipments_43p: string;
+  transhipment_43t: string;
+  port_of_loading_of_departure_44e: string;
+  port_of_discharge_44f: string;
+  latest_date_of_shipment_44c: string;
+  description_of_good_45a_45b: LCGoodsDescription;
+  document_require_46a: LCDocumentRequired;
+  additional_conditions_47a: string;
+  charges_71d: string;
+  period_for_presentation_in_days_48: string;
+  confirmation_instructions_49: string;
+  instructions_to_the_paying_accepting_negotiating_bank_78: string;
+  
+  pdf_path?: string;
+  version?: number;
+  user_id?: string;
+
+  // Additional fields that might be used
   sender_reference_20?: string;
   receiver_reference_21?: string;
   issuing_bank_reference_23?: string;
-  issuing_bank_52A?: string;
-  number_of_amendment_26E?: string;
+  issuing_bank_52a?: string;
+  number_of_amendment_26e?: string;
   date_of_amendment_30?: string;
-  purpose_of_message_22A?: string;
-  applicant_bank_51D?: string;
-  drafts_at_42C?: string;
-  drawee_42A?: string;
+  purpose_of_message_22a?: string;
+  applicant_bank_51d?: string;
+  drafts_at_42c?: string;
+  drawee_42a?: string;
 }
 
 // Booking
