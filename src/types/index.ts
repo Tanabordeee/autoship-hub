@@ -140,18 +140,22 @@ export interface LCGoodsDescription {
   items: LCItem[];
 }
 
+export interface LCAnnexure {
+  code?: string;
+  text: string;
+}
+
 export interface LCDocumentItem {
   item_no: number;
   doc_type: string;
   conditions: string;
-  issuer?: string;
-  annexures?: string[];
+  annexures?: LCAnnexure[];
 }
 
 export interface LCDocumentRequired {
-  raw: string;
   items: LCDocumentItem[];
 }
+
 
 export interface LCDocument {
   id?: string;
@@ -180,6 +184,7 @@ export interface LCDocument {
   instructions_to_the_paying_accepting_negotiating_bank_78: string;
   
   pdf_path?: string;
+  pdf_url?: string;
   version?: number;
   user_id?: string;
 
