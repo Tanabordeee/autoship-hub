@@ -74,8 +74,7 @@ export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
                                                 : invoice.status === "approved"
                                                     ? "bg-green-100 text-green-800"
                                                     : "bg-red-100 text-red-800"
-                                                : "bg-green-100 text-green-800"
-                                                }`}
+                                                : "bg-green-100 text-green-800"}`}
                                         >
                                             {invoice.current_process === "proforma_invoice" ? invoice.status.charAt(0).toUpperCase() +
                                                 invoice.status.slice(1) : "Accepted"}
@@ -100,7 +99,7 @@ export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
                                                 </Button>
                                             </div>
                                         )}
-                                        {invoice.status === "approved" && (
+                                        {invoice.status === "approved" || invoice.current_process !== "proforma_invoice" ? (
                                             <Button
                                                 size="sm"
                                                 variant="outline"
@@ -108,7 +107,7 @@ export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
                                             >
                                                 <FileDown className="h-4 w-4" />
                                             </Button>
-                                        )}
+                                        ) : null}
                                     </TableCell>
                                 </TableRow>
                             ))
