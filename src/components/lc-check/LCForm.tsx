@@ -2,43 +2,51 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { LCDocument } from '@/types';
-
+import api from '@/lib/axios';
+import { useState, useEffect } from 'react';
 // Mock Data for Comparison - Moved from LCCheck
-const MOCK_PI_COMPARISON = {
-    shipper: 'GLOBAL EXPORT SYSTEMS INC.',
-    consignee: 'MOCK IMPORT CO., LTD.',
-    port_of_loading: 'SHANGHAI',
-    port_of_discharge: 'BANGKOK',
-    date: '2024-01-14',
-    items: [
-        `01 UNIT OF USED TOYOTA YARIS CROSS 1.5 AUTO - HEV PREMIUM 
-LUXURY - WHITE PEARL COLOR WITH BLACK ROOF
-CHASSIS NO : MR2A78BF104070317
-YEAR : 2025
-CIF ANY PORT IN SRI LANKA
-H.S. CODE. 8703.40.35
-UNIT PRICE 19,283`,
-        `02 UNIT OF USED TOYOTA YARIS CROSS 1.5 AUTO - HEV PREMIUM 
-LUXURY - WHITE PEARL COLOR WITH BLACK ROOF
-CHASSIS NO : MR2A78BF104070317
-YEAR : 2025
-CIF ANY PORT IN SRI LANKA
-H.S. CODE. 8703.40.35
-UNIT PRICE 19,283`
-    ]
-};
-
 interface LCFormProps {
     data: LCDocument;
     onUpdate: (data: LCDocument) => void;
     readOnly?: boolean;
+    pi?: string[];
 }
 
-export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
+export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
+    const [piData, setPiData] = useState<any[]>([]);
+    useEffect(() => {
+        if (!pi || pi.length === 0) return;
 
-    const checkMatch = (value: string | undefined, expected: string) => {
+        Promise.all(
+            pi.map(id => api.get(`/proforma_invoices/id/${id}`))
+        )
+            .then(responses => {
+                const allPiData = responses.map(res => res.data);
+                setPiData(allPiData);
+            })
+            .catch(err => {
+                console.error('Error fetching PI data:', err);
+            });
+    }, [pi]);
+
+    const checkMatch = (value: string | undefined, expected: string[], description = false) => {
         if (!value) return false;
-        return value.trim() === expected.trim();
+
+        const v = value.toLowerCase().trim();
+
+        return expected.some(exp => {
+            if (!exp) return false;
+
+            const e = exp.toLowerCase().trim();
+
+            // ถ้าเป็น description → บางคำก็พอ
+            if (description) {
+                return e.includes(v) || v.includes(e);
+            }
+
+            // ถ้าไม่ใช่ description → ต้องตรงเป๊ะ
+            return v === e;
+        });
     };
 
     // Use partial to allow updating single fields
@@ -77,12 +85,8 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                         id="date_of_issue_31c"
                         value={data.date_of_issue_31c}
                         onChange={(e) => handleChange('date_of_issue_31c', e.target.value)}
-                        className={!checkMatch(data.date_of_issue_31c, MOCK_PI_COMPARISON.date) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                         disabled={readOnly}
                     />
-                    {!checkMatch(data.date_of_issue_31c, MOCK_PI_COMPARISON.date) && (
-                        <span className="text-xs text-red-500">From PI: {MOCK_PI_COMPARISON.date}</span>
-                    )}
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="date_and_place_of_expiry_31d">Date/Place Expiry (31D)</Label>
@@ -101,11 +105,11 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                         id="applicant_50"
                         value={data.applicant_50}
                         onChange={(e) => handleChange('applicant_50', e.target.value)}
-                        className={!checkMatch(data.applicant_50, MOCK_PI_COMPARISON.consignee) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
+                        className={!checkMatch(data.applicant_50, piData.map(p => p.consignee_name)) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                         disabled={readOnly}
                     />
-                    {!checkMatch(data.applicant_50, MOCK_PI_COMPARISON.consignee) && (
-                        <span className="text-xs text-red-500">From PI Consignee: {MOCK_PI_COMPARISON.consignee}</span>
+                    {!checkMatch(data.applicant_50, piData.map(p => p.consignee_name)) && (
+                        <span className="text-xs text-red-500">From PI Consignee: {piData.map(p => p.consignee_name).join(', ')}</span>
                     )}
                 </div>
                 <div className="space-y-2">
@@ -116,11 +120,11 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                         id="beneficiary_59"
                         value={data.beneficiary_59}
                         onChange={(e) => handleChange('beneficiary_59', e.target.value)}
-                        className={!checkMatch(data.beneficiary_59, MOCK_PI_COMPARISON.shipper) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
+                        className={!checkMatch(data.beneficiary_59, piData.map(p => p.shipper)) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                         disabled={readOnly}
                     />
-                    {!checkMatch(data.beneficiary_59, MOCK_PI_COMPARISON.shipper) && (
-                        <span className="text-xs text-red-500">From PI Shipper: {MOCK_PI_COMPARISON.shipper}</span>
+                    {!checkMatch(data.beneficiary_59, piData.map(p => p.shipper)) && (
+                        <span className="text-xs text-red-500">From PI Shipper: {piData.map(p => p.shipper).join(', ')}</span>
                     )}
                 </div>
                 <div className="space-y-2">
@@ -149,11 +153,11 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                         id="port_of_loading_of_departure_44e"
                         value={data.port_of_loading_of_departure_44e}
                         onChange={(e) => handleChange('port_of_loading_of_departure_44e', e.target.value)}
-                        className={!checkMatch(data.port_of_loading_of_departure_44e, MOCK_PI_COMPARISON.port_of_loading) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
+                        className={!checkMatch(data.port_of_loading_of_departure_44e, piData.map(p => p.port_of_loading)) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                         disabled={readOnly}
                     />
-                    {!checkMatch(data.port_of_loading_of_departure_44e, MOCK_PI_COMPARISON.port_of_loading) && (
-                        <span className="text-xs text-red-500">From PI: {MOCK_PI_COMPARISON.port_of_loading}</span>
+                    {!checkMatch(data.port_of_loading_of_departure_44e, piData.map(p => p.port_of_loading)) && (
+                        <span className="text-xs text-red-500">From PI: {piData.map(p => p.port_of_loading).join(', ')}</span>
                     )}
                 </div>
                 <div className="space-y-2">
@@ -164,11 +168,11 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                         id="port_of_discharge_44f"
                         value={data.port_of_discharge_44f}
                         onChange={(e) => handleChange('port_of_discharge_44f', e.target.value)}
-                        className={!checkMatch(data.port_of_discharge_44f, MOCK_PI_COMPARISON.port_of_discharge) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
+                        className={!checkMatch(data.port_of_discharge_44f, piData.map(p => p.port_of_discharge)) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
                         disabled={readOnly}
                     />
-                    {!checkMatch(data.port_of_discharge_44f, MOCK_PI_COMPARISON.port_of_discharge) && (
-                        <span className="text-xs text-red-500">From PI: {MOCK_PI_COMPARISON.port_of_discharge}</span>
+                    {!checkMatch(data.port_of_discharge_44f, piData.map(p => p.port_of_discharge)) && (
+                        <span className="text-xs text-red-500">From PI: {piData.map(p => p.port_of_discharge).join(', ')}</span>
                     )}
                 </div>
 
@@ -267,7 +271,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="sequence_of_total_27">Sequence of Total (27)</Label>
                     <Textarea
                         id="sequence_of_total_27"
-                        value={data.sequence_of_total_27}
+                        value={data.sequence_of_total_27 || ''}
                         onChange={(e) => handleChange('sequence_of_total_27', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -277,7 +281,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="form_of_documentary_credit_40a">Form of Documentary Credit (40A)</Label>
                     <Textarea
                         id="form_of_documentary_credit_40a"
-                        value={data.form_of_documentary_credit_40a}
+                        value={data.form_of_documentary_credit_40a || ''}
                         onChange={(e) => handleChange('form_of_documentary_credit_40a', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -287,7 +291,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="applicable_rules_40e">Applicable Rules (40E)</Label>
                     <Textarea
                         id="applicable_rules_40e"
-                        value={data.applicable_rules_40e}
+                        value={data.applicable_rules_40e || ''}
                         onChange={(e) => handleChange('applicable_rules_40e', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -297,7 +301,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="available_with_41d">Available With (41D)</Label>
                     <Textarea
                         id="available_with_41d"
-                        value={data.available_with_41d}
+                        value={data.available_with_41d || ''}
                         onChange={(e) => handleChange('available_with_41d', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -307,7 +311,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="partial_shipments_43p">Partial Shipments (43P)</Label>
                     <Textarea
                         id="partial_shipments_43p"
-                        value={data.partial_shipments_43p}
+                        value={data.partial_shipments_43p || ''}
                         onChange={(e) => handleChange('partial_shipments_43p', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -317,7 +321,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="transhipment_43t">Transhipment (43T)</Label>
                     <Textarea
                         id="transhipment_43t"
-                        value={data.transhipment_43t}
+                        value={data.transhipment_43t || ''}
                         onChange={(e) => handleChange('transhipment_43t', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -327,7 +331,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="charges_71d">Charges (71D)</Label>
                     <Textarea
                         id="charges_71d"
-                        value={data.charges_71d}
+                        value={data.charges_71d || ''}
                         onChange={(e) => handleChange('charges_71d', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -337,7 +341,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="period_for_presentation_in_days_48">Period for Presentation (48)</Label>
                     <Textarea
                         id="period_for_presentation_in_days_48"
-                        value={data.period_for_presentation_in_days_48}
+                        value={data.period_for_presentation_in_days_48 || ''}
                         onChange={(e) => handleChange('period_for_presentation_in_days_48', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -347,7 +351,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="confirmation_instructions_49">Confirmation Instructions (49)</Label>
                     <Textarea
                         id="confirmation_instructions_49"
-                        value={data.confirmation_instructions_49}
+                        value={data.confirmation_instructions_49 || ''}
                         onChange={(e) => handleChange('confirmation_instructions_49', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -357,7 +361,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     <Label htmlFor="instructions_to_the_paying_accepting_negotiating_bank_78">Instructions to Bank (78)</Label>
                     <Textarea
                         id="instructions_to_the_paying_accepting_negotiating_bank_78"
-                        value={data.instructions_to_the_paying_accepting_negotiating_bank_78}
+                        value={data.instructions_to_the_paying_accepting_negotiating_bank_78 || ''}
                         onChange={(e) => handleChange('instructions_to_the_paying_accepting_negotiating_bank_78', e.target.value)}
                         className="resize-none"
                         disabled={readOnly}
@@ -369,7 +373,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                     </div>
                     <Textarea
                         id="additional_conditions_47a"
-                        value={data.additional_conditions_47a}
+                        value={data.additional_conditions_47a || ''}
                         onChange={(e) => handleChange('additional_conditions_47a', e.target.value)}
                         className="resize-none h-32"
                         disabled={readOnly}
@@ -384,7 +388,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                                     <span className="font-medium text-base">Item {item.item_no}</span>
                                 </div>
                                 <Textarea
-                                    value={item.description}
+                                    value={item.description || ''}
                                     onChange={(e) => {
                                         if (readOnly) return;
                                         const newItems = [...data.description_of_good_45a_45b.items!];
@@ -394,17 +398,17 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                                             description_of_good_45a_45b: { ...data.description_of_good_45a_45b, items: newItems }
                                         });
                                     }}
-                                    className={`resize-none h-32 font-mono text-sm ${!checkMatch(item.description, MOCK_PI_COMPARISON.items[index])
+                                    className={`resize-none h-32 font-mono text-sm ${!checkMatch(item.description, piData.flatMap(p => p.items?.[index]?.description ? [p.items[index].description] : []), true)
                                         ? "border-red-500 bg-red-50"
                                         : "border-green-500 bg-green-50"
                                         }`}
                                     disabled={readOnly}
                                 />
-                                {!checkMatch(item.description, MOCK_PI_COMPARISON.items[index]) && (
+                                {!checkMatch(item.description, piData.flatMap(p => p.items?.[index]?.description ? [p.items[index].description] : []), true) && (
                                     <div className="text-xs text-red-500 mt-1 p-2 bg-white rounded border border-red-200">
                                         <p className="font-bold underline mb-1">Mismatch with PI:</p>
                                         <pre className="whitespace-pre-wrap font-mono relative">
-                                            {MOCK_PI_COMPARISON.items[index] || "No corresponding item in PI"}
+                                            {piData.map(p => p.items?.[index]?.description).filter(Boolean).join('\n---\n') || "No corresponding item in PI"}
                                         </pre>
                                     </div>
                                 )}
@@ -415,7 +419,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                 <div className="space-y-4 col-span-2">
                     <Label>Documents Required (46A)</Label>
                     <div className="space-y-4">
-                        {data.document_require_46a.items?.map((item, index) => (
+                        {data.document_require_46a?.items?.map((item, index) => (
                             <div key={index} className="space-y-4 p-4">
                                 <div className="flex items-center justify-between">
                                     <span className="font-medium text-base">
@@ -431,7 +435,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                                 <div className="space-y-2">
                                     <Textarea
                                         id="conditions"
-                                        value={item.conditions}
+                                        value={item.conditions || ''}
                                         onChange={(e) => {
                                             if (readOnly) return;
                                             onUpdate({ ...data, document_require_46a: { ...data.document_require_46a, items: data.document_require_46a.items.map((i, idx) => idx === index ? { ...i, conditions: e.target.value } : i) } })
@@ -450,7 +454,7 @@ export function LCForm({ data, onUpdate, readOnly = false }: LCFormProps) {
                                                     </div>
 
                                                     <Textarea
-                                                        value={annexure.text}
+                                                        value={annexure.text || ''}
                                                         onChange={(e) => {
                                                             if (readOnly) return;
 
