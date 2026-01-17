@@ -243,6 +243,7 @@ export default function LCCheck() {
                         setExtractedData(updated);
                       }
                     }}
+                    pi={linkedPIs.map((pi) => pi.id)}
                     readOnly={isHistory}
                   />
                 </div>
