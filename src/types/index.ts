@@ -88,7 +88,7 @@ export interface ProformaInvoice {
   pi_items: PiItems[];
   status: "pending" | "approved" | "rejected";
   transaction_id?: string;
-
+  current_process?: string;
   // Added to match backend list DTO keys from ProformaInvoice.get_all
   invoice_id?: string;
   customer?: string;
