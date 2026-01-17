@@ -82,7 +82,7 @@ export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
                                         </span>
                                     </TableCell>
                                     <TableCell>
-                                        {invoice.status === "pending" && (
+                                        {invoice.status === "pending" && invoice.current_process === "proforma_invoice" && (
                                             <div className="flex gap-2">
                                                 <Button
                                                     size="sm"
