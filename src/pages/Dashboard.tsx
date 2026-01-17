@@ -86,7 +86,7 @@ export default function Dashboard() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            {lang === "th" ? "ยินดีต้อนรับกลับ" : "Welcome back"} {user?.name}
+            {lang === "th" ? "ยินดีต้อนรับกลับ" : "Welcome back"} {user?.email}
           </h1>
           <p className="text-muted-foreground">
             {lang === "th" ? "ภาพรวมของกิจกรรมของคุณ" : "Overview of your activities"}
