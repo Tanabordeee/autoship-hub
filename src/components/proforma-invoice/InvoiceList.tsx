@@ -69,16 +69,16 @@ export function InvoiceList({ invoices, handleAction }: InvoiceListProps) {
                                     </TableCell>
                                     <TableCell>
                                         <span
-                                            className={`px-2 py-1 rounded-full text-xs font-medium ${invoice.status === "pending"
+                                            className={`px-2 py-1 rounded-full text-xs font-medium ${invoice.current_process === "proforma_invoice" ? invoice.status === "pending"
                                                 ? "bg-yellow-100 text-yellow-800"
                                                 : invoice.status === "approved"
                                                     ? "bg-green-100 text-green-800"
                                                     : "bg-red-100 text-red-800"
+                                                : "bg-green-100 text-green-800"
                                                 }`}
                                         >
-                                            {invoice.status.charAt(0).toUpperCase() +
-                                                invoice.status.slice(1)}
-
+                                            {invoice.current_process === "proforma_invoice" ? invoice.status.charAt(0).toUpperCase() +
+                                                invoice.status.slice(1) : "Accepted"}
                                         </span>
                                     </TableCell>
                                     <TableCell>
