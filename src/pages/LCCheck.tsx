@@ -34,7 +34,7 @@ export default function LCCheck() {
   const [newPiId, setNewPiId] = useState("");
   const [loading, setLoading] = useState(false);
   const [isConfirm, setIsConfirm] = useState(true);
-
+  const [LcLatestId, setLcLatestId] = useState("");
   // Versioning State
   const [history, setHistory] = useState<LCDocument[]>([]);
   const [activeVersion, setActiveVersion] = useState<number>(0);
@@ -87,15 +87,17 @@ export default function LCCheck() {
     if (!currentVersionData) return;
     try {
       setLoading(true);
-      await api.post("/create-lc", {
+      const res = await api.post("/create-lc", {
         payload: currentVersionData,
         pi_id: linkedPIs.map(pi => parseInt(pi.id))
       });
+      setLcLatestId(res.data.id);
 
-      const confirmedVersion = { ...currentVersionData, version: history.length + 1 };
+      // Store the full saved document in history (includes DB ID)
+      const confirmedVersion = { ...res.data, version: history.length + 1 };
       setHistory(prev => [...prev, confirmedVersion]);
-      setActiveVersion(history.length);
 
+      setActiveVersion(history.length);
       Swal.fire({
         icon: "success",
         title: "Success",
@@ -158,7 +160,43 @@ export default function LCCheck() {
       setLoading(false);
     }
   };
+  const handleExportExcel = async () => {
+    const exportId = currentVersionData?.id || LcLatestId;
 
+    if (!exportId) {
+      Swal.fire({
+        icon: "warning",
+        title: "Warning",
+        text: "โปรดยืนยันข้อมูลก่อนทำการ Export",
+      });
+      return;
+    }
+
+    try {
+      const res = await api.get(`/lc-excel/${exportId}`, {
+        responseType: "blob",
+      });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `lc_${exportId}.xlsx`);
+      document.body.appendChild(link);
+      link.click();
+
+      Swal.fire({
+        icon: "success",
+        title: "Success",
+        text: "Export Excel สำเร็จ",
+      });
+    } catch (err) {
+      console.error("Export Excel failed:", err);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Export Excel ไม่สำเร็จ",
+      });
+    }
+  }
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
@@ -325,7 +363,11 @@ export default function LCCheck() {
                   {lang === "th" ? "กรุณาตรวจสอบก่อนกดยืนยัน" : "Please check before clicking confirm"}
                 </p>
               </div>
-              <Button className='w-[30%] bg-green-500 hover:bg-green-600' disabled={!extractedData}>
+              <Button
+                className='w-[30%] bg-green-500 hover:bg-green-600'
+                onClick={handleExportExcel}
+                disabled={!currentVersionData?.id && !LcLatestId}
+              >
                 EXPORT EXCEL <FileOutput className="h-5 w-5" />
               </Button>
             </div>
