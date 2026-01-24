@@ -382,7 +382,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                 <div className="space-y-4 col-span-2">
                     <Label>Description of Goods (45A)</Label>
                     <div className="space-y-4">
-                        {data.description_of_good_45a_45b.items?.map((item, index) => (
+                        {data.description_of_good_45a_45b?.items?.map((item, index) => (
                             <div key={index} className="space-y-2 p-4 border rounded-md">
                                 <div className="flex items-center justify-between">
                                     <span className="font-medium text-base">Item {item.item_no}</span>
