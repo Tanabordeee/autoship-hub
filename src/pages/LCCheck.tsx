@@ -14,6 +14,8 @@ import api from '@/lib/axios';
 import { useRef } from "react";
 import { Spinner } from '@/components/ui/shadcn-io/spinner';
 import Swal from 'sweetalert2';
+import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
+
 interface PIOption {
   id: string;
   invoice_id: string;
@@ -30,11 +32,13 @@ export default function LCCheck() {
   const [linkedPIs, setLinkedPIs] = useState<PIOption[]>([]);
   const [piOptions, setPiOptions] = useState<PIOption[]>([]);
   const [newPiId, setNewPiId] = useState("");
-  const [loading, setLoading] = useState(false)
-  const [isConfirm, setIsConfirm] = useState(true)
+  const [loading, setLoading] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(true);
+
   // Versioning State
   const [history, setHistory] = useState<LCDocument[]>([]);
   const [activeVersion, setActiveVersion] = useState<number>(0);
+  const [scale, setScale] = useState(1.0);
 
   useEffect(() => {
     fetchPIs();
@@ -45,7 +49,6 @@ export default function LCCheck() {
       const res = await api.get("/proforma_invoices");
       setPiOptions(res.data);
 
-      // Auto-link PI from localStorage if it exists
       const savedPiId = localStorage.getItem("proforma_id");
       if (savedPiId) {
         const pi = res.data.find((p: PIOption) => p.id.toString() === savedPiId);
@@ -70,6 +73,16 @@ export default function LCCheck() {
     setLinkedPIs(linkedPIs.filter((pi) => pi.id.toString() !== id.toString()));
   };
 
+  const getDisplayData = () => {
+    if (activeVersion === history.length) {
+      return extractedData;
+    }
+    return history[activeVersion];
+  };
+
+  const currentVersionData = getDisplayData();
+  const isHistory = activeVersion < history.length;
+
   const handleConfirm = async () => {
     if (!currentVersionData) return;
     try {
@@ -79,12 +92,10 @@ export default function LCCheck() {
         pi_id: linkedPIs.map(pi => parseInt(pi.id))
       });
 
-      // Update history with confirmed data
       const confirmedVersion = { ...currentVersionData, version: history.length + 1 };
       setHistory(prev => [...prev, confirmedVersion]);
-
-      // Point to the last confirmed version
       setActiveVersion(history.length);
+
       Swal.fire({
         icon: "success",
         title: "Success",
@@ -101,7 +112,7 @@ export default function LCCheck() {
       setExtractedData(null);
       setFile(null);
       setIsConfirm(true);
-      setActiveVersion(history.length + 1); // เตรียม version ใหม่
+      setActiveVersion(history.length + 1);
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -110,9 +121,9 @@ export default function LCCheck() {
   };
 
   const handleNext = () => {
-    navigate("/booking")
-    setActiveProcess("booking")
-  }
+    navigate("/booking");
+    setActiveProcess("booking");
+  };
 
   const handleExtract = async () => {
     try {
@@ -121,15 +132,16 @@ export default function LCCheck() {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("transaction_id", localStorage.getItem("transaction_id") || "");
-      setLoading(true)
+      setLoading(true);
+
       const res = await api.post<LCDocument>(
         "/extract-lc",
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
-      setLoading(false)
 
-      // Generate actual PDF preview URL
+      setLoading(false);
+
       const pdf_url = URL.createObjectURL(file);
       const newVersion = history.length + 1;
 
@@ -139,23 +151,13 @@ export default function LCCheck() {
         pdf_url: pdf_url
       });
 
-      setActiveVersion(history.length); // View the new version being extracted
-      setIsConfirm(false)
+      setActiveVersion(history.length);
+      setIsConfirm(false);
     } catch (err) {
       console.error("Extract LC failed:", err);
       setLoading(false);
     }
   };
-
-  const getDisplayData = () => {
-    if (activeVersion === history.length) {
-      return extractedData;
-    }
-    return history[activeVersion];
-  };
-
-  const currentVersionData = getDisplayData();
-  const isHistory = activeVersion < history.length;
 
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
@@ -248,16 +250,17 @@ export default function LCCheck() {
                   />
                 </div>
 
-                <Card className="w-[50%]">
+                <Card className="w-[55%] flex flex-col">
                   <CardHeader>
                     <CardTitle>ORIGINAL LC {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>
-                  <CardContent className="p-5">
-                    {currentVersionData.pdf_url ? (
-                      <iframe
-                        src={currentVersionData.pdf_url}
-                        title={`LC Document V${activeVersion + 1}`}
-                        className="w-full h-[600px] border-none"
+                  <CardContent className="p-0 flex-1 min-h-[600px] flex flex-col relative overflow-hidden">
+                    {currentVersionData?.pdf_url || file ? (
+                      <PDFScopeViewer
+                        pdfFile={file}
+                        pdfUrl={currentVersionData?.pdf_url}
+                        scale={scale}
+                        onScaleChange={setScale}
                       />
                     ) : (
                       <div className="flex items-center justify-center h-[600px] bg-muted rounded-md text-muted-foreground transition-all duration-300">
