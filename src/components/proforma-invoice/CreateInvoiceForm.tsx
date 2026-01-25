@@ -108,7 +108,8 @@ export function CreateInvoiceForm({
                             unit: p.unit,
                             unit_price: p.unit_price,
                             amount_in_usd: p.amount_in_usd || 0,
-                            parent_items: undefined
+                            parent_items: undefined,
+                            item_type: "PRODUCT"
                         });
 
                         // 2. Year of manufacture
@@ -118,7 +119,8 @@ export function CreateInvoiceForm({
                             unit: 1,
                             unit_price: 0,
                             amount_in_usd: 0,
-                            parent_items: mainProductItemNo
+                            parent_items: mainProductItemNo,
+                            item_type: "YEAR"
                         });
 
                         // 3. Chassis
@@ -128,7 +130,8 @@ export function CreateInvoiceForm({
                             unit: 1,
                             unit_price: 0,
                             amount_in_usd: 0,
-                            parent_items: mainProductItemNo
+                            parent_items: mainProductItemNo,
+                            item_type: "CHASSIS"
                         });
 
                         // 4. HS Code
@@ -138,7 +141,8 @@ export function CreateInvoiceForm({
                             unit: 0,
                             unit_price: 0,
                             amount_in_usd: 0,
-                            parent_items: mainProductItemNo
+                            parent_items: mainProductItemNo,
+                            item_type: "HS_CODE"
                         });
 
                         // 5. Freight
@@ -149,7 +153,8 @@ export function CreateInvoiceForm({
                                 unit: p.freight_unit || 0,
                                 unit_price: p.freight_unit_price || 0,
                                 amount_in_usd: p.freight_amount || 0,
-                                parent_items: mainProductItemNo
+                                parent_items: mainProductItemNo,
+                                item_type: "FREIGHT"
                             });
                         }
 
@@ -161,7 +166,8 @@ export function CreateInvoiceForm({
                                 unit: p.insurance_unit || 0,
                                 unit_price: p.insurance_unit_price || 0,
                                 amount_in_usd: p.insurance_amount || 0,
-                                parent_items: mainProductItemNo
+                                parent_items: mainProductItemNo,
+                                item_type: "INSURANCE"
                             });
                         }
                     });
