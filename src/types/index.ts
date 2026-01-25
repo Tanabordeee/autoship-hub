@@ -51,6 +51,7 @@ export interface PiItems {
   chassis: string;
   hs_code: string;
   parent_items?: number; // Plural as per user preference
+  item_type?: string;
 
   // Detailed fields to match PiItemForm and ExampleInvoice usage
   freight_desc?: string;
@@ -104,6 +105,7 @@ export interface PiItemCreate {
   unit_price: number;
   amount_in_usd: number;
   parent_items?: number;
+  item_type?: string;
 }
 
 export interface CreateProformaInvoicePayload {
