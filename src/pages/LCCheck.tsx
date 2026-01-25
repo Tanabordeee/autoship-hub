@@ -48,12 +48,23 @@ export default function LCCheck() {
     try {
       const res = await api.get("/proforma_invoices");
       setPiOptions(res.data);
+      const raw = localStorage.getItem("proforma_id");
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          // Normalize to strings for comparison
+          const savedPiIds = (Array.isArray(parsed) ? parsed : [parsed]).map(id => id.toString());
 
-      const savedPiId = localStorage.getItem("proforma_id");
-      if (savedPiId) {
-        const pi = res.data.find((p: PIOption) => p.id.toString() === savedPiId);
-        if (pi) {
-          setLinkedPIs([pi]);
+          if (savedPiIds.length > 0) {
+            const linked = res.data.filter((p: PIOption) =>
+              savedPiIds.includes(p.id.toString())
+            );
+            setLinkedPIs(linked);
+          }
+        } catch (e) {
+          // Fallback if not JSON
+          const pi = res.data.find((p: PIOption) => p.id.toString() === raw);
+          if (pi) setLinkedPIs([pi]);
         }
       }
     } catch (err) {
@@ -93,6 +104,22 @@ export default function LCCheck() {
       });
       setLcLatestId(res.data.id);
 
+      try {
+        const rawString = localStorage.getItem("proforma_id");
+        const raw = JSON.parse(rawString || "[]");
+        const existing = (Array.isArray(raw) ? raw : [raw])
+          .map(id => parseInt(id?.toString() || ""))
+          .filter(id => !isNaN(id));
+
+        // Ensure we store numbers to match ProformaInvoice logic
+        const newIds = linkedPIs.map(pi => parseInt(pi.id?.toString() || "")).filter(id => !isNaN(id));
+        const unique = Array.from(new Set([...existing, ...newIds]));
+
+        localStorage.setItem("proforma_id", JSON.stringify(unique));
+      } catch (e) {
+        const newIds = linkedPIs.map(pi => parseInt(pi.id?.toString() || "")).filter(id => !isNaN(id));
+        localStorage.setItem("proforma_id", JSON.stringify(newIds));
+      }
       // Store the full saved document in history (includes DB ID)
       const confirmedVersion = { ...res.data, version: history.length + 1 };
       setHistory(prev => [...prev, confirmedVersion]);

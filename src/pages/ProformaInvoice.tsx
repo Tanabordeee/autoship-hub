@@ -27,10 +27,46 @@ export default function ProformaInvoice() {
   const { lang } = useChangeLanguage();
   const [invoices, setInvoices] = useState<PIType[]>([]);
   const handleNext = () => {
+    if (invoices.length === 0) return;
+
     navigate("/lc-check")
     setActiveProcess("lc_check")
-    localStorage.setItem("transaction_id", invoices[invoices.length - 1].transaction_id)
-    localStorage.setItem("proforma_id", invoices[invoices.length - 1].id)
+
+    const lastInvoice = invoices[invoices.length - 1];
+    localStorage.setItem("transaction_id", lastInvoice.transaction_id || "")
+
+    // Robust array handling for proforma_id
+    try {
+      const raw = localStorage.getItem("proforma_id");
+      let existing: number[] = [];
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        existing = (Array.isArray(parsed) ? parsed : [parsed])
+          .map(id => parseInt(id?.toString() || ""))
+          .filter(id => !isNaN(id));
+      }
+
+      const newId = parseInt(lastInvoice.id?.toString() || "");
+      if (!isNaN(newId) && !existing.includes(newId)) {
+        existing.push(newId);
+      }
+
+      localStorage.setItem("proforma_id", JSON.stringify(existing));
+    } catch (e) {
+      // Fallback if localStorage had a plain string or invalid JSON
+      const raw = localStorage.getItem("proforma_id");
+      const newId = parseInt(lastInvoice.id?.toString() || "");
+
+      let nextVal: number[] = !isNaN(newId) ? [newId] : [];
+      if (raw) {
+        const oldId = parseInt(raw);
+        if (!isNaN(oldId) && oldId !== newId) {
+          nextVal.unshift(oldId);
+        }
+      }
+      localStorage.setItem("proforma_id", JSON.stringify(nextVal));
+    }
   }
   const [formData, setFormData] = useState({
     consignee: `DOOKDIK CUSTOMER
