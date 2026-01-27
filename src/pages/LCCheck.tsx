@@ -103,7 +103,7 @@ export default function LCCheck() {
         pi_id: linkedPIs.map(pi => parseInt(pi.id))
       });
       setLcLatestId(res.data.id);
-
+      localStorage.setItem("lc_id", res.data.id);
       try {
         const rawString = localStorage.getItem("proforma_id");
         const raw = JSON.parse(rawString || "[]");
