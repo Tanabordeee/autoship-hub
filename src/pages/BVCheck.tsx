@@ -10,6 +10,7 @@ import bvpdf from "@/assets/bv.pdf"
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
+import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 export default function BVCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BVType | null>(null);
@@ -25,6 +26,7 @@ export default function BVCheck() {
   // Versioning State
   const [history, setHistory] = useState<BVType[]>([]);
   const [activeVersion, setActiveVersion] = useState<number>(0);
+  const [pdfScale, setPdfScale] = useState(1.0);
 
   const handleExtract = () => {
     if (extractedData) {
@@ -125,7 +127,7 @@ export default function BVCheck() {
               </div>
             )}
             {currentVersionData && (
-              <div className='flex gap-5 justify-between items-start'>
+              <div className='flex gap-5 justify-between items-stretch'>
                 <div className="w-full">
                   {/* Version Tabs */}
                   {(history.length > 0) && (
@@ -376,16 +378,16 @@ export default function BVCheck() {
                     </div>
                   </div>
                 </div>
-                <Card className="w-[50%]">
+                <Card className="w-[50%] flex flex-col">
                   <CardHeader>
                     <CardTitle>ORGINAL BV {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>
 
-                  <CardContent className="p-5">
-                    <iframe
-                      src={docs[activeVersion % docs.length]}
-                      title={`BV Document V${activeVersion + 1}`}
-                      className="w-full h-[600px] border-none"
+                  <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
+                    <PDFScopeViewer
+                      pdfUrl={docs[activeVersion % docs.length]}
+                      scale={pdfScale}
+                      onScaleChange={setPdfScale}
                     />
                   </CardContent>
                 </Card>

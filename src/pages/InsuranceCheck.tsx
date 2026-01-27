@@ -10,6 +10,7 @@ import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
 import insurancepdf from "@/assets/insurance.pdf"
+import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 export default function InsuranceCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<InsuranceType | null>(null);
@@ -21,6 +22,7 @@ export default function InsuranceCheck() {
   // Versioning State
   const [history, setHistory] = useState<InsuranceType[]>([]);
   const [activeVersion, setActiveVersion] = useState<number>(0);
+  const [pdfScale, setPdfScale] = useState(1.0);
 
   const handleNext = () => {
     navigate("/commercial-invoice")
@@ -122,8 +124,8 @@ export default function InsuranceCheck() {
             )}
 
             {currentVersionData && (
-              <div className="flex gap-5 justify-between items-start">
-                <div className="w-full">
+              <div className="flex gap-5 justify-between items-stretch">
+                <div className="w-full flex flex-col">
                   {/* Version Tabs */}
                   {(history.length > 0) && (
                     <div className="flex gap-2 mb-4">
@@ -279,16 +281,16 @@ export default function InsuranceCheck() {
                     </div>
                   </div>
                 </div>
-                <Card className="w-[50%]">
+                <Card className="w-[50%] flex flex-col">
                   <CardHeader>
                     <CardTitle>ORGINAL Insurance Document {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>
 
-                  <CardContent className="p-5">
-                    <iframe
-                      src={docs[activeVersion % docs.length]}
-                      title={`Insurance Document V${activeVersion + 1}`}
-                      className="w-full h-[600px] border-none"
+                  <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
+                    <PDFScopeViewer
+                      pdfUrl={docs[activeVersion % docs.length]}
+                      scale={pdfScale}
+                      onScaleChange={setPdfScale}
                     />
                   </CardContent>
                 </Card>

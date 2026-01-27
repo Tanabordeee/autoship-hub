@@ -277,7 +277,7 @@ export default function LCCheck() {
             )}
 
             {!loading && currentVersionData && (
-              <div className="flex gap-5 justify-between items-start">
+              <div className="flex gap-5 justify-between items-stretch">
                 <div className="w-full">
                   {history.length > 0 && (
                     <div className="flex gap-2 mb-4">

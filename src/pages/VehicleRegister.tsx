@@ -10,6 +10,8 @@ import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
 import vrpdf from "@/assets/vr1.pdf"
+import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
+
 const MOCK_CHASSIS_OPTIONS = [
   "MR2A78BF104070317",
   "MR2A78BF104070318",
@@ -22,6 +24,7 @@ export default function VehicleRegister() {
   const { lang } = useChangeLanguage();
   const [docs, setDocs] = useState([vrpdf])
   const { setActiveProcess } = useProcess();
+  const [pdfScale, setPdfScale] = useState(1.0);
   const handleNext = () => {
     setActiveProcess('si_generation');
     navigate('/si-generation');
@@ -113,8 +116,8 @@ export default function VehicleRegister() {
             )}
 
             {extractedData && (
-              <div className='flex gap-5 justify-between'>
-                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
+              <div className='flex gap-5 justify-between items-stretch'>
+                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full flex-1">
                   <h3 className="font-semibold text-lg">Extracted Information</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -192,16 +195,16 @@ export default function VehicleRegister() {
                     </div>
                   </div>
                 </div>
-                <Card className="w-[50%]">
+                <Card className="w-[50%] flex flex-col">
                   <CardHeader>
                     <CardTitle>Vehicle Registration</CardTitle>
                   </CardHeader>
 
-                  <CardContent className="p-5">
-                    <iframe
-                      src={docs[0]}
-                      title={`Vehicle Registration Document`}
-                      className="w-full h-[600px] border-none"
+                  <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
+                    <PDFScopeViewer
+                      pdfUrl={docs[0]}
+                      scale={pdfScale}
+                      onScaleChange={setPdfScale}
                     />
                   </CardContent>
                 </Card>
