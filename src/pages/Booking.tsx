@@ -12,6 +12,7 @@ import { useProcess } from '@/contexts/ProcessContext';
 import bookingpdf from "@/assets/booking.pdf"
 import api from '@/lib/axios';
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
+import Swal from 'sweetalert2';
 
 export default function Booking() {
   const [chassis, setChassis] = useState<string[]>([]);
@@ -44,18 +45,21 @@ export default function Booking() {
   }, [])
   const handleExtract = async () => {
     try {
+      const transaction_id = localStorage.getItem("transaction_id") || "";
       const token = localStorage.getItem("token") || "";
       if (!file) return;
       const formData = new FormData();
+      formData.append("transaction_id", transaction_id);
       formData.append("file", file);
       const res = await api.post(
         "/extract-booking",
         formData,
         {
           headers: {
-            Authorization: `Bearer ${token}`, // <-- ต้องมี
+            Authorization: `Bearer ${token}`,
             "Content-Type": "multipart/form-data",
-          },
+          }
+
         }
       );
       setExtractedData(res.data)
@@ -63,6 +67,34 @@ export default function Booking() {
       console.log(err)
     }
   };
+  const handleConfirm = async () => {
+    try {
+      const transactionIdRaw = localStorage.getItem("transaction_id");
+      const lcIdRaw = localStorage.getItem("lc_id");
+
+      const transaction_id = transactionIdRaw ? parseInt(transactionIdRaw) : null;
+      const lc_id = lcIdRaw ? parseInt(lcIdRaw) : null;
+
+      const res = await api.post("/bookings", {
+        payload: {
+          ...extractedData,
+          chassis: selectedChassis,
+          lc_id: lc_id,
+          transaction_id: transaction_id,
+        },
+      });
+      Swal.fire({
+        icon: "success",
+        title: "Booking created successfully",
+      });
+    } catch (err) {
+      console.log(err)
+      Swal.fire({
+        icon: "error",
+        title: "Booking failed",
+      });
+    }
+  }
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
@@ -262,7 +294,10 @@ export default function Booking() {
                 </Card>
               </div>
             )}
-            <Button className='w-full' disabled={!extractedData} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+            <Button className='w-full' disabled={!extractedData} onClick={handleConfirm}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+            <div className='flex justify-end'>
+              <Button className='w-[30%]' disabled={!extractedData} onClick={handleNext}>{lang === "th" ? "ถัดไป" : "Next"}</Button>
+            </div>
             <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />
