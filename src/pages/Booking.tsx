@@ -9,9 +9,9 @@ import { BookingType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
-import { ArrowBigRight } from 'lucide-react';
 import bookingpdf from "@/assets/booking.pdf"
 import api from '@/lib/axios';
+import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 
 export default function Booking() {
   const [chassis, setChassis] = useState<string[]>([]);
@@ -22,6 +22,7 @@ export default function Booking() {
   const { setActiveProcess } = useProcess();
   const [selectedChassis, setSelectedChassis] = useState<string>("");
   const [docs, setDocs] = useState([bookingpdf])
+  const [pdfScale, setPdfScale] = useState(1.0);
   const handleNext = () => {
     setActiveProcess('vehicle_register');
     navigate('/vehicle-register');
@@ -34,41 +35,33 @@ export default function Booking() {
     const res = await api.post("/proforma_invoices/chassis", {
       pi_ids
     })
-    setChassis(res.data)
+    // Ensure chassis numbers are unique to avoid duplicate key warnings
+    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
+    setChassis(uniqueChassis)
   }
   useEffect(() => {
     handleChassis()
   }, [])
-  const handleExtract = () => {
-    // Mock extraction
-    setExtractedData({
-      id: "001",
-      at_before: "AT",
-      booking_no: "BKG-2025-0001",
-      date: new Date("2025-01-10"),
-      user_id: "USER-123",
-      cut_off_vgm: new Date("2025-01-15"),
-      cut_off_si: new Date("2025-01-14"),
-      name: "TEST BOOKING",
-      etd: new Date("2025-01-20"),
-      fob_at_quantities: "FOB BANGKOK / 100 CTNS",
-      consignee: "ABC IMPORT EXPORT CO., LTD.",
-      return_date: new Date("2025-01-18"),
-      cy_date: new Date("2025-01-17"),
-      cy_at: "BANGKOK CY",
-      carrier: "MAERSK",
-      closing_date: new Date("2025-01-16"),
-      port_of_disch: "LOS ANGELES, USA",
-      shipper: "XYZ TRADING CO., LTD.",
-      port_of_del: "LOS ANGELES",
-      return_yard: "LAT KRABANG DEPOT",
-      port_of_loading: "BANGKOK PORT",
-      eta_dest: new Date("2025-02-05"),
-      feeder: "FEEDER VESSEL A",
-      place_of_rec: "BANGKOK",
-      paperless_code: "PLS123456",
-      lc_id: "LC-2025-7890"
-    });
+  const handleExtract = async () => {
+    try {
+      const token = localStorage.getItem("token") || "";
+      if (!file) return;
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await api.post(
+        "/extract-booking",
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`, // <-- ต้องมี
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      setExtractedData(res.data)
+    } catch (err) {
+      console.log(err)
+    }
   };
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
@@ -132,118 +125,138 @@ export default function Booking() {
               </div>
             )}
             {extractedData && (
-              <div className='flex gap-5  justify-between items-start'>
+              <div className='flex gap-5 justify-between items-stretch'>
                 <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
                   <h3 className="font-semibold text-lg">Extracted Information</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="booking_no">Booking No</Label>
-                      <Input id="booking_no" value={extractedData.booking_no} onChange={(e) => setExtractedData({ ...extractedData, booking_no: e.target.value })} />
+                      <Input id="booking_no" value={extractedData.booking_no || ''} onChange={(e) => setExtractedData({ ...extractedData, booking_no: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="carrier_booking_no">Carrier Booking No</Label>
+                      <Input id="carrier_booking_no" value={extractedData.carrier_booking_no || ''} onChange={(e) => setExtractedData({ ...extractedData, carrier_booking_no: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="date">Date</Label>
-                      <Input id="date" type="date" value={extractedData.date instanceof Date ? extractedData.date.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, date: new Date(e.target.value) })} />
+                      <Input id="date" value={extractedData.date || ''} onChange={(e) => setExtractedData({ ...extractedData, date: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="shipper">Shipper</Label>
-                      <Input id="shipper" value={extractedData.shipper} onChange={(e) => setExtractedData({ ...extractedData, shipper: e.target.value })} />
+                      <Input id="shipper" value={extractedData.shipper || ''} onChange={(e) => setExtractedData({ ...extractedData, shipper: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="consignee">Consignee</Label>
-                      <Input id="consignee" value={extractedData.consignee} onChange={(e) => setExtractedData({ ...extractedData, consignee: e.target.value })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Name</Label>
-                      <Input id="name" value={extractedData.name} onChange={(e) => setExtractedData({ ...extractedData, name: e.target.value })} />
+                      <Input id="consignee" value={extractedData.consignee || ''} onChange={(e) => setExtractedData({ ...extractedData, consignee: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="carrier">Carrier</Label>
-                      <Input id="carrier" value={extractedData.carrier} onChange={(e) => setExtractedData({ ...extractedData, carrier: e.target.value })} />
+                      <Input id="carrier" value={extractedData.carrier || ''} onChange={(e) => setExtractedData({ ...extractedData, carrier: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="feeder">Feeder</Label>
-                      <Input id="feeder" value={extractedData.feeder} onChange={(e) => setExtractedData({ ...extractedData, feeder: e.target.value })} />
+                      <Input id="feeder" value={extractedData.feeder || ''} onChange={(e) => setExtractedData({ ...extractedData, feeder: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="vessel">Vessel</Label>
+                      <Input id="vessel" value={extractedData.vessel || ''} onChange={(e) => setExtractedData({ ...extractedData, vessel: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="quantity">Quantity</Label>
+                      <Input id="quantity" value={extractedData.quantity || ''} onChange={(e) => setExtractedData({ ...extractedData, quantity: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="fob_at">FOB At</Label>
+                      <Input id="fob_at" value={extractedData.fob_at || ''} onChange={(e) => setExtractedData({ ...extractedData, fob_at: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="place_of_rec">Place of Receipt</Label>
-                      <Input id="place_of_rec" value={extractedData.place_of_rec} onChange={(e) => setExtractedData({ ...extractedData, place_of_rec: e.target.value })} />
+                      <Input id="place_of_rec" value={extractedData.place_of_rec || ''} onChange={(e) => setExtractedData({ ...extractedData, place_of_rec: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="port_of_loading">Port of Loading</Label>
-                      <Input id="port_of_loading" value={extractedData.port_of_loading} onChange={(e) => setExtractedData({ ...extractedData, port_of_loading: e.target.value })} />
+                      <Input id="port_of_loading" value={extractedData.port_of_loading || ''} onChange={(e) => setExtractedData({ ...extractedData, port_of_loading: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="port_of_disch">Port of Discharge</Label>
-                      <Input id="port_of_disch" value={extractedData.port_of_disch} onChange={(e) => setExtractedData({ ...extractedData, port_of_disch: e.target.value })} />
+                      <Input id="port_of_disch" value={extractedData.port_of_disch || ''} onChange={(e) => setExtractedData({ ...extractedData, port_of_disch: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="port_of_del">Port of Delivery</Label>
-                      <Input id="port_of_del" value={extractedData.port_of_del} onChange={(e) => setExtractedData({ ...extractedData, port_of_del: e.target.value })} />
+                      <Input id="port_of_del" value={extractedData.port_of_del || ''} onChange={(e) => setExtractedData({ ...extractedData, port_of_del: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="etd">ETD</Label>
-                      <Input id="etd" type="date" value={extractedData.etd instanceof Date ? extractedData.etd.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, etd: new Date(e.target.value) })} />
+                      <Input id="etd" value={extractedData.etd || ''} onChange={(e) => setExtractedData({ ...extractedData, etd: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="eta_dest">ETA Destination</Label>
-                      <Input id="eta_dest" type="date" value={extractedData.eta_dest instanceof Date ? extractedData.eta_dest.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, eta_dest: new Date(e.target.value) })} />
+                      <Input id="eta_dest" value={extractedData.eta_dest || ''} onChange={(e) => setExtractedData({ ...extractedData, eta_dest: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="ts_port">TS Port</Label>
+                      <Input id="ts_port" value={extractedData.ts_port || ''} onChange={(e) => setExtractedData({ ...extractedData, ts_port: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="cut_off_si">Cut Off S/I</Label>
-                      <Input id="cut_off_si" type="date" value={extractedData.cut_off_si instanceof Date ? extractedData.cut_off_si.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, cut_off_si: new Date(e.target.value) })} />
+                      <Input id="cut_off_si" value={extractedData.cut_off_si || ''} onChange={(e) => setExtractedData({ ...extractedData, cut_off_si: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="cut_off_vgm">Cut Off VGM</Label>
-                      <Input id="cut_off_vgm" type="date" value={extractedData.cut_off_vgm instanceof Date ? extractedData.cut_off_vgm.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, cut_off_vgm: new Date(e.target.value) })} />
+                      <Input id="cut_off_vgm" value={extractedData.cut_off_vgm || ''} onChange={(e) => setExtractedData({ ...extractedData, cut_off_vgm: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="closing_date">Closing Date</Label>
-                      <Input id="closing_date" type="date" value={extractedData.closing_date instanceof Date ? extractedData.closing_date.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, closing_date: new Date(e.target.value) })} />
+                      <Input id="closing_date" value={extractedData.closing_date || ''} onChange={(e) => setExtractedData({ ...extractedData, closing_date: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="return_date">Return Date</Label>
-                      <Input id="return_date" type="date" value={extractedData.return_date instanceof Date ? extractedData.return_date.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, return_date: new Date(e.target.value) })} />
+                      <Input id="return_date" value={extractedData.return_date || ''} onChange={(e) => setExtractedData({ ...extractedData, return_date: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="return_yard">Return Yard</Label>
-                      <Input id="return_yard" value={extractedData.return_yard} onChange={(e) => setExtractedData({ ...extractedData, return_yard: e.target.value })} />
+                      <Input id="return_yard" value={extractedData.return_yard || ''} onChange={(e) => setExtractedData({ ...extractedData, return_yard: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="cy_date">CY Date</Label>
-                      <Input id="cy_date" type="date" value={extractedData.cy_date instanceof Date ? extractedData.cy_date.toISOString().split('T')[0] : ''} onChange={(e) => setExtractedData({ ...extractedData, cy_date: new Date(e.target.value) })} />
+                      <Input id="cy_date" value={extractedData.cy_date || ''} onChange={(e) => setExtractedData({ ...extractedData, cy_date: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="cy_at">CY At</Label>
-                      <Input id="cy_at" value={extractedData.cy_at} onChange={(e) => setExtractedData({ ...extractedData, cy_at: e.target.value })} />
+                      <Input id="cy_at" value={extractedData.cy_at || ''} onChange={(e) => setExtractedData({ ...extractedData, cy_at: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="paperless_code">Paperless Code</Label>
-                      <Input id="paperless_code" value={extractedData.paperless_code} onChange={(e) => setExtractedData({ ...extractedData, paperless_code: e.target.value })} />
+                      <Input id="paperless_code" value={extractedData.paperless_code || ''} onChange={(e) => setExtractedData({ ...extractedData, paperless_code: e.target.value })} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="lc_id">LC ID</Label>
-                      <Input id="lc_id" value={extractedData.lc_id} onChange={(e) => setExtractedData({ ...extractedData, lc_id: e.target.value })} />
+                      <Label htmlFor="final_destn">Final Destination</Label>
+                      <Input id="final_destn" value={extractedData.final_destn || ''} onChange={(e) => setExtractedData({ ...extractedData, final_destn: e.target.value })} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="fob_at_quantities">FOB/Quantities</Label>
-                      <Input id="fob_at_quantities" value={extractedData.fob_at_quantities} onChange={(e) => setExtractedData({ ...extractedData, fob_at_quantities: e.target.value })} />
+                      <Label htmlFor="first_date_return">First Date Return</Label>
+                      <Input id="first_date_return" value={extractedData.first_date_return || ''} onChange={(e) => setExtractedData({ ...extractedData, first_date_return: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="booking_name">Booking Name</Label>
+                      <Input id="booking_name" value={extractedData.booking_name || ''} onChange={(e) => setExtractedData({ ...extractedData, booking_name: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="at_before">AT Before</Label>
-                      <Input id="at_before" value={extractedData.at_before} onChange={(e) => setExtractedData({ ...extractedData, at_before: e.target.value })} />
+                      <Input id="at_before" value={extractedData.at_before || ''} onChange={(e) => setExtractedData({ ...extractedData, at_before: e.target.value })} />
                     </div>
                   </div>
                 </div>
-                <Card className="w-[50%]">
+                <Card className="w-[50%] flex flex-col">
                   <CardHeader>
                     <CardTitle>ORIGINAL BOOKING</CardTitle>
                   </CardHeader>
 
-                  <CardContent className="p-5">
-                    <iframe
-                      src={docs[0]}
-                      title={`Booking Document`}
-                      className="w-full h-[600px] border-none"
+                  <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
+                    <PDFScopeViewer
+                      pdfFile={file}
+                      scale={pdfScale}
+                      onScaleChange={setPdfScale}
                     />
                   </CardContent>
                 </Card>

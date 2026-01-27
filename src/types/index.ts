@@ -208,29 +208,37 @@ export interface BookingType {
   id: string;
   at_before:string;
   booking_no:string;
-  date:Date;
+  date:string;
   user_id?:string;
-  cut_off_vgm:Date;
-  cut_off_si:Date;
+  cut_off_vgm:string;
+  cut_off_si:string;
   name:string;
-  etd:Date;
+  etd:string;
   fob_at_quantities:string;
   consignee:string;
-  return_date:Date;
-  cy_date:Date;
+  return_date:string;
+  cy_date:string;
   cy_at:string;
   carrier:string;
-  closing_date:Date;
+  closing_date:string;
   port_of_disch:string;
   shipper:string;
   port_of_del:string;
   return_yard:string;
   port_of_loading:string;
-  eta_dest:Date;
+  eta_dest:string;
   feeder:string;
   place_of_rec:string;
   paperless_code:string;
   lc_id:string;
+  carrier_booking_no?: string;
+  fob_at?: string;
+  quantity?: string;
+  vessel?: string;
+  ts_port?: string;
+  final_destn?: string;
+  first_date_return?: string;
+  booking_name?: string;
 }
 
 // Vehicle Register
