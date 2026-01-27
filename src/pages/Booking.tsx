@@ -24,6 +24,7 @@ export default function Booking() {
   const [selectedChassis, setSelectedChassis] = useState<string>("");
   const [docs, setDocs] = useState([bookingpdf])
   const [pdfScale, setPdfScale] = useState(1.0);
+  const [bookingId, setBookingId] = useState<Number>(0);
   const handleNext = () => {
     setActiveProcess('vehicle_register');
     navigate('/vehicle-register');
@@ -43,6 +44,22 @@ export default function Booking() {
   useEffect(() => {
     handleChassis()
   }, [])
+  const handleExcel = async () => {
+    await api.get(`/booking-excel/${bookingId}`, {
+      responseType: "blob",
+    })
+      .then((response) => {
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'booking.xlsx');
+        document.body.appendChild(link);
+        link.click();
+      })
+      .catch((error) => {
+        console.error('Error downloading Excel file:', error);
+      });
+  }
   const handleExtract = async () => {
     try {
       const transaction_id = localStorage.getItem("transaction_id") || "";
@@ -83,6 +100,7 @@ export default function Booking() {
           transaction_id: transaction_id,
         },
       });
+      setBookingId(res.data.id)
       Swal.fire({
         icon: "success",
         title: "Booking created successfully",
@@ -305,7 +323,7 @@ export default function Booking() {
                   {lang === "th" ? "กรุณาตรวจสอบก่อนกดยืนยัน" : "Please check before clicking confirm"}
                 </p>
               </div>
-              <Button className='w-[30%] bg-green-500 hover:bg-green-600' disabled={!extractedData}>EXPORT EXCEL <FileOutput className="h-5 w-5" /></Button>
+              <Button className='w-[30%] bg-green-500 hover:bg-green-600' disabled={!extractedData} onClick={handleExcel}>EXPORT EXCEL <FileOutput className="h-5 w-5" /></Button>
             </div>
           </CardContent>
         </Card>
