@@ -4,14 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, Car, AlertCircle, FileOutput } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { VehicleRegisterType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
 import vrpdf from "@/assets/vr1.pdf"
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
-
+import api from '@/lib/axios';
 const MOCK_CHASSIS_OPTIONS = [
   "MR2A78BF104070317",
   "MR2A78BF104070318",
@@ -30,6 +30,22 @@ export default function VehicleRegister() {
     navigate('/si-generation');
   };
   const [selectedChassis, setSelectedChassis] = useState<string>("");
+  const [chassis, setChassis] = useState<string[]>([])
+  const handleChassis = async () => {
+    const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
+    if (!pi_ids) {
+      return
+    }
+    const res = await api.post("/proforma_invoices/chassis", {
+      pi_ids
+    })
+    // Ensure chassis numbers are unique to avoid duplicate key warnings
+    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
+    setChassis(uniqueChassis)
+  }
+  useEffect(() => {
+    handleChassis()
+  }, [])
   const handleExtract = () => {
     // Mock extraction
     setExtractedData({
@@ -78,7 +94,7 @@ export default function VehicleRegister() {
                 onChange={(e) => setSelectedChassis(e.target.value)}
               >
                 <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
-                {MOCK_CHASSIS_OPTIONS.map((chassis) => (
+                {chassis.map((chassis) => (
                   <option key={chassis} value={chassis}>
                     {chassis}
                   </option>
