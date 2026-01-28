@@ -12,11 +12,6 @@ import { useProcess } from '@/contexts/ProcessContext';
 import vrpdf from "@/assets/vr1.pdf"
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import api from '@/lib/axios';
-const MOCK_CHASSIS_OPTIONS = [
-  "MR2A78BF104070317",
-  "MR2A78BF104070318",
-  "MR2A78BF104070319"
-];
 export default function VehicleRegister() {
   const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
