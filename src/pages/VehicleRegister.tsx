@@ -9,17 +9,17 @@ import { VehicleRegisterType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
-import vrpdf from "@/assets/vr1.pdf"
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import api from '@/lib/axios';
+import Swal from 'sweetalert2';
 export default function VehicleRegister() {
   const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<VehicleRegisterType | null>(null);
   const { lang } = useChangeLanguage();
-  const [docs, setDocs] = useState([vrpdf])
   const { setActiveProcess } = useProcess();
   const [pdfScale, setPdfScale] = useState(1.0);
+  const [VehicleRegisterID, setVehicleRegisterID] = useState<number | null>(null)
   const handleNext = () => {
     setActiveProcess('si_generation');
     navigate('/si-generation');
@@ -41,31 +41,75 @@ export default function VehicleRegister() {
   useEffect(() => {
     handleChassis()
   }, [])
-  const handleExtract = () => {
-    // Mock extraction
-    setExtractedData({
-      id: "VR-001",
-      model_year: "2025",
-      charactenstics: "Passenger Car, 4 Doors",
-      car_engine: "2000 CC",
-      chassisNo: "CHS2025TH123456",
-      color: "White",
-      total_weight: 1800,
-      vehicle_weight: 1400,
-      date_of_registration: new Date("2025-01-05"),
-      type: "Sedan",
-      registration_no: "1กข 1234",
-      vehicle_make: "TOYOTA",
-      province: "Bangkok",
-      model: "Corolla Altis",
-      fuel_type: "Gasoline",
-      seat: 5,
-      engineNo: "ENG2025XYZ98765",
-      lc_id: "LC-2025-001",
-      user_id: "USER-123"
-    });
-  };
+  const handleExtract = async () => {
+    try {
+      const transaction_id = localStorage.getItem("transaction_id") || "";
+      const token = localStorage.getItem("token") || "";
+      if (!file) return;
+      const formData = new FormData();
+      formData.append("transaction_id", transaction_id);
+      formData.append("file", file);
+      const res = await api.post(
+        "/extract-vehicle-register",
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data",
+          }
 
+        }
+      );
+      setExtractedData(res.data)
+    } catch (err) {
+      console.log(err)
+    }
+  };
+  const handleConfirm = async () => {
+    try {
+      const transactionIdRaw = localStorage.getItem("transaction_id");
+      const lcIdRaw = localStorage.getItem("lc_id");
+
+      const transaction_id = transactionIdRaw ? parseInt(transactionIdRaw) : null;
+      const lc_id = lcIdRaw ? parseInt(lcIdRaw) : null;
+
+      const res = await api.post("/vehicle-register", {
+        payload: {
+          ...extractedData,
+          chassis: selectedChassis,
+          lc_id: lc_id,
+          transaction_id: transaction_id,
+        },
+      });
+      setVehicleRegisterID(res.data.id)
+      Swal.fire({
+        icon: "success",
+        title: "Vehicle Register created successfully",
+      });
+    } catch (err) {
+      console.log(err)
+      Swal.fire({
+        icon: "error",
+        title: "Vehicle Register failed",
+      });
+    }
+  }
+  const handleExcel = async () => {
+    await api.get(`/vehicle-register-excel/${VehicleRegisterID}`, {
+      responseType: "blob",
+    })
+      .then((response) => {
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'vehicle-register.xlsx');
+        document.body.appendChild(link);
+        link.click();
+      })
+      .catch((error) => {
+        console.error('Error downloading Excel file:', error);
+      });
+  }
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
@@ -149,11 +193,11 @@ export default function VehicleRegister() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="chassisNo">chassisNo</Label>
-                      <Input id="chassisNo" value={extractedData.chassisNo} onChange={(e) => setExtractedData({ ...extractedData, chassisNo: e.target.value })} />
+                      <Input id="chassisNo" value={extractedData.chassis_no} onChange={(e) => setExtractedData({ ...extractedData, chassis_no: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="color">color</Label>
-                      <Input id="color" value={extractedData.color} onChange={(e) => setExtractedData({ ...extractedData, color: e.target.value })} />
+                      <Input id="color" value={extractedData.colour} onChange={(e) => setExtractedData({ ...extractedData, colour: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="total_weight">total_weight</Label>
@@ -167,14 +211,13 @@ export default function VehicleRegister() {
                       <Label htmlFor="date_of_registration">date_of_registration</Label>
                       <Input
                         id="date_of_registration"
-                        type="date"
-                        value={extractedData.date_of_registration instanceof Date ? extractedData.date_of_registration.toISOString().split('T')[0] : ''}
-                        onChange={(e) => setExtractedData({ ...extractedData, date_of_registration: new Date(e.target.value) })}
+                        value={extractedData.date_of_registration}
+                        onChange={(e) => setExtractedData({ ...extractedData, date_of_registration: e.target.value })}
                       />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="type">type</Label>
-                      <Input id="type" value={extractedData.type} onChange={(e) => setExtractedData({ ...extractedData, type: e.target.value })} />
+                      <Input id="type" value={extractedData.type_car} onChange={(e) => setExtractedData({ ...extractedData, type_car: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="registration_no">registration_no</Label>
@@ -202,7 +245,7 @@ export default function VehicleRegister() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="engineNo">engineNo</Label>
-                      <Input id="engineNo" value={extractedData.engineNo} onChange={(e) => setExtractedData({ ...extractedData, engineNo: e.target.value })} />
+                      <Input id="engineNo" value={extractedData.engine_no} onChange={(e) => setExtractedData({ ...extractedData, engine_no: e.target.value })} />
                     </div>
                   </div>
                 </div>
@@ -213,7 +256,7 @@ export default function VehicleRegister() {
 
                   <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
                     <PDFScopeViewer
-                      pdfUrl={docs[0]}
+                      pdfFile={file}
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
                     />
@@ -221,7 +264,10 @@ export default function VehicleRegister() {
                 </Card>
               </div>
             )}
-            <Button className='w-full' disabled={!extractedData} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+            <Button className='w-full' disabled={!extractedData} onClick={handleConfirm}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+            <div className='flex justify-end'>
+              <Button className='w-[30%]' disabled={!extractedData} onClick={handleNext}>{lang === "th" ? "ถัดไป" : "Next"}</Button>
+            </div>
             <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />
@@ -229,7 +275,7 @@ export default function VehicleRegister() {
                   {lang === "th" ? "Note : กรุณาตรวจสอบก่อนกดยืนยัน" : "Note : Please check before clicking confirm"}
                 </p>
               </div>
-              <Button className='w-[30%] bg-green-500 hover:bg-green-600' disabled={!extractedData}>EXPORT EXCEL <FileOutput className="h-5 w-5" /></Button>
+              <Button className='w-[30%] bg-green-500 hover:bg-green-600' disabled={!extractedData} onClick={handleExcel}>EXPORT EXCEL <FileOutput className="h-5 w-5" /></Button>
             </div>
           </CardContent>
         </Card>
