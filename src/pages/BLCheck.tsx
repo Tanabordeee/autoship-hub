@@ -11,19 +11,22 @@ import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
 import blpdf from "@/assets/bl.pdf"
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
+import api from '@/lib/axios';
+import { Textarea } from '@/components/ui/textarea';
 export default function BLCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BLType | null>(null);
   const { lang } = useChangeLanguage();
-  const [docs, setDocs] = useState([blpdf])
+  const [loading, setLoading] = useState(false)
   const { setActiveProcess } = useProcess();
   const navigate = useNavigate();
   // Versioning State
   const [history, setHistory] = useState<BLType[]>([]);
+  const [checkData, setcheckData] = useState();
   const [activeVersion, setActiveVersion] = useState<number>(0);
   const [pdfScale, setPdfScale] = useState(1.0);
 
-  const handleExtract = () => {
+  const handleExtract = async () => {
     if (extractedData) {
       // Mock re-upload / new version
       const newHistory = [...history, extractedData];
@@ -38,23 +41,50 @@ export default function BLCheck() {
       });
       setActiveVersion(newHistory.length);
     } else {
-      // Mock extraction
-      setExtractedData({
-        bl_number: "BKG-2025-0001",
-        jo_number: "JO-2025-0001",
-        shipper: "ABC IMPORT EXPORT CO., LTD.",
-        consignee: "XYZ TRADING CO., LTD.",
-        notify_party: "NOTIFY PARTY",
-        place_of_receipt: "BANGKOK",
-        port_of_loading: "BANGKOK PORT",
-        port_of_discharge: "LOS ANGELES, USA",
-        ocean_vessel: "MAERSK",
-        place_of_delivery: "LOS ANGELES",
-        freight_payable_at: "BANGKOK",
-        number_of_original_bs: "1",
-        gross_weight: 100,
-        measurement: 100,
-      });
+      const transaction_id = localStorage.getItem("transaction_id")
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append("transaction_id", transaction_id)
+      try {
+        setLoading(true)
+        const response = await api.post('/extract-bl', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        });
+        setExtractedData(response.data);
+        const getLocalStorageId = (key: string): number | null => {
+          const item = localStorage.getItem(key);
+          if (!item) return null;
+          try {
+            const parsed = JSON.parse(item);
+            if (Array.isArray(parsed)) {
+              return parsed.length > 0 ? parseInt(parsed[parsed.length - 1]) : null;
+            }
+            return parseInt(item);
+          } catch {
+            return parseInt(item);
+          }
+        };
+
+        const pi_id = getLocalStorageId("proforma_id");
+        const lc_id = getLocalStorageId("lc_id");
+        const vehicle_register_id = getLocalStorageId("vehicle_register_id");
+        const si_id = getLocalStorageId("si_id")
+        const booking_id = getLocalStorageId("booking_id");
+        const checkData = await api.post("/get-check-bl", {
+          pi_id,
+          lc_id,
+          vehicle_register_id,
+          booking_id,
+          si_id
+        })
+        setcheckData(checkData.data)
+      } catch (e) {
+        console.log(e)
+      } finally {
+        setLoading(false)
+      }
       setActiveVersion(0);
     }
   };
@@ -96,11 +126,9 @@ export default function BLCheck() {
                 <Input
                   id="bl-file"
                   type="file"
-                  accept=".pdf"
                   className="hidden"
                   onChange={(e) => setFile(e.target.files?.[0] || null)}
                 />
-                <p className="text-xs text-muted-foreground">PDF files only</p>
               </div>
             </div>
 
@@ -111,7 +139,7 @@ export default function BLCheck() {
                   <p className="font-medium">{file.name}</p>
                   <p className="text-sm text-muted-foreground">{(file.size / 1024).toFixed(1)} KB</p>
                 </div>
-                <Button onClick={handleExtract}>{lang === "th" ? "ตรวจสอบเอกสาร BL" : "Verify"}</Button>
+                {loading ? <Button disabled>Loading...</Button> : <Button onClick={handleExtract}>{lang === "th" ? "ตรวจสอบเอกสาร BL" : "Verify"}</Button>}
               </div>
             )}
             {currentVersionData && (
@@ -174,7 +202,7 @@ export default function BLCheck() {
                             <X className="h-5 w-5 text-red-500" />
                           )}
                         </div>
-                        <Input id="shipper" value={currentVersionData.shipper} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, shipper: e.target.value })} disabled={isHistory} />
+                        <Textarea id="shipper" value={currentVersionData.shipper} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, shipper: e.target.value })} disabled={isHistory} />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -267,13 +295,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="number_of_original_bs">Number of Original Bs</Label>
-                          {currentVersionData.number_of_original_bs ? (
+                          {currentVersionData.number_of_original_bl ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
                             <X className="h-5 w-5 text-red-500" />
                           )}
                         </div>
-                        <Input id="number_of_original_bs" value={currentVersionData.number_of_original_bs} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, number_of_original_bs: e.target.value })} disabled={isHistory} />
+                        <Input id="number_of_original_bs" value={currentVersionData.number_of_original_bl} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, number_of_original_bl: e.target.value })} disabled={isHistory} />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -297,6 +325,61 @@ export default function BLCheck() {
                         </div>
                         <Input id="measurement" value={currentVersionData.measurement} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, measurement: Number(e.target.value) })} disabled={isHistory} />
                       </div>
+                      <div className="space-y-2">
+                        <div className='flex items-center gap-2'>
+                          <Label htmlFor="cy_cf">CY CF</Label>
+                          {currentVersionData.cy_cf ? (
+                            <Check className="h-5 w-5 text-green-500" />
+                          ) : (
+                            <X className="h-5 w-5 text-red-500" />
+                          )}
+                        </div>
+                        <Textarea id="cy_cf" value={currentVersionData.cy_cf} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, cy_cf: e.target.value })} disabled={isHistory} />
+                      </div>
+                      <div className="space-y-2">
+                        <div className='flex items-center gap-2'>
+                          <Label htmlFor="description_of_goods">Description of Goods</Label>
+                          {currentVersionData.description_of_goods ? (
+                            <Check className="h-5 w-5 text-green-500" />
+                          ) : (
+                            <X className="h-5 w-5 text-red-500" />
+                          )}
+                        </div>
+                        <Textarea id="description_of_goods" value={currentVersionData.description_of_goods} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, description_of_goods: e.target.value })} disabled={isHistory} />
+                      </div>
+                      <div className="space-y-2">
+                        <div className='flex items-center gap-2'>
+                          <Label htmlFor="container">Container</Label>
+                          {currentVersionData.container ? (
+                            <Check className="h-5 w-5 text-green-500" />
+                          ) : (
+                            <X className="h-5 w-5 text-red-500" />
+                          )}
+                        </div>
+                        <Input id="container" value={currentVersionData.container} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, container: e.target.value })} disabled={isHistory} />
+                      </div>
+                      <div className="space-y-2">
+                        <div className='flex items-center gap-2'>
+                          <Label htmlFor="seal_no">Seal No</Label>
+                          {currentVersionData.seal_no ? (
+                            <Check className="h-5 w-5 text-green-500" />
+                          ) : (
+                            <X className="h-5 w-5 text-red-500" />
+                          )}
+                        </div>
+                        <Input id="seal_no" value={currentVersionData.seal_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, seal_no: e.target.value })} disabled={isHistory} />
+                      </div>
+                      <div className="space-y-2">
+                        <div className='flex items-center gap-2'>
+                          <Label htmlFor="size">Size</Label>
+                          {currentVersionData.size ? (
+                            <Check className="h-5 w-5 text-green-500" />
+                          ) : (
+                            <X className="h-5 w-5 text-red-500" />
+                          )}
+                        </div>
+                        <Input id="size" value={currentVersionData.size} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, size: e.target.value })} disabled={isHistory} />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -307,7 +390,7 @@ export default function BLCheck() {
 
                   <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
                     <PDFScopeViewer
-                      pdfUrl={docs[activeVersion % docs.length]}
+                      pdfFile={file}
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
                     />
