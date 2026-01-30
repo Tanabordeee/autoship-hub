@@ -51,6 +51,7 @@ export default function SIGeneration() {
       const booking_id = getLocalStorageId("booking_id");
       const user_id = JSON.parse(localStorage.getItem("pap_user") || "{}")?.id
       const transaction_id = getLocalStorageId("transaction_id");
+
       const res = await api.post('/si', {
         gross_weight,
         measurement: measurements,
@@ -69,7 +70,8 @@ export default function SIGeneration() {
       }, {
         responseType: 'blob'
       });
-      console.log(res);
+      const siId = res.headers['x-si-id'];
+      localStorage.setItem("si_id", siId);
       const url = window.URL.createObjectURL(new Blob([res.data]));
       setPdfUrl(url);
 
