@@ -289,10 +289,14 @@ export interface BLType{
   ocean_vessel:string;
   place_of_delivery:string;
   freight_payable_at:string;
-  number_of_original_bs:string;
+  number_of_original_bl:string;
   gross_weight:number;
   measurement:number;
-  
+  cy_cf:string;
+  description_of_goods:string;
+  container:string;
+  seal_no:string;
+  size:string;
 }
 
 export interface BVType{
