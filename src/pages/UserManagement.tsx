@@ -40,6 +40,7 @@ export default function UserManagement() {
       const newUser: User = {
         id: `USER-${Date.now()}`,
         ...formData,
+        name: formData.email,
       };
       updatedUsers = [...users, newUser];
       toast({ title: 'User Created', description: `${formData.email} has been created` });

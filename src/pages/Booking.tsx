@@ -101,6 +101,7 @@ export default function Booking() {
         },
       });
       setBookingId(res.data.id)
+      localStorage.setItem("booking_id", res.data.id);
       Swal.fire({
         icon: "success",
         title: "Booking created successfully",

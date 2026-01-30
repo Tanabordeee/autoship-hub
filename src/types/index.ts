@@ -6,6 +6,7 @@ export interface User {
   email: string;
   password?:string;
   role: UserRole;
+  name:string;
 }
 
 // Transaction status
@@ -244,7 +245,7 @@ export interface BookingType {
 // Vehicle Register
 export interface VehicleRegisterType {
   model_year:string;
-  charactenstics:string;
+  characteristics:string;
   car_engine:string;
   chassis_no: string;
   colour:string;

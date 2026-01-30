@@ -11,10 +11,11 @@ interface AuthContextType {
 }
 
 interface DecodedToken {
-  sub: string;
+  id: string;
   email: string;
   role: UserRole;
   exp: number;
+  name: string;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -41,7 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const decoded = jwtDecode<DecodedToken>(token);
 
         const userData = {
-          id: decoded.sub || `USER-${Date.now()}`,
+          id: decoded.id || `USER-${Date.now()}`,
+          name: decoded.name || "user",
           email: decoded.email || email,
           role: decoded.role || 'employee',
           token: token

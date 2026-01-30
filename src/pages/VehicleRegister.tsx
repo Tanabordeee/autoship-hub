@@ -82,6 +82,7 @@ export default function VehicleRegister() {
         },
       });
       setVehicleRegisterID(res.data.id)
+      localStorage.setItem("vehicle_register_id", res.data.id);
       Swal.fire({
         icon: "success",
         title: "Vehicle Register created successfully",
@@ -184,8 +185,8 @@ export default function VehicleRegister() {
                       <Input id="model_year" value={extractedData.model_year} onChange={(e) => setExtractedData({ ...extractedData, model_year: e.target.value })} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="charactenstics">charactenstics</Label>
-                      <Input id="charactenstics" value={extractedData.charactenstics} onChange={(e) => setExtractedData({ ...extractedData, charactenstics: e.target.value })} />
+                      <Label htmlFor="characteristics">characteristics</Label>
+                      <Input id="characteristics" value={extractedData.characteristics} onChange={(e) => setExtractedData({ ...extractedData, characteristics: e.target.value })} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="car_engine">car_engine</Label>

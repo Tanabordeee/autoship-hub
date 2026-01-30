@@ -20,12 +20,25 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useProcess } from "@/contexts/ProcessContext";
 import { useChangeLanguage } from "@/contexts/ChangeLanguageContext";
+import { User } from "@/types";
 export default function ProformaInvoice() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
   const { lang } = useChangeLanguage();
   const [invoices, setInvoices] = useState<PIType[]>([]);
+  const [approver, setApprover] = useState<User[]>([])
+  const fetch_approver = async () => {
+    try {
+      const res = await api.get("/approver")
+      setApprover(res.data)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+  useEffect(() => {
+    fetch_approver()
+  }, [])
   const handleNext = () => {
     if (invoices.length === 0) return;
 
@@ -183,8 +196,7 @@ GUNMA JAPAN`,
       <label class="swal2-label">PI Approver <span style="color:red">*</span></label>
       <select id="piApprover" class="swal2-select" style="background-color: #f9fafb; border: 1px solid #d1d5db; color: #111827;">
         <option value="">Select PI Approver</option>
-        <option value="alice">Alice</option>
-        <option value="bob">Bob</option>
+        ${approver.map((user) => `<option value="${user.name}">${user.name}</option>`).join("")}
       </select>
       </div>
     `,
