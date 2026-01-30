@@ -18,9 +18,16 @@ export default function SIGeneration() {
   const { setActiveProcess } = useProcess();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const handleNext = () => {
-    setActiveProcess('bl_check');
-    navigate('/bl-check');
+  const handleNext = async () => {
+    try {
+      await api.post("/confirm_si", {
+        transaction_id: parseInt(localStorage.getItem("transaction_id") || "0"),
+      });
+      setActiveProcess('bl_check');
+      navigate('/bl-check');
+    } catch (error) {
+      console.log(error);
+    }
   };
   const create_si = async () => {
     try {
@@ -54,6 +61,7 @@ export default function SIGeneration() {
         user_id: parseInt(user_id),
         pi_id,
         lc_id,
+        seal_no,
         vehicle_register_id,
         booking_id,
         transaction_id,
@@ -86,6 +94,7 @@ export default function SIGeneration() {
   const [scale, setScale] = useState(1.0);
   const [gross_weight, SetGrossWeight] = useState('1,2500.00');
   const [measurements, SetMeasurements] = useState('15.00');
+  const [seal_no, Setseal_no] = useState("");
   const [port_of_loading, SetPortOfLoading] = useState('LAEM CHABANG, PORT IN THAILAND');
   const [port_of_discharge, SetPortOfDischarge] = useState('COLOMBO, SRI LANKA');
   const [number_of_original_bs, SetNumberOfOriginalBs] = useState(3);
@@ -128,6 +137,10 @@ export default function SIGeneration() {
               <div className="flex flex-col gap-2">
                 <Label htmlFor="post_of_discharge">No of Packages</Label>
                 <Input id="post_of_discharge" value={no_of_packages} className='w-[100%]' type="text" placeholder="Enter No of Packages" onChange={(e) => SetNoOfPackages(e.target.value)} />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="seal_no">Seal No</Label>
+                <Input id="seal_no" value={seal_no} className='w-[100%]' type="text" placeholder="Enter Seal No" onChange={(e) => Setseal_no(e.target.value)} />
               </div>
             </div>
 
