@@ -290,8 +290,8 @@ export interface BLType{
   place_of_delivery:string;
   freight_payable_at:string;
   number_of_original_bl:string;
-  gross_weight:number;
-  measurement:number;
+  gross_weight:string;
+  measurement:string;
   cy_cf:string;
   description_of_goods:string;
   container:string;

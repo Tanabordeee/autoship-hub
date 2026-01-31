@@ -9,7 +9,6 @@ import { BLType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
-import blpdf from "@/assets/bl.pdf"
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import api from '@/lib/axios';
 import { Textarea } from '@/components/ui/textarea';
@@ -22,7 +21,7 @@ export default function BLCheck() {
   const navigate = useNavigate();
   // Versioning State
   const [history, setHistory] = useState<BLType[]>([]);
-  const [checkData, setcheckData] = useState();
+  const [checkData, setcheckData] = useState<any>();
   const [activeVersion, setActiveVersion] = useState<number>(0);
   const [pdfScale, setPdfScale] = useState(1.0);
 
@@ -101,6 +100,15 @@ export default function BLCheck() {
   const handleNext = () => {
     setActiveProcess('bv_check');
     navigate('/bv-check');
+  };
+
+  const checkMatch = (val1: any, val2: any) => {
+    if (val2 == null || val2 == undefined || val2 == "") return true;
+    if (!val1 && !val2) return true;
+    if (!val1 || !val2) return false;
+    const s1 = String(val1).trim().toLowerCase().replace(/\s+/g, ' ');
+    const s2 = String(val2).trim().toLowerCase().replace(/\s+/g, ' ');
+    return s1.includes(s2) || s2.includes(s1);
   };
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
@@ -196,10 +204,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="shipper">Shipper</Label>
-                          {currentVersionData.shipper ? (
+                          {checkMatch(currentVersionData.shipper, checkData?.booking?.shipper) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.shipper}</p>
+                            </div>
                           )}
                         </div>
                         <Textarea id="shipper" value={currentVersionData.shipper} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, shipper: e.target.value })} disabled={isHistory} />
@@ -207,10 +218,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="consignee">Consignee</Label>
-                          {currentVersionData.consignee ? (
+                          {checkMatch(currentVersionData.consignee, checkData?.lc?.applicant_50) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.lc?.applicant_50}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="consignee" value={currentVersionData.consignee} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, consignee: e.target.value })} disabled={isHistory} />
@@ -218,10 +232,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="notify_party">Notify Party</Label>
-                          {currentVersionData.notify_party ? (
+                          {checkMatch(currentVersionData.notify_party, checkData?.lc?.applicant_50) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.lc?.applicant_50}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="notify_party" value={currentVersionData.notify_party} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, notify_party: e.target.value })} disabled={isHistory} />
@@ -229,10 +246,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="place_of_receipt">Place of Receipt</Label>
-                          {currentVersionData.place_of_receipt ? (
+                          {checkMatch(currentVersionData.place_of_receipt, checkData?.booking?.place_of_rec) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.place_of_rec}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="place_of_receipt" value={currentVersionData.place_of_receipt} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, place_of_receipt: e.target.value })} disabled={isHistory} />
@@ -240,10 +260,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="port_of_loading">Port of Loading</Label>
-                          {currentVersionData.port_of_loading ? (
+                          {checkMatch(currentVersionData.port_of_loading, checkData?.booking?.port_of_loading) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.port_of_loading}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="port_of_loading" value={currentVersionData.port_of_loading} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, port_of_loading: e.target.value })} disabled={isHistory} />
@@ -251,10 +274,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="port_of_discharge">Port of Discharge</Label>
-                          {currentVersionData.port_of_discharge ? (
+                          {checkMatch(currentVersionData.port_of_discharge, checkData?.booking?.port_of_disch) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.port_of_disch}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="port_of_discharge" value={currentVersionData.port_of_discharge} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, port_of_discharge: e.target.value })} disabled={isHistory} />
@@ -262,10 +288,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="ocean_vessel">Ocean Vessel</Label>
-                          {currentVersionData.ocean_vessel ? (
+                          {checkMatch(currentVersionData.ocean_vessel, checkData?.booking?.feeder) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.feeder}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="ocean_vessel" value={currentVersionData.ocean_vessel} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, ocean_vessel: e.target.value })} disabled={isHistory} />
@@ -273,10 +302,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="place_of_delivery">Place of Delivery</Label>
-                          {currentVersionData.place_of_delivery ? (
+                          {checkMatch(currentVersionData.place_of_delivery, checkData?.booking?.port_of_del) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.port_of_del}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="place_of_delivery" value={currentVersionData.place_of_delivery} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, place_of_delivery: e.target.value })} disabled={isHistory} />
@@ -287,7 +319,10 @@ export default function BLCheck() {
                           {currentVersionData.freight_payable_at ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.freight_payable_at}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="freight_payable_at" value={currentVersionData.freight_payable_at} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, freight_payable_at: e.target.value })} disabled={isHistory} />
@@ -295,10 +330,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="number_of_original_bs">Number of Original Bs</Label>
-                          {currentVersionData.number_of_original_bl ? (
+                          {checkMatch(currentVersionData.number_of_original_bl, checkData?.number_of_original_bs) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.number_of_original_bs}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="number_of_original_bs" value={currentVersionData.number_of_original_bl} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, number_of_original_bl: e.target.value })} disabled={isHistory} />
@@ -306,32 +344,41 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="gross_weight">Gross Weight</Label>
-                          {currentVersionData.gross_weight ? (
+                          {checkMatch(currentVersionData.gross_weight, checkData?.si?.gross_weight) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.si?.gross_weight}</p>
+                            </div>
                           )}
                         </div>
-                        <Input id="gross_weight" value={currentVersionData.gross_weight} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, gross_weight: Number(e.target.value) })} disabled={isHistory} />
+                        <Input id="gross_weight" value={currentVersionData.gross_weight || ''} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, gross_weight: e.target.value })} disabled={isHistory} />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="measurement">Measurement</Label>
-                          {currentVersionData.measurement ? (
+                          {checkMatch(currentVersionData.measurement, checkData?.si?.measurement) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.si?.measurement}</p>
+                            </div>
                           )}
                         </div>
-                        <Input id="measurement" value={currentVersionData.measurement} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, measurement: Number(e.target.value) })} disabled={isHistory} />
+                        <Input id="measurement" value={currentVersionData.measurement || ''} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, measurement: e.target.value })} disabled={isHistory} />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="cy_cf">CY CF</Label>
-                          {currentVersionData.cy_cf ? (
+                          {checkMatch(currentVersionData.cy_cf, checkData?.booking?.cy_at) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.cy_at}</p>
+                            </div>
                           )}
                         </div>
                         <Textarea id="cy_cf" value={currentVersionData.cy_cf} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, cy_cf: e.target.value })} disabled={isHistory} />
@@ -339,13 +386,16 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="description_of_goods">Description of Goods</Label>
-                          {currentVersionData.description_of_goods ? (
+                          {checkMatch(currentVersionData.description_of_goods, checkData?.lc?.description_of_good_45a_45b?.full_text) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                            </div>
                           )}
                         </div>
                         <Textarea id="description_of_goods" value={currentVersionData.description_of_goods} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, description_of_goods: e.target.value })} disabled={isHistory} />
+                        {checkMatch(currentVersionData.description_of_goods, checkData?.lc?.description_of_good_45a_45b?.full_text) ? null : <p className='text-xs text-red-500'>{checkData?.lc?.description_of_good_45a_45b?.full_text}</p>}
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -353,7 +403,10 @@ export default function BLCheck() {
                           {currentVersionData.container ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.container_no}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="container" value={currentVersionData.container} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, container: e.target.value })} disabled={isHistory} />
@@ -361,10 +414,13 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="seal_no">Seal No</Label>
-                          {currentVersionData.seal_no ? (
+                          {checkMatch(currentVersionData.seal_no, checkData?.si?.seal_no) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.si?.seal_no}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="seal_no" value={currentVersionData.seal_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, seal_no: e.target.value })} disabled={isHistory} />
@@ -375,7 +431,10 @@ export default function BLCheck() {
                           {currentVersionData.size ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center gap-2 text-red-500'>
+                              <X className="h-5 w-5" />
+                              <p className='text-xs'>{checkData?.booking?.container_size}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="size" value={currentVersionData.size} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, size: e.target.value })} disabled={isHistory} />
