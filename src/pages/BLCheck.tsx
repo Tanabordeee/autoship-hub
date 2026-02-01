@@ -12,6 +12,7 @@ import { useProcess } from '@/contexts/ProcessContext';
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import api from '@/lib/axios';
 import { Textarea } from '@/components/ui/textarea';
+import Swal from 'sweetalert2';
 export default function BLCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BLType | null>(null);
@@ -24,72 +25,161 @@ export default function BLCheck() {
   const [checkData, setcheckData] = useState<any>();
   const [activeVersion, setActiveVersion] = useState<number>(0);
   const [pdfScale, setPdfScale] = useState(1.0);
+  const [hasConfirmed, setHasConfirmed] = useState(false)
+  const [fileInputKey, setFileInputKey] = useState(0);
 
-  const handleExtract = async () => {
-    if (extractedData) {
-      // Mock re-upload / new version
-      const newHistory = [...history, extractedData];
-      setHistory(newHistory);
-      const nextVersion = newHistory.length + 1;
+  const openRejectEmail = (to: string) => {
+    const subject = encodeURIComponent(`BL ${extractedData?.bl_number} Rejected`)
+    const body = encodeURIComponent(`
+  Dear Customer,
 
-      // Mock different data for the new version
-      setExtractedData({
-        ...extractedData,
-        bl_number: `BKG-2025-0001-V${nextVersion + 1}`,
-        gross_weight: extractedData.gross_weight + 50, // Simulate change
-      });
-      setActiveVersion(newHistory.length);
-    } else {
-      const transaction_id = localStorage.getItem("transaction_id")
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append("transaction_id", transaction_id)
-      try {
-        setLoading(true)
-        const response = await api.post('/extract-bl', formData, {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        });
-        setExtractedData(response.data);
-        const getLocalStorageId = (key: string): number | null => {
-          const item = localStorage.getItem(key);
-          if (!item) return null;
-          try {
-            const parsed = JSON.parse(item);
-            if (Array.isArray(parsed)) {
-              return parsed.length > 0 ? parseInt(parsed[parsed.length - 1]) : null;
+  Your BL No: ${extractedData?.bl_number} has been rejected.
+
+  Reason:
+  - Please review the document and resubmit.
+
+  Best regards,
+  PAP Team
+    `)
+
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`
+  }
+
+  const handleAction = async (status: 'confirm' | 'reject') => {
+    try {
+      setLoading(true)
+      const user_id = JSON.parse(localStorage.getItem("pap_user") || "{}")?.id
+      await api.post("/create-bl", {
+        user_id: user_id,
+        bl_number: extractedData?.bl_number,
+        jo_number: extractedData?.jo_number,
+        shipper: extractedData?.shipper,
+        consignee: extractedData?.consignee,
+        notify_party: extractedData?.notify_party,
+        place_of_receipt: extractedData?.place_of_receipt,
+        place_of_delivery: extractedData?.place_of_delivery,
+        port_of_loading: extractedData?.port_of_loading,
+        port_of_discharge: extractedData?.port_of_discharge,
+        ocean_vessel: extractedData?.ocean_vessel,
+        freight_payable_at: extractedData?.freight_payable_at,
+        number_of_original_bs: extractedData?.number_of_original_bs,
+        gross_weight: extractedData?.gross_weight,
+        measurement: extractedData?.measurement,
+        cy_cf: extractedData?.cy_cf,
+        description_of_good: extractedData?.description_of_good,
+        container: extractedData?.container,
+        seal_no: extractedData?.seal_no,
+        size_no: extractedData?.size_no,
+        version_bl: activeVersion,
+        action_status: status // Optional: if backend needs to know it was a rejection
+      })
+      if (status === "reject") {
+        const { value: email } = await Swal.fire({
+          title: "Send rejection email",
+          input: "email",
+          inputLabel: "To",
+          inputValue: "",
+          inputPlaceholder: "customer@email.com",
+          showCancelButton: true,
+          confirmButtonText: "Open Email",
+          inputValidator: (value) => {
+            if (!value) {
+              return "Email is required"
             }
-            return parseInt(item);
-          } catch {
-            return parseInt(item);
+            return null
           }
-        };
-
-        const pi_id = getLocalStorageId("proforma_id");
-        const lc_id = getLocalStorageId("lc_id");
-        const vehicle_register_id = getLocalStorageId("vehicle_register_id");
-        const si_id = getLocalStorageId("si_id")
-        const booking_id = getLocalStorageId("booking_id");
-        const checkData = await api.post("/get-check-bl", {
-          pi_id,
-          lc_id,
-          vehicle_register_id,
-          booking_id,
-          si_id
         })
-        setcheckData(checkData.data)
-      } catch (e) {
-        console.log(e)
-      } finally {
-        setLoading(false)
+
+        if (!email) {
+          setLoading(false)
+          return
+        }
+
+        openRejectEmail(email)
       }
-      setActiveVersion(0);
+      Swal.fire({
+        title: "Success",
+        text: `BL ${status === 'confirm' ? 'confirmed' : 'rejected'} successfully`,
+        icon: "success",
+        confirmButtonText: "OK",
+      })
+
+      // Move to history and clear current state for next version
+      if (extractedData) {
+        const newHistory = [...history, extractedData];
+        setHistory(newHistory)
+        setExtractedData(null)
+        setFile(null)
+        setFileInputKey(prev => prev + 1)
+        setHasConfirmed(true)
+        setActiveVersion(newHistory.length - 1)
+      }
+
+    } catch (e) {
+      Swal.fire({
+        title: "Error",
+        text: `BL ${status === 'confirm' ? 'confirmation' : 'rejection'} failed`,
+        icon: "error",
+        confirmButtonText: "OK",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleConfirm = () => handleAction('confirm');
+  const handleReject = () => handleAction('reject');
+  const handleExtract = async () => {
+    const transaction_id = localStorage.getItem("transaction_id")
+    const formData = new FormData();
+    if (!file) return;
+    formData.append('file', file);
+    formData.append("transaction_id", transaction_id || "")
+    try {
+      setLoading(true)
+      const response = await api.post('/extract-bl', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      setExtractedData(response.data);
+      const getLocalStorageId = (key: string): number | null => {
+        const item = localStorage.getItem(key);
+        if (!item) return null;
+        try {
+          const parsed = JSON.parse(item);
+          if (Array.isArray(parsed)) {
+            return parsed.length > 0 ? parseInt(parsed[parsed.length - 1]) : null;
+          }
+          return parseInt(item);
+        } catch {
+          return parseInt(item);
+        }
+      };
+
+      const pi_id = getLocalStorageId("proforma_id");
+      const lc_id = getLocalStorageId("lc_id");
+      const vehicle_register_id = getLocalStorageId("vehicle_register_id");
+      const si_id = getLocalStorageId("si_id")
+      const booking_id = getLocalStorageId("booking_id");
+      const checkData = await api.post("/get-check-bl", {
+        pi_id,
+        lc_id,
+        vehicle_register_id,
+        booking_id,
+        si_id
+      })
+      setcheckData(checkData.data)
+      setActiveVersion(history.length);
+    } catch (e) {
+      console.log(e)
+    } finally {
+      setLoading(false)
     }
   };
 
   const getDisplayData = () => {
-    if (activeVersion === history.length) {
+    if (activeVersion >= history.length) {
       return extractedData;
     }
     return history[activeVersion];
@@ -132,10 +222,15 @@ export default function BLCheck() {
                   <span className="text-muted-foreground"> or drag and drop</span>
                 </Label>
                 <Input
+                  key={fileInputKey}
                   id="bl-file"
                   type="file"
                   className="hidden"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    const selectedFile = e.target.files?.[0] || null;
+                    setFile(selectedFile);
+                    if (selectedFile) setActiveVersion(history.length);
+                  }}
                 />
               </div>
             </div>
@@ -330,7 +425,7 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="number_of_original_bs">Number of Original Bs</Label>
-                          {checkMatch(currentVersionData.number_of_original_bl, checkData?.number_of_original_bs) ? (
+                          {checkMatch(currentVersionData.number_of_original_bs, checkData?.number_of_original_bs) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
                             <div className='flex justify-center items-center gap-2 text-red-500'>
@@ -339,7 +434,7 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="number_of_original_bs" value={currentVersionData.number_of_original_bl} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, number_of_original_bl: e.target.value })} disabled={isHistory} />
+                        <Input id="number_of_original_bs" value={currentVersionData.number_of_original_bs} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, number_of_original_bs: e.target.value })} disabled={isHistory} />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -385,8 +480,8 @@ export default function BLCheck() {
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
-                          <Label htmlFor="description_of_goods">Description of Goods</Label>
-                          {checkMatch(currentVersionData.description_of_goods, checkData?.lc?.description_of_good_45a_45b?.full_text) ? (
+                          <Label htmlFor="description_of_good">Description of Goods</Label>
+                          {checkMatch(currentVersionData.description_of_good, checkData?.lc?.description_of_good_45a_45b?.full_text) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
                             <div className='flex justify-center items-center gap-2 text-red-500'>
@@ -394,8 +489,8 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Textarea id="description_of_goods" value={currentVersionData.description_of_goods} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, description_of_goods: e.target.value })} disabled={isHistory} />
-                        {checkMatch(currentVersionData.description_of_goods, checkData?.lc?.description_of_good_45a_45b?.full_text) ? null : <p className='text-xs text-red-500'>{checkData?.lc?.description_of_good_45a_45b?.full_text}</p>}
+                        <Textarea id="description_of_good" value={currentVersionData.description_of_good} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, description_of_good: e.target.value })} disabled={isHistory} />
+                        {checkMatch(currentVersionData.description_of_good, checkData?.lc?.description_of_good_45a_45b?.full_text) ? null : <p className='text-xs text-red-500'>{checkData?.lc?.description_of_good_45a_45b?.full_text}</p>}
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -428,16 +523,16 @@ export default function BLCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="size">Size</Label>
-                          {currentVersionData.size ? (
+                          {currentVersionData.size_no ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
                             <div className='flex justify-center items-center gap-2 text-red-500'>
                               <X className="h-5 w-5" />
-                              <p className='text-xs'>{checkData?.booking?.container_size}</p>
+                              <p className='text-xs'>{checkData?.booking?.size_no}</p>
                             </div>
                           )}
                         </div>
-                        <Input id="size" value={currentVersionData.size} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, size: e.target.value })} disabled={isHistory} />
+                        <Input id="size_no" value={currentVersionData.size_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, size_no: e.target.value })} disabled={isHistory} />
                       </div>
                     </div>
                   </div>
@@ -458,9 +553,10 @@ export default function BLCheck() {
               </div>
             )}
             <div className='flex gap-2'>
-              <Button className='w-full' disabled={!extractedData || isHistory} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
-              <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData || isHistory}>{lang === "th" ? "ไม่อนุมัติ" : "Reject"}</Button>
+              <Button className='w-full' disabled={!extractedData || isHistory} onClick={handleConfirm}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+              <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData || isHistory} onClick={handleReject}>{lang === "th" ? "ไม่อนุมัติ" : "Reject"}</Button>
             </div>
+            <Button className='w-full' disabled={!hasConfirmed} onClick={handleNext}>{lang === "th" ? "ถัดไป" : "Next"}</Button>
             <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />
