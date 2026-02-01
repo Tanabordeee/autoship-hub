@@ -73,7 +73,22 @@ export default function BLCheck() {
         version_bl: activeVersion,
         action_status: status // Optional: if backend needs to know it was a rejection
       })
-      if (status === "reject") {
+      if (status === "confirm") {
+        try {
+          const transaction_id = localStorage.getItem("transaction_id")
+          await api.post("/confirm-bl", {
+            transaction_id: parseInt(transaction_id || "0"),
+          })
+        } catch (e) {
+          Swal.fire({
+            title: "Error",
+            text: "Failed to confirm BL",
+            icon: "error",
+            confirmButtonText: "OK",
+          })
+        }
+      }
+      else if (status === "reject") {
         const { value: email } = await Swal.fire({
           title: "Send rejection email",
           input: "email",
@@ -94,7 +109,19 @@ export default function BLCheck() {
           setLoading(false)
           return
         }
-
+        try {
+          const transaction_id = localStorage.getItem("transaction_id")
+          await api.post("/reject-bl", {
+            transaction_id: parseInt(transaction_id || "0"),
+          })
+        } catch (e) {
+          Swal.fire({
+            title: "Error",
+            text: "Failed to reject BL",
+            icon: "error",
+            confirmButtonText: "OK",
+          })
+        }
         openRejectEmail(email)
       }
       Swal.fire({
