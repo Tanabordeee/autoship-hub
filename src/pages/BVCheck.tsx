@@ -12,6 +12,8 @@ import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import api from '@/lib/axios';
+import { Loader2 } from 'lucide-react';
+import Swal from 'sweetalert2';
 export default function BVCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BVType | null>(null);
@@ -21,6 +23,24 @@ export default function BVCheck() {
   const { setActiveProcess } = useProcess();
   const [selectedChassis, setSelectedChassis] = useState("");
   const [chassis, setChassis] = useState<string[]>([])
+  const [loading, setLoading] = useState(false);
+  const [hasConfirmed, setHasConfirmed] = useState(false);
+  const openRejectEmail = (to: string) => {
+    const subject = encodeURIComponent(`BV ${extractedData?.bv_ref_no} Rejected`)
+    const body = encodeURIComponent(`
+  Dear Customer,
+
+  Your BV No: ${extractedData?.bv_ref_no} has been rejected.
+
+  Reason:
+  - Please review the document and resubmit.
+
+  Best regards,
+  PAP Team
+    `)
+
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`
+  }
   const handleChassis = async () => {
     const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
     if (!pi_ids) {
@@ -46,7 +66,27 @@ export default function BVCheck() {
   const [activeVersion, setActiveVersion] = useState<number>(0);
   const [pdfScale, setPdfScale] = useState(1.0);
 
-  const handleExtract = () => {
+  const handleExtract = async () => {
+    const transaction_id = localStorage.getItem("transaction_id")
+    if (!transaction_id) {
+      return
+    }
+    const formData = new FormData();
+    formData.append("transaction_id", transaction_id)
+    formData.append("file", file!)
+    try {
+      setLoading(true)
+      const res = await api.post("/extract-bv", formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+      setExtractedData(res.data)
+    } catch (e) {
+      console.log(e)
+    } finally {
+      setLoading(false)
+    }
     if (extractedData) {
       // Mock re-upload / new version
       const newHistory = [...history, extractedData];
@@ -56,39 +96,11 @@ export default function BVCheck() {
       // Mock different data for the new version
       setExtractedData({
         ...extractedData,
-        version: nextVersion + 1,
+        version_bv: nextVersion + 1,
         inspection_mileage: "45,500 KM", // Simulate change
         bv_ref_no: `BVREF-2025-0001-V${nextVersion + 1}`,
       });
       setActiveVersion(newHistory.length);
-    } else {
-      // Mock extraction
-      setExtractedData({
-        type_of_vehicle: "PASSENGER CAR",
-        make: "TOYOTA",
-        model: "HILUX REVO",
-        seat: "5",
-        commonly_called: "DOUBLE CAB",
-        manufacture_grade: "G",
-        body_colour: "WHITE",
-        fuel_type: "DIESEL",
-        year_of_manufacture: "2022",
-        inspection_mileage: "45,230 KM",
-        engine_capacity: "2393 CC",
-        engine_no: "2GD-FTV-1234567",
-        driving_system: "4WD",
-        marks_of_accident_on_chassis: "NO",
-        condition_of_chassis: "GOOD",
-        country_of_origin: "JAPAN",
-        lc_no: "LC-2025-00123",
-        year_month_of_first_registration: "2022-06",
-        code_no: "BV-TH-998877",
-        date: new Date("2025-01-12"),
-        bv_ref_no: "BVREF-2025-0001",
-        lc_id: "LCID-789456",
-        version: 1,
-      });
-      setActiveVersion(0);
     }
   };
 
@@ -101,7 +113,87 @@ export default function BVCheck() {
 
   const currentVersionData = getDisplayData();
   const isHistory = activeVersion < history.length;
+  const handleConfirm = () => handleAction("confirm")
+  const handleReject = () => handleAction("reject")
+  const handleAction = async (action: string) => {
+    if (!extractedData) return
+    try {
+      const user_id = JSON.parse(localStorage.getItem("pap_user") || "{}")?.id
+      const lc_id = localStorage.getItem("lc_id")
+      const transaction_id = localStorage.getItem("transaction_id")
+      const res = await api.post("/create-bv", {
+        ...extractedData,
+        user_id: user_id,
+        lc_id: lc_id,
+        chassis: selectedChassis,
+        version_bv: activeVersion,
+      })
+      if (res.status === 200 || res.status === 201) {
+        setHasConfirmed(true)
+      }
+      if (action === "confirm") {
+        try {
+          await api.post("/confirm-bv", {
+            transaction_id: transaction_id
+          })
+        } catch (err) {
+          console.log(err)
+        }
+      }
+      else if (action === "reject") {
+        const { value: email } = await Swal.fire({
+          title: "Send rejection email",
+          input: "email",
+          inputLabel: "To",
+          inputValue: "",
+          inputPlaceholder: "customer@email.com",
+          showCancelButton: true,
+          confirmButtonText: "Open Email",
+          inputValidator: (value) => {
+            if (!value) {
+              return "Email is required"
+            }
+            return null
+          }
+        })
 
+        if (!email) {
+          setLoading(false)
+          return
+        }
+        try {
+          const transaction_id = localStorage.getItem("transaction_id")
+          await api.post("/reject-bv", {
+            transaction_id: parseInt(transaction_id || "0"),
+          })
+        } catch (e) {
+          Swal.fire({
+            title: "Error",
+            text: "Failed to reject BV",
+            icon: "error",
+            confirmButtonText: "OK",
+          })
+        }
+        openRejectEmail(email)
+      }
+      Swal.fire({
+        title: "Success",
+        text: `BV ${action === 'confirm' ? 'confirmed' : 'rejected'} successfully`,
+        icon: "success",
+        confirmButtonText: "OK",
+      })
+    } catch (err) {
+      console.error(err.response?.data || err)
+      Swal.fire({
+        title: "Error",
+        text: `BL ${action === 'confirm' ? 'confirmation' : 'rejection'} failed`,
+        icon: "error",
+        confirmButtonText: "OK",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
@@ -158,7 +250,7 @@ export default function BVCheck() {
                   <p className="font-medium">{file.name}</p>
                   <p className="text-sm text-muted-foreground">{(file.size / 1024).toFixed(1)} KB</p>
                 </div>
-                <Button onClick={handleExtract}>{lang === "th" ? "ตรวจสอบเอกสาร BV" : "Verify BV"}</Button>
+                {loading ? <Button disabled><Loader2 className="h-4 w-4 animate-spin" /></Button> : <Button onClick={handleExtract} disabled={loading}>{lang === "th" ? "ตรวจสอบเอกสาร BV" : "Verify BV"}</Button>}
               </div>
             )}
             {currentVersionData && (
@@ -408,8 +500,58 @@ export default function BVCheck() {
                             <X className="h-5 w-5 text-red-500" />
                           )}
                         </div>
-                        <Input id="date" type="date" value={currentVersionData.date instanceof Date ? currentVersionData.date.toISOString().split('T')[0] : ''} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, date: new Date(e.target.value) })} disabled={isHistory} />
+                        <Input id="date" value={currentVersionData.date} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, date: e.target.value })} disabled={isHistory} />
                       </div>
+                      <div className="space-y-2">
+                        <div className='flex items-center gap-2'>
+                          <Label htmlFor="lc_no">LC NO</Label>
+                          {currentVersionData.lc_no ? (
+                            <Check className="h-5 w-5 text-green-500" />
+                          ) : (
+                            <X className="h-5 w-5 text-red-500" />
+                          )}
+                        </div>
+                        <Input id="lc_no" value={currentVersionData.lc_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, lc_no: e.target.value })} disabled={isHistory} />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid gap-4 mt-4 border p-4 rounded-lg bg-card w-full">
+                    <h3 className="font-semibold text-lg">BV REF NO <span className="text-red-500">MISMATCH</span></h3>
+                    <div className="border rounded-md overflow-hidden">
+                      <table className="w-full text-sm">
+                        <thead className="bg-muted">
+                          <tr>
+                            <th className="px-4 py-2 text-left font-medium">Page</th>
+                            <th className="px-4 py-2 text-left font-medium">Found</th>
+                            <th className="px-4 py-2 text-left font-medium">Expected</th>
+                            <th className="px-4 py-2 text-center font-medium">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {currentVersionData?.bv_mismatch_pages?.length > 0 ? (
+                            currentVersionData.bv_mismatch_pages.map((mismatch, idx) => (
+                              <tr key={idx} className="hover:bg-muted/50 transition-colors">
+                                <td className="px-4 py-2">{mismatch.page}</td>
+                                <td className="px-4 py-2 font-mono text-xs"><Input value={mismatch.found} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, bv_mismatch_pages: currentVersionData.bv_mismatch_pages.map((item, i) => i === idx ? { ...item, found: e.target.value } : item) })} disabled={isHistory} /></td>
+                                <td className="px-4 py-2 font-mono text-xs"><Input value={mismatch.expected} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, bv_mismatch_pages: currentVersionData.bv_mismatch_pages.map((item, i) => i === idx ? { ...item, expected: e.target.value } : item) })} disabled={isHistory} /></td>
+                                <td className="px-4 py-2 text-center">
+                                  {mismatch.found === mismatch.expected ? (
+                                    <Check className="h-4 w-4 text-green-500 mx-auto" />
+                                  ) : (
+                                    <X className="h-4 w-4 text-red-500 mx-auto" />
+                                  )}
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground italic">
+                                No mismatches found
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 </div>
@@ -420,7 +562,7 @@ export default function BVCheck() {
 
                   <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
                     <PDFScopeViewer
-                      pdfUrl={docs[activeVersion % docs.length]}
+                      pdfFile={file}
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
                     />
@@ -429,9 +571,10 @@ export default function BVCheck() {
               </div>
             )}
             <div className='flex gap-2'>
-              <Button className='w-full' disabled={!extractedData || isHistory} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
-              <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData || isHistory}>{lang === "th" ? "ปฏิเสธ" : "Reject"}</Button>
+              <Button className='w-full' disabled={!extractedData || isHistory} onClick={handleConfirm}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+              <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData || isHistory} onClick={handleReject}>{lang === "th" ? "ปฏิเสธ" : "Reject"}</Button>
             </div>
+            <Button className='w-full' disabled={!hasConfirmed} onClick={handleNext}>{lang === "th" ? "ถัดไป" : "Next"}</Button>
             <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />

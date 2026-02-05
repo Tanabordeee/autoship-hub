@@ -298,7 +298,11 @@ export interface BLType{
   seal_no:string;
   size_no:string;
 }
-
+export interface bv_mismatch {
+  page:number;
+  found:string;
+  expected:string;
+}
 export interface BVType{
   type_of_vehicle:string;
   make:string;
@@ -319,10 +323,11 @@ export interface BVType{
   lc_no?:string;
   year_month_of_first_registration:string;
   code_no:string;
-  date:Date;
+  date:string;
   bv_ref_no:string;
   lc_id?:string;
-  version:number;
+  version_bv:number;
+  bv_mismatch_pages: bv_mismatch[];
 }
 
 export interface InsuranceType{
