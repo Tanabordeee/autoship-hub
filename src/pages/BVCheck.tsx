@@ -25,6 +25,11 @@ export default function BVCheck() {
   const [chassis, setChassis] = useState<string[]>([])
   const [loading, setLoading] = useState(false);
   const [hasConfirmed, setHasConfirmed] = useState(false);
+  // Versioning State
+  const [history, setHistory] = useState<BVType[]>([]);
+  const [activeVersion, setActiveVersion] = useState<number>(0);
+  const [pdfScale, setPdfScale] = useState(1.0);
+  const [checkData, setcheckData] = useState<any>();
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BV ${extractedData?.bv_ref_no} Rejected`)
     const body = encodeURIComponent(`
@@ -61,11 +66,14 @@ export default function BVCheck() {
     navigate("/insurance-check");
   }
 
-  // Versioning State
-  const [history, setHistory] = useState<BVType[]>([]);
-  const [activeVersion, setActiveVersion] = useState<number>(0);
-  const [pdfScale, setPdfScale] = useState(1.0);
-
+  const checkMatch = (val1: any, val2: any) => {
+    if (val2 == null || val2 == undefined || val2 == "") return true;
+    if (!val1 && !val2) return true;
+    if (!val1 || !val2) return false;
+    const s1 = String(val1).trim().toLowerCase().replace(/\s+/g, ' ');
+    const s2 = String(val2).trim().toLowerCase().replace(/\s+/g, ' ');
+    return s1.includes(s2) || s2.includes(s1);
+  };
   const handleExtract = async () => {
     const transaction_id = localStorage.getItem("transaction_id")
     if (!transaction_id) {
@@ -81,26 +89,27 @@ export default function BVCheck() {
           'Content-Type': 'multipart/form-data',
         },
       })
-      setExtractedData(res.data)
+
+      const newExtractedData = res.data;
+
+      if (extractedData) {
+        setHistory(prev => [...prev, extractedData]);
+      }
+      setExtractedData(newExtractedData);
+
+      setHistory(prev => {
+        setActiveVersion(prev.length);
+        return prev;
+      });
+
+      const res_check = await api.post("/check-bv", {
+        chassis: selectedChassis
+      })
+      setcheckData(res_check.data)
     } catch (e) {
       console.log(e)
     } finally {
       setLoading(false)
-    }
-    if (extractedData) {
-      // Mock re-upload / new version
-      const newHistory = [...history, extractedData];
-      setHistory(newHistory);
-      const nextVersion = newHistory.length + 1;
-
-      // Mock different data for the new version
-      setExtractedData({
-        ...extractedData,
-        version_bv: nextVersion + 1,
-        inspection_mileage: "45,500 KM", // Simulate change
-        bv_ref_no: `BVREF-2025-0001-V${nextVersion + 1}`,
-      });
-      setActiveVersion(newHistory.length);
     }
   };
 
@@ -128,7 +137,7 @@ export default function BVCheck() {
         chassis: selectedChassis,
         version_bv: activeVersion,
       })
-      if (res.status === 200 || res.status === 201) {
+      if (res.status === 200 && action === "confirm") {
         setHasConfirmed(true)
       }
       if (action === "confirm") {
@@ -307,10 +316,13 @@ export default function BVCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="make">Make</Label>
-                          {currentVersionData.make ? (
+                          {checkMatch(currentVersionData?.make, checkData?.make) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center'>
+                              <X className="h-5 w-5 text-red-500" />
+                              <p className="text-red-500">{checkData?.make}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="make" value={currentVersionData.make} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, make: e.target.value })} disabled={isHistory} />
@@ -318,10 +330,13 @@ export default function BVCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="model">Model</Label>
-                          {currentVersionData.model ? (
+                          {checkMatch(currentVersionData?.model, checkData?.model) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center'>
+                              <X className="h-5 w-5 text-red-500" />
+                              <p className="text-red-500">{checkData?.model}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="model" value={currentVersionData.model} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, model: e.target.value })} disabled={isHistory} />
@@ -329,10 +344,13 @@ export default function BVCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="seat">Seat</Label>
-                          {currentVersionData.seat ? (
+                          {checkMatch(currentVersionData?.seat, checkData?.seat) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center'>
+                              <X className="h-5 w-5 text-red-500" />
+                              <p className="text-red-500">{checkData?.seat}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="seat" value={currentVersionData.seat} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, seat: e.target.value })} disabled={isHistory} />
@@ -362,10 +380,13 @@ export default function BVCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="body_colour">Body Colour</Label>
-                          {currentVersionData.body_colour ? (
+                          {checkMatch(currentVersionData?.body_colour, checkData?.colour) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center'>
+                              <X className="h-5 w-5 text-red-500" />
+                              <p className="text-red-500">{checkData?.colour}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="body_colour" value={currentVersionData.body_colour} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, body_colour: e.target.value })} disabled={isHistory} />
@@ -373,10 +394,13 @@ export default function BVCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="fuel_type">Fuel Type</Label>
-                          {currentVersionData.fuel_type ? (
+                          {checkMatch(currentVersionData?.fuel_type, checkData?.fuel_type) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center'>
+                              <X className="h-5 w-5 text-red-500" />
+                              <p className="text-red-500">{checkData?.fuel_type}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="fuel_type" value={currentVersionData.fuel_type} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, fuel_type: e.target.value })} disabled={isHistory} />
@@ -384,10 +408,13 @@ export default function BVCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="year_of_manufacture">Year of Manufacture</Label>
-                          {currentVersionData.year_of_manufacture ? (
+                          {checkMatch(currentVersionData?.year_of_manufacture, checkData?.model_year) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center'>
+                              <X className="h-5 w-5 text-red-500" />
+                              <p className="text-red-500">{checkData?.model_year}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="year_of_manufacture" value={currentVersionData.year_of_manufacture} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, year_of_manufacture: e.target.value })} disabled={isHistory} />
@@ -417,10 +444,13 @@ export default function BVCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="engine_no">Engine No</Label>
-                          {currentVersionData.engine_no ? (
+                          {checkMatch(currentVersionData?.engine_no, checkData?.engine_no) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center'>
+                              <X className="h-5 w-5 text-red-500" />
+                              <p className="text-red-500">{checkData?.engine_no}</p>
+                            </div>
                           )}
                         </div>
                         <Input id="engine_no" value={currentVersionData.engine_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, engine_no: e.target.value })} disabled={isHistory} />
@@ -472,10 +502,14 @@ export default function BVCheck() {
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
                           <Label htmlFor="year_month_of_first_registration">Year Month of First Registration</Label>
-                          {currentVersionData.year_month_of_first_registration ? (
+                          {checkMatch(currentVersionData?.year_month_of_first_registration, checkData?.date_of_registration) ? (
                             <Check className="h-5 w-5 text-green-500" />
                           ) : (
-                            <X className="h-5 w-5 text-red-500" />
+                            <div className='flex justify-center items-center'>
+                              <X className="h-5 w-5 text-red-500" />
+                              <p className="text-red-500">{checkData?.date_of_registration}</p>
+                            </div>
+
                           )}
                         </div>
                         <Input id="year_month_of_first_registration" value={currentVersionData.year_month_of_first_registration} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, year_month_of_first_registration: e.target.value })} disabled={isHistory} />
