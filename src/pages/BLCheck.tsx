@@ -49,7 +49,7 @@ export default function BLCheck() {
     try {
       setLoading(true)
       const user_id = JSON.parse(localStorage.getItem("pap_user") || "{}")?.id
-      await api.post("/create-bl", {
+      const res = await api.post("/create-bl", {
         user_id: user_id,
         bl_number: extractedData?.bl_number,
         jo_number: extractedData?.jo_number,
@@ -73,11 +73,13 @@ export default function BLCheck() {
         version_bl: activeVersion,
         action_status: status // Optional: if backend needs to know it was a rejection
       })
+      localStorage.setItem("bl_id", res.data.id);
       if (status === "confirm") {
         try {
           const transaction_id = localStorage.getItem("transaction_id")
           await api.post("/confirm-bl", {
             transaction_id: parseInt(transaction_id || "0"),
+            bl_id: parseInt(localStorage.getItem("bl_id") || "0"),
           })
         } catch (e) {
           Swal.fire({

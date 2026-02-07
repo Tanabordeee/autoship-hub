@@ -22,6 +22,7 @@ export default function SIGeneration() {
     try {
       await api.post("/confirm_si", {
         transaction_id: parseInt(localStorage.getItem("transaction_id") || "0"),
+        si_id: parseInt(localStorage.getItem("si_id") || "0"),
       });
       setActiveProcess('bl_check');
       navigate('/bl-check');

@@ -104,22 +104,6 @@ export default function LCCheck() {
       });
       setLcLatestId(res.data.id);
       localStorage.setItem("lc_id", res.data.id);
-      try {
-        const rawString = localStorage.getItem("proforma_id");
-        const raw = JSON.parse(rawString || "[]");
-        const existing = (Array.isArray(raw) ? raw : [raw])
-          .map(id => parseInt(id?.toString() || ""))
-          .filter(id => !isNaN(id));
-
-        // Ensure we store numbers to match ProformaInvoice logic
-        const newIds = linkedPIs.map(pi => parseInt(pi.id?.toString() || "")).filter(id => !isNaN(id));
-        const unique = Array.from(new Set([...existing, ...newIds]));
-
-        localStorage.setItem("proforma_id", JSON.stringify(unique));
-      } catch (e) {
-        const newIds = linkedPIs.map(pi => parseInt(pi.id?.toString() || "")).filter(id => !isNaN(id));
-        localStorage.setItem("proforma_id", JSON.stringify(newIds));
-      }
       // Store the full saved document in history (includes DB ID)
       const confirmedVersion = { ...res.data, version: history.length + 1 };
       setHistory(prev => [...prev, confirmedVersion]);

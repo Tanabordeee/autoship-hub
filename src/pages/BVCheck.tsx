@@ -136,6 +136,7 @@ export default function BVCheck() {
         lc_id: lc_id,
         chassis: selectedChassis,
         version_bv: activeVersion,
+        transaction_id: transaction_id
       })
       if (res.status === 200 && action === "confirm") {
         setHasConfirmed(true)
