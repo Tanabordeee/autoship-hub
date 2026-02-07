@@ -3,75 +3,204 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, Shield, AlertCircle, Check, X } from 'lucide-react';
+import { Upload, Shield, AlertCircle, Check, X, FileSearch } from 'lucide-react';
 import { useState } from 'react';
 import { InsuranceType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
-import insurancepdf from "@/assets/insurance.pdf"
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
+import api from '@/lib/axios';
+import { Textarea } from '@/components/ui/textarea';
+import Swal from 'sweetalert2';
+
 export default function InsuranceCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<InsuranceType | null>(null);
   const { lang } = useChangeLanguage();
-  const [docs, setDocs] = useState([insurancepdf])
-  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
   const { setActiveProcess } = useProcess();
+  const navigate = useNavigate();
 
   // Versioning State
   const [history, setHistory] = useState<InsuranceType[]>([]);
+  const [checkData, setcheckData] = useState<any>();
   const [activeVersion, setActiveVersion] = useState<number>(0);
   const [pdfScale, setPdfScale] = useState(1.0);
+  const [hasConfirmed, setHasConfirmed] = useState(false);
+  const [fileInputKey, setFileInputKey] = useState(0);
 
-  const handleNext = () => {
-    navigate("/commercial-invoice")
-    setActiveProcess("commercial_invoice")
-  }
+  const getInsuranceInstructions = () => {
+    if (!checkData?.lc?.document_require_46a?.items) return "";
+    const insuranceDoc = checkData.lc.document_require_46a.items.find(
+      (item: any) => item.doc_type === "INSURANCE"
+    );
+    return insuranceDoc?.conditions || "";
+  };
 
-  const handleVerifyInsurance = () => {
-    if (extractedData) {
-      // Mock re-upload / new version
-      const newHistory = [...history, extractedData];
-      setHistory(newHistory);
-      const nextVersion = newHistory.length + 1;
+  const openRejectEmail = (to: string) => {
+    const subject = encodeURIComponent(`Insurance Certificate ${extractedData?.certificate_no} Rejected`);
+    const body = encodeURIComponent(`
+Dear Customer,
 
-      // Mock different data for the new version
-      setExtractedData({
+Your Insurance Certificate No: ${extractedData?.certificate_no} has been rejected.
+
+Reason:
+- Please review the document and resubmit.
+
+Best regards,
+PAP Team
+    `);
+
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+  };
+
+  const handleAction = async (status: 'confirm' | 'reject') => {
+    try {
+      setLoading(true);
+      const user_id = JSON.parse(localStorage.getItem("pap_user") || "{}")?.id;
+
+      // Call create-insurance API (Mocking payload structure based on fields)
+      await api.post("/create-insurance", {
+        user_id: user_id,
         ...extractedData,
-        name: `INSURANCE CO., LTD. (V${nextVersion + 1})`, // Simulate change
-        date_of_issue: "2025-01-12",
-        engine: "2GD-999999",
+        version_insurance: activeVersion,
+        action_status: status
       });
-      setActiveVersion(newHistory.length);
-    } else {
-      // Mock extraction
-      setExtractedData({
-        name: "INSURANCE CO., LTD.",
-        vessel: "OCEAN VOYAGER",
-        name_of_insured: "ABC TRADING CORP",
-        on_or_about: "2025-01-15",
-        special_condition_and_warranties: "Standard Marine Cargo Clauses",
-        additional_conditional: "None",
-        color: "WHITE",
-        year: "2024",
-        port_of_discharge: "LAEM CHABANG, THAILAND",
-        hs_code: "8703.23",
-        chassis_no: "MRO1234567890",
-        engine: "2GD-123456",
-        lc_number: "LC-2025-9988",
-        date_of_issue: "2025-01-10",
-        date: "2025-01-10",
-        commercial_bank: "BANGKOK BANK",
-        certify_vehicle: "YES",
-        per_commercial_invoice_no: "INV-2025-001"
+
+      if (status === "confirm") {
+        try {
+          const transaction_id = localStorage.getItem("transaction_id");
+          await api.post("/confirm-insurance", {
+            transaction_id: parseInt(transaction_id || "0"),
+          });
+        } catch (e) {
+          Swal.fire({
+            title: "Error",
+            text: "Failed to confirm Insurance",
+            icon: "error",
+            confirmButtonText: "OK",
+          });
+        }
+      } else if (status === "reject") {
+        const { value: email } = await Swal.fire({
+          title: "Send rejection email",
+          input: "email",
+          inputLabel: "To",
+          inputValue: "",
+          inputPlaceholder: "customer@email.com",
+          showCancelButton: true,
+          confirmButtonText: "Open Email",
+          inputValidator: (value) => {
+            if (!value) return "Email is required";
+            return null;
+          }
+        });
+
+        if (!email) {
+          setLoading(false);
+          return;
+        }
+
+        try {
+          const transaction_id = localStorage.getItem("transaction_id");
+          await api.post("/reject-insurance", {
+            transaction_id: parseInt(transaction_id || "0"),
+          });
+        } catch (e) {
+          Swal.fire({
+            title: "Error",
+            text: "Failed to reject Insurance",
+            icon: "error",
+            confirmButtonText: "OK",
+          });
+        }
+        openRejectEmail(email);
+      }
+
+      Swal.fire({
+        title: "Success",
+        text: `Insurance ${status === 'confirm' ? 'confirmed' : 'rejected'} successfully`,
+        icon: "success",
+        confirmButtonText: "OK",
       });
-      setActiveVersion(0);
+
+      if (extractedData) {
+        const newHistory = [...history, extractedData];
+        setHistory(newHistory);
+        setExtractedData(null);
+        setFile(null);
+        setFileInputKey(prev => prev + 1);
+        setHasConfirmed(true);
+        setActiveVersion(newHistory.length - 1);
+      }
+    } catch (e) {
+      Swal.fire({
+        title: "Error",
+        text: `Insurance ${status === 'confirm' ? 'confirmation' : 'rejection'} failed`,
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    } finally {
+      setLoading(false);
     }
-  }
+  };
+
+  const handleConfirm = () => handleAction('confirm');
+  const handleReject = () => handleAction('reject');
+
+  const handleExtract = async () => {
+    const transaction_id = localStorage.getItem("transaction_id");
+    const formData = new FormData();
+    if (!file) return;
+    formData.append('file', file);
+    formData.append("transaction_id", transaction_id || "");
+
+    try {
+      setLoading(true);
+      const getLocalStorageId = (key: string): number | null => {
+        const item = localStorage.getItem(key);
+        if (!item) return null;
+        try {
+          const parsed = JSON.parse(item);
+          if (Array.isArray(parsed)) {
+            return parsed.length > 0 ? parseInt(parsed[parsed.length - 1]) : null;
+          }
+          return parseInt(item);
+        } catch {
+          return parseInt(item);
+        }
+      };
+
+      const lc_id = getLocalStorageId("lc_id");
+      const pi_id = getLocalStorageId("proforma_id")
+      const vr_id = getLocalStorageId("vehicle_register_id")
+      const booking_id = getLocalStorageId("booking_id")
+      const bl_id = getLocalStorageId("bl_id")
+      const checkRes = await api.post("/check-insurance", {
+        lc_id,
+        pi_id,
+        vr_id,
+        booking_id,
+        bl_id
+      });
+      setcheckData(checkRes.data);
+      const response = await api.post('/extract-insurance', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setExtractedData(response.data);
+
+
+      setActiveVersion(history.length);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getDisplayData = () => {
-    if (activeVersion === history.length) {
+    if (activeVersion >= history.length) {
       return extractedData;
     }
     return history[activeVersion];
@@ -79,6 +208,20 @@ export default function InsuranceCheck() {
 
   const currentVersionData = getDisplayData();
   const isHistory = activeVersion < history.length;
+
+  const handleNext = () => {
+    setActiveProcess('commercial_invoice');
+    navigate('/commercial-invoice');
+  };
+
+  const checkMatch = (val1: any, val2: any) => {
+    if (val2 == null || val2 == undefined || val2 === "") return true;
+    if (!val1 && !val2) return true;
+    if (!val1 || !val2) return false;
+    const s1 = String(val1).trim().toLowerCase().replace(/\s+/g, ' ');
+    const s2 = String(val2).trim().toLowerCase().replace(/\s+/g, ' ');
+    return s1.includes(s2) || s2.includes(s1);
+  };
 
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
@@ -102,32 +245,36 @@ export default function InsuranceCheck() {
                   <span className="text-muted-foreground"> or drag and drop</span>
                 </Label>
                 <Input
+                  key={fileInputKey}
                   id="insurance-file"
                   type="file"
                   accept=".pdf"
                   className="hidden"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    const selectedFile = e.target.files?.[0] || null;
+                    setFile(selectedFile);
+                    if (selectedFile) setActiveVersion(history.length);
+                  }}
                 />
-                <p className="text-xs text-muted-foreground">PDF files only</p>
               </div>
             </div>
 
             {file && (
               <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
-                <Shield className="h-8 w-8 text-primary" />
+                <FileSearch className="h-8 w-8 text-primary" />
                 <div className="flex-1">
                   <p className="font-medium">{file.name}</p>
                   <p className="text-sm text-muted-foreground">{(file.size / 1024).toFixed(1)} KB</p>
                 </div>
-                <Button onClick={handleVerifyInsurance}>{lang === "th" ? "ตรวจสอบเอกสารประกัน" : "Verify Insurance"}</Button>
+                {loading ? <Button disabled>Loading...</Button> : <Button onClick={handleExtract}>{lang === "th" ? "ตรวจสอบเอกสารประกัน" : "Verify"}</Button>}
               </div>
             )}
 
             {currentVersionData && (
               <div className="flex gap-5 justify-between items-stretch">
-                <div className="w-full flex flex-col">
+                <div className="w-full">
                   {/* Version Tabs */}
-                  {(history.length > 0) && (
+                  {history.length > 0 && (
                     <div className="flex gap-2 mb-4">
                       {history.map((_, idx) => (
                         <Button
@@ -150,145 +297,159 @@ export default function InsuranceCheck() {
                   )}
 
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
-                    <h3 className="font-semibold text-lg p-0 m-0">Extracted Information</h3>
+                    <h3 className="font-semibold text-lg">Extracted Information</h3>
                     <div className="grid grid-cols-2 gap-4">
+                      {/* Form Fields */}
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
+                        <div className="flex items-center gap-2">
                           <Label htmlFor="name">Name</Label>
                           {currentVersionData.name ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
                         </div>
                         <Input id="name" value={currentVersionData.name} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, name: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
+                        <div className="flex items-center gap-2">
                           <Label htmlFor="vessel">Vessel</Label>
-                          {currentVersionData.vessel ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                          {checkMatch(currentVersionData.vessel, checkData?.booking?.vessel) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.booking?.vessel}</p></div>}
                         </div>
                         <Input id="vessel" value={currentVersionData.vessel} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, vessel: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
+                        <div className="flex items-center gap-2">
                           <Label htmlFor="name_of_insured">Name of Insured</Label>
-                          {currentVersionData.name_of_insured ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                          {checkMatch(currentVersionData.name_of_insured, checkData?.pi?.shipper) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.pi?.shipper}</p></div>}
                         </div>
-                        <Input id="name_of_insured" value={currentVersionData.name_of_insured} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, name_of_insured: e.target.value })} disabled={isHistory} />
+                        <Textarea id="name_of_insured" value={currentVersionData.name_of_insured} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, name_of_insured: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="on_or_about">On or About</Label>
-                          {currentVersionData.on_or_about ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="certificate_no">Certificate No</Label>
+                          {currentVersionData.certificate_no ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
                         </div>
-                        <Input id="on_or_about" value={currentVersionData.on_or_about} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, on_or_about: e.target.value })} disabled={isHistory} />
+                        <Input id="certificate_no" value={currentVersionData.certificate_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, certificate_no: e.target.value })} disabled={isHistory} />
                       </div>
-                      <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="special_condition_and_warranties">Special Condition & Warranties</Label>
-                          {currentVersionData.special_condition_and_warranties ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+
+                      <div className="space-y-2 col-span-2">
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="subject_matter_insured">Subject Matter Insured</Label>
+                          {checkMatch(currentVersionData.subject_matter_insured, checkData?.pi?.items?.map((item) => {
+                            if (item.description != "Freight" && item.description != "Insurance") {
+                              return item.description
+                            }
+                          }).join("\n")) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.pi?.items?.filter((item) => item.description != "Freight" && item.description != "Insurance").map((item) => item.description).join("\n")}</p></div>}
                         </div>
-                        <Input id="special_condition_and_warranties" value={currentVersionData.special_condition_and_warranties} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, special_condition_and_warranties: e.target.value })} disabled={isHistory} />
+                        <Textarea id="subject_matter_insured" value={currentVersionData.subject_matter_insured} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, subject_matter_insured: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="additional_conditional">Additional Conditional</Label>
-                          {currentVersionData.additional_conditional ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="sailing_on_or_about">Sailing On or About</Label>
+                          {checkMatch(currentVersionData.sailing_on_or_about, checkData?.booking?.etd) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.booking?.etd}</p></div>}
                         </div>
-                        <Input id="additional_conditional" value={currentVersionData.additional_conditional} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, additional_conditional: e.target.value })} disabled={isHistory} />
+                        <Input id="sailing_on_or_about" value={currentVersionData.sailing_on_or_about} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, sailing_on_or_about: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="color">Color</Label>
-                          {currentVersionData.color ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="voyage">Voyage</Label>
+                          {checkMatch(currentVersionData.voyage, checkData?.booking?.port_of_loading) && checkMatch(currentVersionData.voyage, checkData?.booking?.port_of_disch) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.booking?.port_of_loading} to {checkData?.booking?.port_of_disch}</p></div>}
                         </div>
-                        <Input id="color" value={currentVersionData.color} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, color: e.target.value })} disabled={isHistory} />
+                        <Input id="voyage" value={currentVersionData.voyage} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, voyage: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="year">Year</Label>
-                          {currentVersionData.year ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
-                        </div>
-                        <Input id="year" value={currentVersionData.year} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, year: e.target.value })} disabled={isHistory} />
-                      </div>
-                      <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="port_of_discharge">Port of Discharge</Label>
-                          {currentVersionData.port_of_discharge ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
-                        </div>
-                        <Input id="port_of_discharge" value={currentVersionData.port_of_discharge} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, port_of_discharge: e.target.value })} disabled={isHistory} />
-                      </div>
-                      <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="hs_code">HS Code</Label>
-                          {currentVersionData.hs_code ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
-                        </div>
-                        <Input id="hs_code" value={currentVersionData.hs_code} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, hs_code: e.target.value })} disabled={isHistory} />
-                      </div>
-                      <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
+                        <div className="flex items-center gap-2">
                           <Label htmlFor="chassis_no">Chassis No</Label>
-                          {currentVersionData.chassis_no ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                          {checkMatch(currentVersionData.chassis_no, checkData?.vr?.chassis_no) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.vr?.chassis_no}</p></div>}
                         </div>
                         <Input id="chassis_no" value={currentVersionData.chassis_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, chassis_no: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
+                        <div className="flex items-center gap-2">
                           <Label htmlFor="engine">Engine</Label>
-                          {currentVersionData.engine ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                          {checkMatch(currentVersionData.engine, checkData?.vr?.engine_no) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.vr?.engine_no}</p></div>}
                         </div>
                         <Input id="engine" value={currentVersionData.engine} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, engine: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="lc_number">LC Number</Label>
-                          {currentVersionData.lc_number ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
-                        </div>
-                        <Input id="lc_number" value={currentVersionData.lc_number} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, lc_number: e.target.value })} disabled={isHistory} />
-                      </div>
-                      <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
+                        <div className="flex items-center gap-2">
                           <Label htmlFor="date_of_issue">Date of Issue</Label>
-                          {currentVersionData.date_of_issue ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                          {checkMatch(currentVersionData.date_of_issue, checkData?.lc?.date_of_issue_31c) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.lc?.date_of_issue_31c}</p></div>}
                         </div>
                         <Input id="date_of_issue" value={currentVersionData.date_of_issue} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, date_of_issue: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
+                        <div className="flex items-center gap-2">
                           <Label htmlFor="date">Date</Label>
                           {currentVersionData.date ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
                         </div>
                         <Input id="date" value={currentVersionData.date} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, date: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="commercial_bank">Commercial Bank</Label>
-                          {currentVersionData.commercial_bank ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="invoice_no">Invoice No</Label>
+                          {checkMatch(currentVersionData.invoice_no, checkData?.pi?.pi_id) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.pi?.pi_id}</p></div>}
                         </div>
-                        <Input id="commercial_bank" value={currentVersionData.commercial_bank} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, commercial_bank: e.target.value })} disabled={isHistory} />
+                        <Input id="invoice_no" value={currentVersionData.invoice_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, invoice_no: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="certify_vehicle">Certify Vehicle</Label>
-                          {currentVersionData.certify_vehicle ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="commercial_invoice_no">Commercial Invoice No</Label>
+                          {checkMatch(currentVersionData.commercial_invoice_no, checkData?.bl?.description_of_goods) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.bl?.description_of_goods}</p></div>}
                         </div>
-                        <Input id="certify_vehicle" value={currentVersionData.certify_vehicle} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, certify_vehicle: e.target.value })} disabled={isHistory} />
+                        <Input id="commercial_invoice_no" value={currentVersionData.commercial_invoice_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, commercial_invoice_no: e.target.value })} disabled={isHistory} />
                       </div>
+
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="per_commercial_invoice_no">Per Commercial Invoice No</Label>
-                          {currentVersionData.per_commercial_invoice_no ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="the_letter_of_credit_number">LC Number</Label>
+                          {checkMatch(currentVersionData.the_letter_of_credit_number, checkData?.lc?.lc_no) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.lc?.lc_no}</p></div>}
                         </div>
-                        <Input id="per_commercial_invoice_no" value={currentVersionData.per_commercial_invoice_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, per_commercial_invoice_no: e.target.value })} disabled={isHistory} />
+                        <Input id="the_letter_of_credit_number" value={currentVersionData.the_letter_of_credit_number} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, the_letter_of_credit_number: e.target.value })} disabled={isHistory} />
+                      </div>
+
+                      <div className="space-y-2 col-span-2">
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="bank">Bank</Label>
+                          {checkMatch(currentVersionData.bank, checkData?.lc?.issuing_bank_52a) ? <Check className="h-5 w-5 text-green-500" /> : (checkMatch(currentVersionData.bank, checkData?.lc?.available_with_41d) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-1 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.lc?.lc_no}</p></div>)}
+                        </div>
+                        <Textarea id="bank" value={currentVersionData.bank} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, bank: e.target.value })} disabled={isHistory} />
+                      </div>
+
+                      <div className="space-y-2 col-span-2">
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="special_condition_and_warranties">Special Condition & Warranties</Label>
+                          {currentVersionData.special_condition_and_warranties ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
+                        </div>
+                        <Textarea id="special_condition_and_warranties" value={currentVersionData.special_condition_and_warranties} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, special_condition_and_warranties: e.target.value })} disabled={isHistory} />
+                      </div>
+
+                      <div className="space-y-2 col-span-2">
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor="additional_conditional">Additional Conditional</Label>
+                          {checkMatch(currentVersionData.additional_conditional, getInsuranceInstructions()) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{getInsuranceInstructions()}</p></div>}
+                        </div>
+                        <Textarea id="additional_conditional" value={currentVersionData.additional_conditional} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, additional_conditional: e.target.value })} disabled={isHistory} />
                       </div>
                     </div>
                   </div>
                 </div>
+
                 <Card className="w-[50%] flex flex-col">
                   <CardHeader>
-                    <CardTitle>ORGINAL Insurance Document {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
+                    <CardTitle>ORIGINAL Insurance Document {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>
-
                   <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
                     <PDFScopeViewer
-                      pdfUrl={docs[activeVersion % docs.length]}
+                      pdfFile={file}
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
                     />
@@ -297,12 +458,13 @@ export default function InsuranceCheck() {
               </div>
             )}
 
-            <div className='flex gap-2'>
-              <Button className='w-full' disabled={!extractedData || isHistory} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
-              <Button className='w-full bg-red-500 hover:bg-red-600' disabled={!extractedData || isHistory}>{lang === "th" ? "ปฏิเสธ" : "Reject"}</Button>
+            <div className="flex gap-2">
+              <Button className="w-full" disabled={!extractedData || isHistory} onClick={handleConfirm}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+              <Button className="w-full bg-red-500 hover:bg-red-600" disabled={!extractedData || isHistory} onClick={handleReject}>{lang === "th" ? "ปฏิเสธ" : "Reject"}</Button>
             </div>
+            <Button className="w-full" disabled={!hasConfirmed} onClick={handleNext}>{lang === "th" ? "ถัดไป" : "Next"}</Button>
 
-            <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
+            <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg p-2">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">

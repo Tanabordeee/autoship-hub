@@ -330,26 +330,24 @@ export interface BVType{
   bv_mismatch_pages: bv_mismatch[];
 }
 
-export interface InsuranceType{
-  name:string;
-  vessel:string;
-  name_of_insured:string;
-  on_or_about:string;
-  special_condition_and_warranties:string;
-  additional_conditional:string;
-  color:string;
-  year:string;
-  port_of_discharge:string;
-  hs_code:string;
-  chassis_no:string;
-  engine:string;
-  lc_number:string;
-  date_of_issue:string;
-  date:string;
-  commercial_bank:string;
-  certify_vehicle:string;
-  per_commercial_invoice_no:string;
-
+export interface InsuranceType {
+  date_of_issue: string;
+  additional_conditional: string;
+  the_letter_of_credit_number: string;
+  voyage: string;
+  engine: string;
+  date: string;
+  commercial_invoice_no: string;
+  sailing_on_or_about: string;
+  bank: string;
+  vessel: string;
+  chassis_no: string;
+  certificate_no: string;
+  special_condition_and_warranties: string;
+  subject_matter_insured: string;
+  invoice_no: string;
+  name: string;
+  name_of_insured: string;
 }
 
 export type PiItemForm = {
