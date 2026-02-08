@@ -12,6 +12,16 @@ interface LCFormProps {
     pi?: string[];
 }
 
+const STANDARD_46A_DOCS = [
+    { doc_type: 'INVOICE', item_no: 1 },
+    { doc_type: 'BILL_OF_LADING', item_no: 2 },
+    { doc_type: 'INSURANCE', item_no: 3 },
+    { doc_type: 'CERTIFICATE_OF_REGISTRATION', item_no: 4 },
+    { doc_type: 'TRANSLATION', item_no: 5 },
+    { doc_type: 'INSPECTION_CERTIFICATE', item_no: 6 },
+    { doc_type: 'INSPECTION_CERTIFICATE', item_no: 7 },
+];
+
 export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
     const [piData, setPiData] = useState<any[]>([]);
     useEffect(() => {
@@ -419,51 +429,69 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                 <div className="space-y-4 col-span-2">
                     <Label>Documents Required (46A)</Label>
                     <div className="space-y-4">
-                        {data.document_require_46a?.items?.map((item, index) => (
-                            <div key={index} className="space-y-4 p-4">
-                                <div className="flex items-center justify-between">
-                                    <span className="font-medium text-base">
-                                        {item.doc_type.replace(/_/g, ' ')}
-                                    </span>
-                                    {item.item_no && (
-                                        <span className="text-xs px-2 py-1 bg-muted rounded">
-                                            Item {item.item_no}
+                        {STANDARD_46A_DOCS.map((std, index) => {
+                            const item = data.document_require_46a?.items?.find(i => i.item_no === std.item_no) || { ...std, conditions: '', annexures: [] };
+
+                            return (
+                                <div key={index} className="space-y-4 p-4 border rounded-md">
+                                    <div className="flex items-center justify-between">
+                                        <span className="font-medium text-base">
+                                            {item.doc_type.replace(/_/g, ' ')}
                                         </span>
-                                    )}
-                                </div>
+                                        {item.item_no && (
+                                            <span className="text-xs px-2 py-1 bg-muted rounded">
+                                                Item {item.item_no}
+                                            </span>
+                                        )}
+                                    </div>
 
-                                <div className="space-y-2">
-                                    <Textarea
-                                        id="conditions"
-                                        value={item.conditions || ''}
-                                        onChange={(e) => {
-                                            if (readOnly) return;
-                                            onUpdate({ ...data, document_require_46a: { ...data.document_require_46a, items: data.document_require_46a.items.map((i, idx) => idx === index ? { ...i, conditions: e.target.value } : i) } })
-                                        }}
-                                        className="resize-none h-32"
-                                        disabled={readOnly}
-                                    />
-                                    {item.annexures && item.annexures.length > 0 && (
-                                        <div className="space-y-3 mt-2">
-                                            <span className="font-medium text-lg">Annexures</span>
+                                    <div className="space-y-2">
+                                        <Textarea
+                                            id={`conditions-${index}`}
+                                            value={item.conditions || ''}
+                                            onChange={(e) => {
+                                                if (readOnly) return;
+                                                const currentItems = data.document_require_46a?.items || [];
+                                                const existingIdx = currentItems.findIndex(i => i.item_no === std.item_no);
 
-                                            {item.annexures.map((annexure, aIdx) => (
-                                                <div key={aIdx}>
-                                                    <div className="text-xs text-muted-foreground mb-1">
-                                                        Annexure {annexure.code ?? aIdx + 1}
-                                                    </div>
+                                                let newItems;
+                                                if (existingIdx > -1) {
+                                                    newItems = currentItems.map((i, idx) =>
+                                                        idx === existingIdx ? { ...i, conditions: e.target.value } : i
+                                                    );
+                                                } else {
+                                                    newItems = [...currentItems, { ...item, conditions: e.target.value }];
+                                                }
 
-                                                    <Textarea
-                                                        value={annexure.text || ''}
-                                                        onChange={(e) => {
-                                                            if (readOnly) return;
+                                                onUpdate({
+                                                    ...data,
+                                                    document_require_46a: { ...data.document_require_46a, items: newItems }
+                                                });
+                                            }}
+                                            className="resize-none h-32"
+                                            disabled={readOnly}
+                                        />
+                                        {item.annexures && item.annexures.length > 0 && (
+                                            <div className="space-y-3 mt-2">
+                                                <span className="font-medium text-lg">Annexures</span>
 
-                                                            onUpdate({
-                                                                ...data,
-                                                                document_require_46a: {
-                                                                    ...data.document_require_46a,
-                                                                    items: data.document_require_46a.items.map((i, idx) =>
-                                                                        idx === index
+                                                {item.annexures.map((annexure, aIdx) => (
+                                                    <div key={aIdx}>
+                                                        <div className="text-xs text-muted-foreground mb-1">
+                                                            Annexure {annexure.code ?? aIdx + 1}
+                                                        </div>
+
+                                                        <Textarea
+                                                            value={annexure.text || ''}
+                                                            onChange={(e) => {
+                                                                if (readOnly) return;
+                                                                const currentItems = data.document_require_46a?.items || [];
+                                                                const existingIdx = currentItems.findIndex(i => i.item_no === std.item_no);
+
+                                                                let newItems;
+                                                                if (existingIdx > -1) {
+                                                                    newItems = currentItems.map((i, idx) =>
+                                                                        idx === existingIdx
                                                                             ? {
                                                                                 ...i,
                                                                                 annexures: i.annexures?.map((a, ai) =>
@@ -471,20 +499,37 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                                                                                 ),
                                                                             }
                                                                             : i
-                                                                    ),
-                                                                },
-                                                            });
-                                                        }}
-                                                        className="resize-none h-28"
-                                                        disabled={readOnly}
-                                                    />
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
+                                                                    );
+                                                                } else {
+                                                                    // This case should ideally not happen if we don't allow adding annexures manually here,
+                                                                    // but handle it just in case for completeness.
+                                                                    newItems = [...currentItems, {
+                                                                        ...item,
+                                                                        annexures: item.annexures?.map((a, ai) =>
+                                                                            ai === aIdx ? { ...a, text: e.target.value } : a
+                                                                        )
+                                                                    }];
+                                                                }
+
+                                                                onUpdate({
+                                                                    ...data,
+                                                                    document_require_46a: {
+                                                                        ...data.document_require_46a,
+                                                                        items: newItems
+                                                                    },
+                                                                });
+                                                            }}
+                                                            className="resize-none h-28"
+                                                            disabled={readOnly}
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
             </div>
