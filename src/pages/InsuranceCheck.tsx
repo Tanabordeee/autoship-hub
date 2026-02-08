@@ -59,20 +59,20 @@ PAP Team
     try {
       setLoading(true);
       const user_id = JSON.parse(localStorage.getItem("pap_user") || "{}")?.id;
-
+      const transaction_id = localStorage.getItem("transaction_id");
       // Call create-insurance API (Mocking payload structure based on fields)
-      await api.post("/create-insurance", {
+      const res = await api.post("/create-insurance", {
         user_id: user_id,
         ...extractedData,
+        transaction_id: parseInt(transaction_id || "0"),
         version_insurance: activeVersion,
-        action_status: status
       });
-
+      localStorage.setItem("insurance_id", res.data.id);
       if (status === "confirm") {
         try {
-          const transaction_id = localStorage.getItem("transaction_id");
           await api.post("/confirm-insurance", {
             transaction_id: parseInt(transaction_id || "0"),
+            insurance_id: parseInt(localStorage.getItem("insurance_id") || "0"),
           });
         } catch (e) {
           Swal.fire({
@@ -106,6 +106,7 @@ PAP Team
           const transaction_id = localStorage.getItem("transaction_id");
           await api.post("/reject-insurance", {
             transaction_id: parseInt(transaction_id || "0"),
+            insurance_id: parseInt(localStorage.getItem("insurance_id") || "0"),
           });
         } catch (e) {
           Swal.fire({
