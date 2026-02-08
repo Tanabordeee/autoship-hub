@@ -113,8 +113,10 @@ export default function BLCheck() {
         }
         try {
           const transaction_id = localStorage.getItem("transaction_id")
+          const bl_id = localStorage.getItem("bl_id")
           await api.post("/reject-bl", {
             transaction_id: parseInt(transaction_id || "0"),
+            bl_id: parseInt(bl_id || "0"),
           })
         } catch (e) {
           Swal.fire({
