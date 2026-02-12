@@ -145,7 +145,7 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange }
     }
 
     return (
-        <div className="relative flex-1 overflow-hidden flex flex-col bg-slate-200/50 rounded-xl border border-border">
+        <div className="relative flex-1 overflow-hidden flex flex-col bg-slate-200/50 rounded-xl border border-border max-h-[80vh] overflow-y-auto">
             <div className="flex-1 overflow-y-auto p-4 flex flex-col items-center gap-8 scroll-smooth" ref={containerRef}>
                 {pdfDoc && Array.from({ length: numPages }, (_, i) => (
                     <PdfPage

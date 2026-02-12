@@ -66,7 +66,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
     };
 
     return (
-        <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
+        <div className="grid gap-4 border p-4 rounded-lg bg-card w-full max-h-[90vh] overflow-y-auto">
             <h3 className="font-semibold text-lg">Extracted Information</h3>
             <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">

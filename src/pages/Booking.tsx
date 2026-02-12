@@ -176,8 +176,8 @@ export default function Booking() {
               </div>
             )}
             {extractedData && (
-              <div className='flex gap-5 justify-between items-stretch'>
-                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
+              <div className='flex gap-5 justify-between items-stretch '>
+                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full max-h-[93vh] overflow-y-auto">
                   <h3 className="font-semibold text-lg">Extracted Information</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">

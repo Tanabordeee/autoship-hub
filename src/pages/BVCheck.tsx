@@ -138,6 +138,7 @@ export default function BVCheck() {
         version_bv: activeVersion,
         transaction_id: transaction_id
       })
+      localStorage.setItem("bv_id", res.data.id);
       if (res.status === 200 && action === "confirm") {
         setHasConfirmed(true)
       }
@@ -265,7 +266,7 @@ export default function BVCheck() {
             )}
             {currentVersionData && (
               <div className='flex gap-5 justify-between items-stretch'>
-                <div className="w-full">
+                <div className="w-full max-h-[95vh] overflow-y-auto">
                   {/* Version Tabs */}
                   {(history.length > 0) && (
                     <div className="flex gap-2 mb-4">

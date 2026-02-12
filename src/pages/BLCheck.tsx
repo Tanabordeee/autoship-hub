@@ -278,7 +278,7 @@ export default function BLCheck() {
             )}
             {currentVersionData && (
               <div className='flex gap-5 justify-between items-stretch'>
-                <div className="w-full">
+                <div className="w-[80%] max-h-[95vh] overflow-y-auto">
                   {/* Version Tabs */}
                   {(history.length > 0) && (
                     <div className="flex gap-2 mb-4">

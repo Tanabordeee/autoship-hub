@@ -299,7 +299,7 @@ PAP Team
 
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
                     <h3 className="font-semibold text-lg">Extracted Information</h3>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-4 max-h-[90vh] overflow-y-auto">
                       {/* Form Fields */}
                       <div className="space-y-2">
                         <div className="flex items-center gap-2">
@@ -448,7 +448,7 @@ PAP Team
                   <CardHeader>
                     <CardTitle>ORIGINAL Insurance Document {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>
-                  <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
+                  <CardContent className="p-5 flex-1 flex flex-col">
                     <PDFScopeViewer
                       pdfFile={file}
                       scale={pdfScale}
