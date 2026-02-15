@@ -10,7 +10,7 @@ export interface User {
 }
 
 // Transaction status
-export type TransactionStatus = 'in_progress' | 'completed' | 'rejected';
+export type TransactionStatus = 'pending' | 'in_progress' | 'completed' | 'rejected' | 'approved';
 
 export type ProcessStep = 
   | 'proforma_invoice'
@@ -25,11 +25,16 @@ export type ProcessStep =
   | 'bencer';
 
 export interface Transaction {
-  id: string;
-  createdAt: string;
+  id: number;
   status: TransactionStatus;
-  currentProcess: ProcessStep;
-  proformaInvoiceId?: string;
+  current_process: ProcessStep;
+  createdAt?: string;
+  lc_id?: number | null;
+  si_id?: number | null;
+  bl_id?: number | null;
+  insurance_id?: number | null;
+  commercial_invoice_id?: number | null;
+  bencer_id?: number | null;
   assignedEmployeeId?: string;
 }
 

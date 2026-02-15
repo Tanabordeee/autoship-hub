@@ -1,64 +1,103 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search } from 'lucide-react';
+import { Search, Eye, ArrowRight } from 'lucide-react';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import { Transaction } from '@/types';
+import api from '@/lib/axios';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 const processSteps = [
-  { key: 'proforma_invoice', label: 'Pro-forma Invoice', order: 1 },
-  { key: 'lc_check', label: 'LC Check', order: 2 },
-  { key: 'booking', label: 'Booking', order: 3 },
-  { key: 'vehicle_register', label: 'Vehicle Register', order: 4 },
-  { key: 'si_generation', label: 'SI Generation', order: 5 },
-  { key: 'bl_check', label: 'BL Check', order: 6 },
-  { key: 'bv_check', label: 'BV Check', order: 7 },
-  { key: 'insurance_check', label: 'Insurance Check', order: 8 },
-  { key: 'commercial_invoice', label: 'Commercial Invoice', order: 9 },
-  { key: 'bencer', label: 'Bencer', order: 10 },
-];
-
-// Mock data
-const mockTransactions = [
-  { id: 'TRX-001', createdAt: '2024-01-15', status: 'in_progress', currentProcess: 'lc_check', customer: 'ABC Motors Ltd.' },
-  { id: 'TRX-002', createdAt: '2024-01-14', status: 'in_progress', currentProcess: 'booking', customer: 'Global Auto Co.' },
-  { id: 'TRX-003', createdAt: '2024-01-13', status: 'in_progress', currentProcess: 'bl_check', customer: 'Pacific Trading' },
-  { id: 'TRX-004', createdAt: '2024-01-12', status: 'completed', currentProcess: 'bencer', customer: 'Euro Cars GmbH' },
-  { id: 'TRX-006', createdAt: '2024-01-10', status: 'rejected', currentProcess: 'lc_check', customer: 'North Star Motors' },
+  { key: 'proforma_invoice', label: 'Pro-forma Invoice', order: 1, path: '/proforma-invoice' },
+  { key: 'lc_check', label: 'LC Check', order: 2, path: '/lc-check' },
+  { key: 'booking', label: 'Booking', order: 3, path: '/booking' },
+  { key: 'vehicle_register', label: 'Vehicle Register', order: 4, path: '/vehicle-register' },
+  { key: 'si_generation', label: 'SI Generation', order: 5, path: '/si-generation' },
+  { key: 'bl_check', label: 'BL Check', order: 6, path: '/bl-check' },
+  { key: 'bv_check', label: 'BV Check', order: 7, path: '/bv-check' },
+  { key: 'insurance_check', label: 'Insurance Check', order: 8, path: '/insurance-check' },
+  { key: 'commercial_invoice', label: 'Commercial Invoice', order: 9, path: '/commercial-invoice' },
+  { key: 'bencer', label: 'Bencer', order: 10, path: '/bencer' },
 ];
 
 export default function Transactions() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const { lang } = useChangeLanguage();
-  const filteredTransactions = mockTransactions.filter(trx => {
-    const matchesSearch = trx.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      trx.customer.toLowerCase().includes(searchTerm.toLowerCase());
+  const [transactionList, setTransactionList] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchTransactions();
+  }, []);
+
+  const fetchTransactions = async () => {
+    try {
+      setLoading(true);
+      const res = await api.get("/me/transactions");
+      setTransactionList(res.data);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredTransactions = transactionList.filter(trx => {
+    const matchesSearch = trx.id.toString().toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || trx.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
   const getStatusBadge = (status: string) => {
-    const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-      pending: 'outline',
-      in_progress: 'secondary',
-      completed: 'default',
-      rejected: 'destructive',
+    const variants: Record<string, string> = {
+      pending: 'bg-slate-100 text-slate-700 border-slate-200',
+      approved: 'bg-blue-100 text-blue-700 border-blue-200',
+      in_progress: 'bg-amber-100 text-amber-700 border-amber-200',
+      completed: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+      rejected: 'bg-rose-100 text-rose-700 border-rose-200',
     };
-    return <Badge variant={variants[status] || 'default'}>{status.replace('_', ' ')}</Badge>;
+
+    return (
+      <Badge
+        variant="outline"
+        className={`${variants[status] || 'bg-gray-100 text-gray-700'} capitalize font-medium`}
+      >
+        {status.replace('_', ' ')}
+      </Badge>
+    );
   };
 
   const getCurrentProcessLabel = (processKey: string) => {
     const step = processSteps.find(s => s.key === processKey);
-    return step ? step.label : processKey;
+    return step ? (lang === "th" ? step.label : step.label) : processKey;
   };
 
   const getProgressPercentage = (processKey: string) => {
     const step = processSteps.find(s => s.key === processKey);
     return step ? (step.order / processSteps.length) * 100 : 0;
+  };
+
+  const handleAction = (trx: Transaction) => {
+    // Store necessary IDs in localStorage for the process pages
+    localStorage.setItem("transaction_id", trx.id.toString());
+    if (trx.lc_id) localStorage.setItem("lc_id", trx.lc_id.toString());
+    if (trx.si_id) localStorage.setItem("si_id", trx.si_id.toString());
+    if (trx.bl_id) localStorage.setItem("bl_id", trx.bl_id.toString());
+    if (trx.insurance_id) localStorage.setItem("insurance_id", trx.insurance_id.toString());
+    if (trx.commercial_invoice_id) localStorage.setItem("commercial_invoice_id", trx.commercial_invoice_id.toString());
+    if (trx.bencer_id) localStorage.setItem("bencer_id", trx.bencer_id.toString());
+
+    const step = processSteps.find(s => s.key === trx.current_process);
+    if (step) {
+      navigate(step.path);
+    }
   };
 
   return (
@@ -79,7 +118,7 @@ export default function Transactions() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by ID or customer..."
+                  placeholder={lang === "th" ? "ค้นหาด้วย Transaction ID..." : "Search by Transaction ID..."}
                   className="pl-10"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -91,6 +130,8 @@ export default function Transactions() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="approved">Approved</SelectItem>
                   <SelectItem value="in_progress">In Progress</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
                   <SelectItem value="rejected">Rejected</SelectItem>
@@ -102,40 +143,48 @@ export default function Transactions() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Transaction ID</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Created</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Current Process</TableHead>
                   <TableHead>Progress</TableHead>
+                  <TableHead>Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredTransactions.length === 0 ? (
+                {loading ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground">
+                    <TableCell colSpan={5} className="text-center py-8">
+                      Loading transactions...
+                    </TableCell>
+                  </TableRow>
+                ) : filteredTransactions.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
                       No transactions found
                     </TableCell>
                   </TableRow>
                 ) : (
                   filteredTransactions.map((trx) => (
                     <TableRow key={trx.id}>
-                      <TableCell className="font-medium">{trx.id}</TableCell>
-                      <TableCell>{trx.customer}</TableCell>
-                      <TableCell>{trx.createdAt}</TableCell>
+                      <TableCell className="font-medium">#{trx.id}</TableCell>
                       <TableCell>{getStatusBadge(trx.status)}</TableCell>
-                      <TableCell>{getCurrentProcessLabel(trx.currentProcess)}</TableCell>
+                      <TableCell>{getCurrentProcessLabel(trx.current_process)}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                             <div
                               className="h-full bg-primary transition-all"
-                              style={{ width: `${getProgressPercentage(trx.currentProcess)}%` }}
+                              style={{ width: `${getProgressPercentage(trx.current_process)}%` }}
                             />
                           </div>
                           <span className="text-xs text-muted-foreground w-10">
-                            {Math.round(getProgressPercentage(trx.currentProcess))}%
+                            {Math.round(getProgressPercentage(trx.current_process))}%
                           </span>
                         </div>
+                      </TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="sm" onClick={() => handleAction(trx)}>
+                          <ArrowRight className="h-4 w-4" />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))
