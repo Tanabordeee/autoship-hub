@@ -24,8 +24,11 @@ export default function CommercialInvoice() {
   const handleNext = async () => {
     try {
       const res = await api.post("/confirm_commercial_invoice", {
-        transaction_id: localStorage.getItem("transaction_id")
+        transaction_id: localStorage.getItem("transaction_id"),
+        director,
+        bank
       })
+      localStorage.setItem("commercial_invoice_id", res.data.id);
       if (res.status === 200) {
         Swal.fire({
           icon: 'success',
@@ -62,7 +65,6 @@ export default function CommercialInvoice() {
       })
       const url = window.URL.createObjectURL(new Blob([res.data]));
       setPdfUrl(url);
-
       // Validate download
       const link = document.createElement('a');
       link.href = url;
@@ -96,8 +98,7 @@ export default function CommercialInvoice() {
           </CardHeader>
           <CardContent className="space-y-4">
 
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {commercial_invoice ? (
+            {loading ? <><Loader2 className="h-20 w-20 animate-spin" /></> : (commercial_invoice ? (
               <div style={{ height: '900px' }}>
                 <PDFScopeViewer
                   pdfUrl={pdfUrl || undefined}
@@ -105,11 +106,11 @@ export default function CommercialInvoice() {
                   onScaleChange={setScale}
                 />
               </div>
-            ) : (<div className='flex items-center justify-center gap-4 m-15'>
+            ) : (loading ? <div className='flex items-center justify-center gap-4 m-15'><Loader2 className="h-20 w-20 animate-spin" /></div> : <div className='flex items-center justify-center gap-4 m-15'>
               <FileOutput className="h-12 w-12 text-muted-foreground" />
               <p className="font-medium ">Ready for Commercial Invoice generation</p>
             </div>
-            )}
+            ))}
             <Button className="w-full" disabled={!director || !bank} onClick={createCommercialInvoice}>
               {lang === "th" ? "สร้าง Commercial Invoice" : "Generate Commercial Invoice"}
             </Button>
