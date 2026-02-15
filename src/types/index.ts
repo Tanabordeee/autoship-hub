@@ -35,6 +35,10 @@ export interface Transaction {
   insurance_id?: number | null;
   commercial_invoice_id?: number | null;
   bencer_id?: number | null;
+  booking_id?: number | null;
+  vehicle_register_id?: number | null;
+  bv_id?: number | null;
+  proforma_invoice_id?: number | null;
   assignedEmployeeId?: string;
 }
 

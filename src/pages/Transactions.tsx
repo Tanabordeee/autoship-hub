@@ -75,12 +75,14 @@ export default function Transactions() {
   };
 
   const getCurrentProcessLabel = (processKey: string) => {
-    const step = processSteps.find(s => s.key === processKey);
+    const key = processKey === 'lc' ? 'lc_check' : processKey;
+    const step = processSteps.find(s => s.key === key);
     return step ? (lang === "th" ? step.label : step.label) : processKey;
   };
 
   const getProgressPercentage = (processKey: string) => {
-    const step = processSteps.find(s => s.key === processKey);
+    const key = processKey === 'lc' ? 'lc_check' : processKey;
+    const step = processSteps.find(s => s.key === key);
     return step ? (step.order / processSteps.length) * 100 : 0;
   };
 
@@ -93,8 +95,15 @@ export default function Transactions() {
     if (trx.insurance_id) localStorage.setItem("insurance_id", trx.insurance_id.toString());
     if (trx.commercial_invoice_id) localStorage.setItem("commercial_invoice_id", trx.commercial_invoice_id.toString());
     if (trx.bencer_id) localStorage.setItem("bencer_id", trx.bencer_id.toString());
+    if (trx.booking_id) localStorage.setItem("booking_id", trx.booking_id.toString());
+    if (trx.vehicle_register_id) localStorage.setItem("vehicle_register_id", trx.vehicle_register_id.toString());
+    if (trx.bv_id) localStorage.setItem("bv_id", trx.bv_id.toString());
+    if (trx.proforma_invoice_id) localStorage.setItem("proforma_id", trx.proforma_invoice_id.toString());
 
-    const step = processSteps.find(s => s.key === trx.current_process);
+    let processKey = trx.current_process;
+    if (processKey === "lc" as any) processKey = "lc_check";
+
+    const step = processSteps.find(s => s.key === processKey);
     if (step) {
       navigate(step.path);
     }

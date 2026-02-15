@@ -2,10 +2,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useProcess } from '@/contexts/ProcessContext';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileText, FileCheck, Ship, Car, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { FileText, CheckCircle, XCircle, AlertCircle, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import { useEffect, useState } from 'react';
+import api from '@/lib/axios';
+import { Transaction } from '@/types';
 
 const PROCESS_ROUTES: Record<string, string> = {
   lc_check: '/lc-check',
@@ -38,49 +41,80 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
   const { lang } = useChangeLanguage();
-  const handleContinue = (process: string, status: string) => {
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchTransactions();
+  }, []);
+
+  const fetchTransactions = async () => {
+    try {
+      setLoading(true);
+      const res = await api.get("/transactions");
+      setTransactions(res.data);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleContinue = (trx: Transaction) => {
+    // Store necessary IDs in localStorage for the process pages
+    localStorage.setItem("transaction_id", trx.id.toString());
+    if (trx.lc_id) localStorage.setItem("lc_id", trx.lc_id.toString());
+    if (trx.si_id) localStorage.setItem("si_id", trx.si_id.toString());
+    if (trx.bl_id) localStorage.setItem("bl_id", trx.bl_id.toString());
+    if (trx.insurance_id) localStorage.setItem("insurance_id", trx.insurance_id.toString());
+    if (trx.commercial_invoice_id) localStorage.setItem("commercial_invoice_id", trx.commercial_invoice_id.toString());
+    if (trx.bencer_id) localStorage.setItem("bencer_id", trx.bencer_id.toString());
+    if (trx.booking_id) localStorage.setItem("booking_id", trx.booking_id.toString());
+    if (trx.vehicle_register_id) localStorage.setItem("vehicle_register_id", trx.vehicle_register_id.toString());
+    if (trx.bv_id) localStorage.setItem("bv_id", trx.bv_id.toString());
+    if (trx.proforma_invoice_id) localStorage.setItem("proforma_id", trx.proforma_invoice_id.toString());
+
+    let process = trx.current_process;
+    let status = trx.status;
+
+    // Handle "lc" process key variation
+    if (process === "lc" as any) process = "lc_check";
+
     const currentIndex = PROCESS_ORDER.indexOf(process);
     const nextProcess = PROCESS_ORDER[currentIndex + 1];
     const route = PROCESS_ROUTES[process];
 
-    if (route && (status === "in_progress" || status === "rejected")) {
+    if (route && (status === "in_progress" || status === "rejected" || status === "approved" || status === "pending")) {
       setActiveProcess(process);
       navigate(route);
     } else if (route && status === "completed") {
-      setActiveProcess(nextProcess);
-      navigate(PROCESS_ROUTES[nextProcess]);
+      if (nextProcess) {
+        setActiveProcess(nextProcess);
+        navigate(PROCESS_ROUTES[nextProcess]);
+      } else {
+        // Already completed the last step (bencer)
+        navigate('/transactions');
+      }
     }
   };
 
+  const completedCount = transactions.filter(t => t.status === 'completed' && t.current_process === 'bencer').length;
+  const rejectedCount = transactions.filter(t => t.status === 'rejected').length;
+  const inProgressCount = transactions.filter(t =>
+    t.status !== 'rejected' &&
+    !(t.status === 'completed' && t.current_process === 'bencer')
+  ).length;
+
   const stats = [
-    { title: 'Completed', value: '48', icon: CheckCircle, color: 'text-green-600' },
-    { title: 'Rejected', value: '3', icon: XCircle, color: 'text-destructive' },
-    { title: 'In Progress', value: '7', icon: AlertCircle, color: 'text-blue-600' },
+    { title: 'Completed', value: completedCount.toString(), icon: CheckCircle, color: 'text-green-600' },
+    { title: 'Rejected', value: rejectedCount.toString(), icon: XCircle, color: 'text-destructive' },
+    { title: 'In Progress', value: inProgressCount.toString(), icon: AlertCircle, color: 'text-blue-600' },
   ];
 
-  const recentTransactions = [
-    { id: 'TRX-001', customer: 'ABC Motors Ltd.', status: 'LC Check', date: '2024-01-15' },
-    { id: 'TRX-002', customer: 'Global Auto Co.', status: 'Booking', date: '2024-01-14' },
-    { id: 'TRX-003', customer: 'Pacific Trading', status: 'BL Check', date: '2024-01-13' },
-    { id: 'TRX-004', customer: 'Euro Cars GmbH', status: 'Completed', date: '2024-01-12' },
-  ];
-  // Mock data
-  const mockTransactions = [
-    { id: "TRX-001", createdAt: '2024-01-09', status: 'completed', currentProcess: 'proforma_invoice', customer: 'Asia Motors', assignedTo: '2' },
-    { id: 'TRX-002', createdAt: '2024-01-15', status: 'in_progress', currentProcess: 'lc_check', customer: 'ABC Motors Ltd.', assignedTo: '2' },
-    { id: 'TRX-003', createdAt: '2024-01-14', status: 'in_progress', currentProcess: 'booking', customer: 'Global Auto Co.', assignedTo: '1' },
-    { id: 'TRX-004', createdAt: '2024-01-13', status: 'in_progress', currentProcess: 'bl_check', customer: 'Pacific Trading', assignedTo: '2' },
-    { id: 'TRX-005', createdAt: '2024-01-12', status: 'in_progress', currentProcess: 'bencer', customer: 'Euro Cars GmbH', assignedTo: '2' },
-    { id: 'TRX-006', createdAt: '2024-01-10', status: 'rejected', currentProcess: 'lc_check', customer: 'North Star Motors', assignedTo: '2' },
-    { id: "TRX-007", createdAt: '2024-01-08', status: 'completed', currentProcess: 'proforma_invoice', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-008", createdAt: '2024-01-07', status: 'completed', currentProcess: 'booking', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-009", createdAt: '2024-01-06', status: 'completed', currentProcess: 'vehicle_register', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-010", createdAt: '2024-01-05', status: 'completed', currentProcess: 'si_generation', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-011", createdAt: '2024-01-04', status: 'completed', currentProcess: 'bl_check', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-012", createdAt: '2024-01-03', status: 'completed', currentProcess: 'bv_check', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-013", createdAt: '2024-01-02', status: 'completed', currentProcess: 'insurance_check', customer: 'Asia Motors', assignedTo: '2' },
-    { id: "TRX-014", createdAt: '2024-01-01', status: 'completed', currentProcess: 'bencer', customer: 'Asia Motors', assignedTo: '2' },
-  ];
+  const recentTransactions = [...transactions]
+    .sort((a, b) => b.id - a.id) // Sort by descending ID as a proxy for date since createdAt might be missing
+    .slice(0, 4);
+
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -103,7 +137,7 @@ export default function Dashboard() {
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stat.value}</div>
+                <div className="text-2xl font-bold">{loading ? "..." : stat.value}</div>
               </CardContent>
             </Card>
           ))}
@@ -116,27 +150,33 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {recentTransactions.map((trx) => (
-                  <div
-                    key={trx.id}
-                    className="flex items-center justify-between p-3 border border-border rounded-lg"
-                  >
-                    <div>
-                      <p className="font-medium text-sm">{trx.id}</p>
-                      <p className="text-xs text-muted-foreground">{trx.customer}</p>
+                {loading ? (
+                  <p className="text-center py-4 text-muted-foreground">Loading recent transactions...</p>
+                ) : recentTransactions.length === 0 ? (
+                  <p className="text-center py-4 text-muted-foreground">No transactions found</p>
+                ) : (
+                  recentTransactions.map((trx) => (
+                    <div
+                      key={trx.id}
+                      className="flex items-center justify-between p-3 border border-border rounded-lg"
+                    >
+                      <div>
+                        <p className="font-medium text-sm">#{trx.id}</p>
+                        <p className="text-xs text-muted-foreground">{trx.current_process.replace('_', ' ')}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className={`text-sm font-medium capitalize`}>{trx.status.replace('_', ' ')}</p>
+                        <p className="text-xs text-muted-foreground">{trx.createdAt || ""}</p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium">{trx.status}</p>
-                      <p className="text-xs text-muted-foreground">{trx.date}</p>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {user?.role === "employee" && <>
+        {user?.role === "employee" && transactions.length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle>{lang === "th" ? "สถานะธุรกรรมทั้งหมด" : "All Transactions Status"}</CardTitle>
@@ -144,26 +184,29 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {mockTransactions.filter((trx) => {
-                  if (trx.status === "completed" && trx.currentProcess === "bencer") return false;
-                  if (trx.status === "in_progress" && trx.assignedTo !== user?.id) return false;
-                  if (trx.status === "completed" && trx.currentProcess === "proforma_invoice") return true;
-                  return true;
-                }).map((trx) => (
-                  <QuickAction
-                    key={trx.id}
-                    icon={FileText}
-                    title={trx.id}
-                    description={trx.customer}
-                    currentProcess={trx.currentProcess}
-                    status={trx.status}
-                    onContinue={() => handleContinue(trx.currentProcess, trx.status)}
-                  />
-                ))}
+                {transactions
+                  .filter((trx) => {
+                    // Filter out truly finished transactions
+                    if (trx.status === "completed" && trx.current_process === "bencer") return false;
+                    return true;
+                  })
+                  .slice(0, 5) // Just show top few on dashboard
+                  .map((trx) => (
+                    <QuickAction
+                      key={trx.id}
+                      icon={FileText}
+                      title={`#${trx.id}`}
+                      description={trx.current_process.replace('_', ' ')}
+                      currentProcess={trx.current_process === 'lc_check' ? 'LC Check' : trx.current_process.replace('_', ' ')}
+                      status={trx.status}
+                      rawProcess={trx.current_process}
+                      onContinue={() => handleContinue(trx)}
+                    />
+                  ))}
               </div>
             </CardContent>
           </Card>
-        </>}
+        )}
       </div>
     </AppLayout>
   );
@@ -175,6 +218,7 @@ function QuickAction({
   description,
   currentProcess,
   status,
+  rawProcess,
   onContinue
 }: {
   icon: React.ElementType;
@@ -182,46 +226,47 @@ function QuickAction({
   description: string;
   currentProcess: string;
   status: string;
+  rawProcess: string;
   onContinue?: () => void;
 }) {
   const { lang } = useChangeLanguage();
+
+  const isFinished = status === 'completed' && rawProcess === 'bencer';
+  const displayStatus = isFinished ? 'completed' : (status === 'rejected' ? 'rejected' : 'in_progress');
+
   const statusColorMap: Record<string, { text: string; bg: string }> = {
-    in_progress: {
-      text: 'text-blue-600',
-      bg: 'bg-blue-100',
-    },
-    completed: {
-      text: 'text-green-600',
-      bg: 'bg-green-100',
-    },
-    rejected: {
-      text: 'text-red-600',
-      bg: 'bg-red-100',
-    },
+    in_progress: { text: 'text-amber-700', bg: 'bg-amber-100' },
+    completed: { text: 'text-emerald-700', bg: 'bg-emerald-100' },
+    rejected: { text: 'text-rose-700', bg: 'bg-rose-100' },
   };
+
   return (
     <div className="relative grid grid-cols-[1fr_150px_auto] items-center gap-4 p-3 border border-border rounded-lg hover:bg-accent/50 transition-colors">
-      <div>
-        <div>
+      <div className="flex items-center gap-3">
+        <div className="p-2 bg-primary/10 rounded-lg">
           <Icon className="h-5 w-5 text-primary" />
         </div>
-        <p className="font-medium text-sm">{title}</p>
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <div>
+          <p className="font-medium text-sm">{title}</p>
+          <p className="text-xs text-muted-foreground capitalize">{description}</p>
+        </div>
       </div>
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+      <div className="text-center">
         <p
-          className={`text-xs font-medium px-5 py-2 rounded-full
-      ${statusColorMap[status]?.text ?? 'text-muted-foreground'}
-      ${statusColorMap[status]?.bg ?? 'bg-muted'}
-    `}
+          className={`text-xs font-semibold px-3 py-1 rounded-full inline-block
+            ${statusColorMap[displayStatus]?.text ?? 'text-muted-foreground'}
+            ${statusColorMap[displayStatus]?.bg ?? 'bg-muted'}
+          `}
         >
-          {status === "completed" ? lang === "th" ? "เสร็จสิ้น" : "Completed" : status === "in_progress" ? lang === "th" ? "กำลังดำเนินการ" : "In Progress" : lang === "th" ? "ถูกปฏิเสธ" : "Rejected"}
+          {displayStatus === "completed" ? (lang === "th" ? "เสร็จสิ้น" : "Completed") :
+            displayStatus === "rejected" ? (lang === "th" ? "ถูกปฏิเสธ" : "Rejected") :
+              (lang === "th" ? "กำลังดำเนินการ" : "In Progress")}
         </p>
       </div>
-      <div className='text-center flex flex-col gap-2'>
-        <p className="text-base font-medium text-muted-foreground">{currentProcess}</p>
-      </div>
-      <Button className='bg-green-500 hover:bg-green-600' onClick={onContinue}>{lang === "th" ? "ดำเนินการต่อ" : "Continue"}</Button>
+      <Button size="sm" className='bg-green-600 hover:bg-green-700' onClick={onContinue}>
+        {lang === "th" ? "ดำเนินการต่อ" : "Continue"}
+        <ArrowRight className="ml-2 h-4 w-4" />
+      </Button>
     </div>
   );
 }
