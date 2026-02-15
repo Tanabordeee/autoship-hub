@@ -44,6 +44,7 @@ const menuItems = {
     { title: 'Commercial Invoice', url: '/commercial-invoice', icon: Receipt },
     { title: 'Bencer', url: '/bencer', icon: FileText },
     { title: 'My Transactions', url: '/transactions', icon: ClipboardList },
+    { title: 'Audit Trail', url: '/audit-trail', icon: History },
   ],
   admin: [
     { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
@@ -128,8 +129,9 @@ export function AppSidebar() {
 
                 // 4. It's 'My Transactions'
                 const isTransactions = item.title === 'My Transactions';
+                const isAuditTrail = item.title === 'Audit Trail';
 
-                const isAllowed = !isEmployee || isDashboard || isTransactions || isProcessUnlocked;
+                const isAllowed = !isEmployee || isDashboard || isTransactions || isProcessUnlocked || isAuditTrail;
                 const isDisabled = !isAllowed;
 
                 return (

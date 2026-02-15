@@ -5,45 +5,72 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, Search } from 'lucide-react';
+import { AlertCircle, Search, Loader2 } from 'lucide-react';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import api from '@/lib/axios';
+import { useEffect } from 'react';
 
-// Mock audit logs
-const mockAuditLogs = [
-  { id: '1', userName: 'Employee User', action: 'CREATE', details: 'Created Pro-forma Invoice PI-001', timestamp: '2024-01-15 14:32:00', entityType: 'ProformaInvoice', entityId: 'PI-001' },
-  { id: '2', userName: 'Employee User', action: 'ACCEPT', details: 'Accepted Pro-forma Invoice PI-001', timestamp: '2024-01-15 15:10:00', entityType: 'ProformaInvoice', entityId: 'PI-001' },
-  { id: '3', userName: 'Employee User', action: 'UPLOAD', details: 'Uploaded LC document for TRX-001', timestamp: '2024-01-15 16:00:00', entityType: 'LC', entityId: 'LC-001' },
-  { id: '4', userName: 'Employee User', action: 'ACCEPT', details: 'Accepted LC document LC-001', timestamp: '2024-01-15 16:30:00', entityType: 'LC', entityId: 'LC-001' },
-  { id: '5', userName: 'Admin User', action: 'CREATE', details: 'Created new user account', timestamp: '2024-01-14 10:00:00', entityType: 'User', entityId: 'USER-005' },
-  { id: '6', userName: 'Employee User', action: 'REJECT', details: 'Rejected BV document BV-002', timestamp: '2024-01-14 11:45:00', entityType: 'BV', entityId: 'BV-002' },
-];
+interface AuditLog {
+  id: number;
+  create_at: string;
+  action_type: string;
+  entity_type: string;
+  user_name: string;
+  transaction_id: number;
+}
 
 export default function AuditTrail() {
+  const [logs, setLogs] = useState<AuditLog[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [actionFilter, setActionFilter] = useState<string>('all');
   const { lang } = useChangeLanguage();
-  const filteredLogs = mockAuditLogs.filter(log => {
-    const matchesSearch = log.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.details.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.entityId.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesAction = actionFilter === 'all' || log.action === actionFilter;
+
+  useEffect(() => {
+    fetchLogs();
+  }, []);
+
+  const fetchLogs = async () => {
+    try {
+      setLoading(true);
+      const res = await api.get('/audit-logs');
+      setLogs(res.data);
+    } catch (err) {
+      console.error('Failed to fetch audit logs:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredLogs = logs.filter(log => {
+    const matchesSearch = log.user_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      log.entity_type.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      log.transaction_id?.toString().includes(searchTerm);
+    const matchesAction = actionFilter === 'all' || log.action_type === actionFilter;
     return matchesSearch && matchesAction;
   });
 
   const getActionBadge = (action: string) => {
-    const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-      CREATE: 'default',
-      ACCEPT: 'secondary',
-      REJECT: 'destructive',
-      UPLOAD: 'outline',
-      UPDATE: 'secondary',
-      DELETE: 'destructive',
+    const actionLower = action.toLowerCase();
+    const variants: Record<string, string> = {
+      create: 'bg-green-100 text-green-700 border-green-200',
+      extract: 'bg-blue-100 text-blue-700 border-blue-200',
+      approve: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+      reject: 'bg-rose-100 text-rose-700 border-rose-200',
+      export: 'bg-amber-100 text-amber-700 border-amber-200',
+      confirm: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+      generate: 'bg-purple-100 text-purple-700 border-purple-200',
     };
-    return <Badge variant={variants[action] || 'outline'}>{action}</Badge>;
+
+    return (
+      <Badge variant="outline" className={`${variants[actionLower] || 'bg-slate-100 text-slate-700 border-slate-200'} capitalize`}>
+        {action}
+      </Badge>
+    );
   };
 
   return (
-    <AppLayout allowedRoles={['admin']}>
+    <AppLayout allowedRoles={["employee", 'admin']}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{lang === "th" ? "บันทึกการดำเนินการ" : "Audit Trail"}</h1>
@@ -60,7 +87,7 @@ export default function AuditTrail() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by user, details, or ID..."
+                  placeholder="Search by user, Entity, or TransactionID..."
                   className="pl-10"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -72,12 +99,13 @@ export default function AuditTrail() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Actions</SelectItem>
-                  <SelectItem value="CREATE">Create</SelectItem>
-                  <SelectItem value="ACCEPT">Accept</SelectItem>
-                  <SelectItem value="REJECT">Reject</SelectItem>
-                  <SelectItem value="UPLOAD">Upload</SelectItem>
-                  <SelectItem value="UPDATE">Update</SelectItem>
-                  <SelectItem value="DELETE">Delete</SelectItem>
+                  <SelectItem value="create">Create</SelectItem>
+                  <SelectItem value="extract">Extract</SelectItem>
+                  <SelectItem value="approve">Approve</SelectItem>
+                  <SelectItem value="reject">Reject</SelectItem>
+                  <SelectItem value="export">Export</SelectItem>
+                  <SelectItem value="confirm">Confirm</SelectItem>
+                  <SelectItem value="generate">Generate</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -93,7 +121,14 @@ export default function AuditTrail() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredLogs.length === 0 ? (
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-10">
+                      <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                      <p className="mt-2 text-muted-foreground">Loading audit logs...</p>
+                    </TableCell>
+                  </TableRow>
+                ) : filteredLogs.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-muted-foreground">
                       No audit logs found
@@ -102,15 +137,17 @@ export default function AuditTrail() {
                 ) : (
                   filteredLogs.map((log) => (
                     <TableRow key={log.id}>
-                      <TableCell className="text-sm">{log.timestamp}</TableCell>
-                      <TableCell className="font-medium">{log.userName}</TableCell>
-                      <TableCell>{getActionBadge(log.action)}</TableCell>
-                      <TableCell>
-                        <span className="text-xs text-muted-foreground">{log.entityType}</span>
-                        <br />
-                        <span className="font-mono text-sm">{log.entityId}</span>
+                      <TableCell className="text-sm">
+                        {new Date(log.create_at).toLocaleString()}
                       </TableCell>
-                      <TableCell className="max-w-md truncate">{log.details}</TableCell>
+                      <TableCell className="font-medium">{log.user_name}</TableCell>
+                      <TableCell>{getActionBadge(log.action_type)}</TableCell>
+                      <TableCell className="capitalize">
+                        {log.entity_type}
+                      </TableCell>
+                      <TableCell className="font-mono text-sm">
+                        {log.transaction_id}
+                      </TableCell>
                     </TableRow>
                   ))
                 )}
