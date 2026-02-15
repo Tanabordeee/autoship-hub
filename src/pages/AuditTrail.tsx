@@ -89,7 +89,7 @@ export default function AuditTrail() {
                   <TableHead>User</TableHead>
                   <TableHead>Action</TableHead>
                   <TableHead>Entity</TableHead>
-                  <TableHead>Details</TableHead>
+                  <TableHead>TransactionID</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
