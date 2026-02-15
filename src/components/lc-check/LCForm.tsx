@@ -19,7 +19,7 @@ const STANDARD_46A_DOCS = [
     { doc_type: 'CERTIFICATE_OF_REGISTRATION', item_no: 4 },
     { doc_type: 'TRANSLATION', item_no: 5 },
     { doc_type: 'INSPECTION_CERTIFICATE', item_no: 6 },
-    { doc_type: 'INSPECTION_CERTIFICATE', item_no: 7 },
+    { doc_type: 'BENEFICIARY_CERTIFICATE', item_no: 7 },
 ];
 
 export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
