@@ -1,19 +1,95 @@
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, AlertCircle } from 'lucide-react';
+import { FileText, AlertCircle, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useProcess } from '@/contexts/ProcessContext';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import api from '@/lib/axios';
+import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
+import Swal from 'sweetalert2';
 
 export default function Bencer() {
   const { lang } = useChangeLanguage();
   const { setActiveProcess } = useProcess();
-  const [bencer_document, SetBenCerDocument] = useState("w");
+  const navigate = useNavigate();
+  const [bencer_document, setBencerDocument] = useState(false);
   const [date, setDate] = useState('');
+  const [director, setDirector] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [scale, setScale] = useState(1.0);
+
+  const handleNext = async () => {
+    try {
+      const res = await api.post("/confirm_bencer", {
+        transaction_id: localStorage.getItem("transaction_id"),
+        date,
+        director
+      })
+      if (res.status === 200) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Success',
+          text: 'Bencer Document has been confirmed!',
+        })
+      }
+    } catch (err) {
+      console.log(err)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Failed to confirm Bencer Document',
+      })
+    }
+  };
+
+  const createBencer = async () => {
+    const lc_id = localStorage.getItem("lc_id")
+    const vehicle_register_id = localStorage.getItem("vehicle_register_id")
+    const transaction_id = localStorage.getItem("transaction_id")
+    const commercial_invoice_id = localStorage.getItem("commercial_invoice_id")
+    try {
+      setLoading(true);
+      const res = await api.post("/generate-bencer", {
+        lc_id,
+        vehicle_register_id,
+        transaction_id,
+        commercial_invoice_id,
+        date,
+        director
+      }, {
+        responseType: 'blob',
+      })
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      setPdfUrl(url);
+      // Validate download
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `bencer_${Date.now()}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setBencerDocument(true);
+      Swal.fire({
+        icon: 'success',
+        title: 'Success',
+        text: 'Bencer Document generated successfully!',
+      })
+    } catch (e) {
+      console.log(e);
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Failed to generate Bencer Document',
+      })
+    } finally {
+      setLoading(false);
+    }
+  }
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
@@ -31,72 +107,40 @@ export default function Bencer() {
               <Label htmlFor="date">DATE</Label>
               <Input id="date" value={date} onChange={(e) => setDate(e.target.value)} type="date" />
             </div>
-            {bencer_document && date ? (
-              <div className='text-xs p-20 border border-border rounded-lg mx-auto bg-white shadow-lg a4'>
-                <div className='flex'>
-                  <img src="logopap.png" alt="" className='w-28' />
-                  <div className='flex flex-col'>
-                    <p className='mt-5 font-bold text-xs'>PAP Prosperity Co Ltd 28, Soi Petchkasem 36, Pakkhlong Paseecharoen Paseecharoen,</p>
-                    <p className='font-bold text-xs'>Bangkok, Thailand 10160</p>
-                  </div>
-                </div>
-                <div className='flex justify-end my-10'>
-                  <p className='font-bold text-sm'>{date && new Date(date).toLocaleDateString('en-US', {
-                    month: 'long',
-                    day: '2-digit',
-                    year: 'numeric',
-                  })
-                    .toUpperCase()}</p>
-                </div>
-                <div className='ml-5'>
-                  <p className='font-bold text-lg'>TO WHOM IT MAY CONCERN</p>
-                  <p className='text-base'>THE DOCUMENTARY CREDIT NUMBER. DB7117LC2513497</p>
-                  <p className='text-base'>DATE OF ISSUE : 251009</p>
-                  <p className='text-base'>ISSUING BANK : COMMERCIAL BANK OF CEYLON PLC COLOMBO</p>
-                </div>
-                <div className='ml-5 my-10'>
-                  <p className='text-lg'>BENEFICIATRY'S CERTIFICATE CONFIRMING ALL ADVISING CHARGES OUTSIDE SRILANKA
-                    HAVE BEEN SETTLED AND THAT THE VEHICLE SHIPPED UNDER THIS LETTER OF CREFIT IS  NOT MORE THAN 3 YEARS OLD AT
-                    THE TIME OF SHIPMENT AS COMPUTED FROM THE DATE OF  MANUFACTURE
-                  </p>
-                </div>
-                <div className='flex gap-20 justify-center'>
-                  <div className='flex flex-col text-center'>
-                    <p className='text-base font-medium'>CHASSIS NO.</p>
-                    <p className='text-base font-medium'>MR2A78BF104070317</p>
-                  </div>
-                  <div className='flex flex-col text-center'>
-                    <p className='text-base font-medium'>ENGINE NO.</p>
-                    <p className='text-base font-medium'>2NR6104599</p>
-                  </div>
-                </div>
-                <div className='ml-5 mt-20'>
-                  <p className='text-lg'>SHOULD YOU HAVE ANY QUESTION PLEASE FEEL FREE TO CONTACT US</p>
-                </div>
-                <div className='ml-5 mt-16'>
-                  <p className='text-base'>SINCERELY YOURS.</p>
-                  <div className='w-[30%] mt-20 text-base font-medium'>
-                    <hr className="border-t border-dashed border-black" />
-                    <p className='mt-5'>PARINYA KITPRASERT</p>
-                    <p>DIRECTOR</p>
-                    <p>PAP PROSPERITY CO LTD</p>
-                  </div>
-                </div>
-              </div>
-            ) :
-              (<div className='flex items-center justify-center gap-4 border border-border rounded-lg p-8'>
-                <FileText className="h-12 w-12 text-muted-foreground" />
-                <div>
-                  <p className="font-medium">PLEASE SELECT DATE FOR GENERATE BENCER</p>
-                  <p className="text-sm text-muted-foreground">WAITING FOR GENERATE BENCER DOCUMENT</p>
-                </div>
-              </div>
-              )}
+            <div className="space-y-2">
+              <Label htmlFor="director">DIRECTOR</Label>
+              <Input id="director" value={director} onChange={(e) => setDirector(e.target.value)} />
+            </div>
 
-            <Button className="w-full" disabled={!date}>
+            {bencer_document ? (
+              <div style={{ height: '700px' }}>
+                <PDFScopeViewer
+                  pdfUrl={pdfUrl || undefined}
+                  scale={scale}
+                  onScaleChange={setScale}
+                />
+              </div>
+            ) : (
+              loading ? (
+                <div className='flex items-center justify-center gap-4 p-20'>
+                  <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                  <p className="font-medium">GENERATING BENCER DOCUMENT...</p>
+                </div>
+              ) : (
+                <div className='flex items-center justify-center gap-4 border border-border rounded-lg p-8'>
+                  <FileText className="h-12 w-12 text-muted-foreground" />
+                  <div>
+                    <p className="font-medium">PLEASE SELECT DATE FOR GENERATE BENCER</p>
+                    <p className="text-sm text-muted-foreground">WAITING FOR GENERATE BENCER DOCUMENT</p>
+                  </div>
+                </div>
+              )
+            )}
+
+            <Button className="w-full" disabled={!date || !director || loading} onClick={createBencer}>
               {lang === "th" ? "สร้าง Bencer" : "Generate Bencer"}
             </Button>
-            <Button className='w-full' disabled={!bencer_document}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+            <Button className='w-full' disabled={!bencer_document || loading} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
           </CardContent>
         </Card>
       </div>
