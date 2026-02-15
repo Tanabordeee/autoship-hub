@@ -173,6 +173,7 @@ export default function LCCheck() {
   };
   const handleExportExcel = async () => {
     const exportId = currentVersionData?.id || LcLatestId;
+    const transactionId = localStorage.getItem("transaction_id");
 
     if (!exportId) {
       Swal.fire({
@@ -185,6 +186,7 @@ export default function LCCheck() {
 
     try {
       const res = await api.get(`/lc-excel/${exportId}`, {
+        params: { transaction_id: transactionId },
         responseType: "blob",
       });
       const url = window.URL.createObjectURL(new Blob([res.data]));

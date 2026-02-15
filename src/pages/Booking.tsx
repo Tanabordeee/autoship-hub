@@ -45,7 +45,9 @@ export default function Booking() {
     handleChassis()
   }, [])
   const handleExcel = async () => {
+    const transaction_id = localStorage.getItem("transaction_id");
     await api.get(`/booking-excel/${bookingId}`, {
+      params: { transaction_id: transaction_id },
       responseType: "blob",
     })
       .then((response) => {

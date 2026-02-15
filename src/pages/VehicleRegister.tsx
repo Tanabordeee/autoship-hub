@@ -96,7 +96,9 @@ export default function VehicleRegister() {
     }
   }
   const handleExcel = async () => {
+    const transactionId = localStorage.getItem("transaction_id");
     await api.get(`/vehicle-register-excel/${VehicleRegisterID}`, {
+      params: { transaction_id: transactionId },
       responseType: "blob",
     })
       .then((response) => {
