@@ -50,7 +50,6 @@ const menuItems = {
     { title: 'Analytics', url: '/analytics', icon: BarChart3 },
     { title: 'User Management', url: '/users', icon: Users },
     { title: 'Audit Trail', url: '/audit-trail', icon: History },
-    { title: 'All Transactions', url: '/transactions', icon: ClipboardList },
   ],
 };
 

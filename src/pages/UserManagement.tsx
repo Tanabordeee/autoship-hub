@@ -8,62 +8,123 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
-import { Plus, Pencil, Trash2, AlertCircle } from 'lucide-react';
+import { Plus, Pencil, Trash2, AlertCircle, Loader2 } from 'lucide-react';
 import { User, UserRole } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
+import api from '@/lib/axios';
+import { useEffect } from 'react';
+import Swal from 'sweetalert2';
 
 export default function UserManagement() {
-  const { toast } = useToast();
   const { lang } = useChangeLanguage();
-  const [users, setUsers] = useState<User[]>(() => {
-    const stored = localStorage.getItem('pap_users');
-    return stored ? JSON.parse(stored) : [
-      { id: '1', name: 'Employee User', email: 'employee@pap-auto.com', role: 'employee' },
-      { id: '2', name: 'Admin User', email: 'admin@pap-auto.com', role: 'admin' },
-    ];
-  });
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [formData, setFormData] = useState({ email: '', role: 'employee' as UserRole, password: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', role: 'employee' as UserRole, password: '' });
 
-  const handleSave = () => {
-    let updatedUsers: User[];
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
-    if (editingUser) {
-      updatedUsers = users.map(u =>
-        u.id === editingUser.id ? { ...u, ...formData } : u
-      );
-      toast({ title: 'User Updated', description: `${formData.email} has been updated` });
-    } else {
-      const newUser: User = {
-        id: `USER-${Date.now()}`,
-        ...formData,
-        name: formData.email,
-      };
-      updatedUsers = [...users, newUser];
-      toast({ title: 'User Created', description: `${formData.email} has been created` });
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const res = await api.get('/users');
+      setUsers(res.data);
+    } catch (error: any) {
+      console.error('Error fetching users:', error);
+      Swal.fire({
+        icon: 'error',
+        title: lang === 'th' ? 'เกิดข้อผิดพลาด' : 'Error',
+        text: lang === 'th' ? 'ไม่สามารถดึงข้อมูลผู้ใช้ได้' : 'Failed to fetch users',
+      });
+    } finally {
+      setLoading(false);
     }
+  };
 
-    setUsers(updatedUsers);
-    localStorage.setItem('pap_users', JSON.stringify(updatedUsers));
-    setIsDialogOpen(false);
-    setEditingUser(null);
-    setFormData({ email: '', role: 'employee', password: '' });
+  const handleSave = async () => {
+    try {
+      setLoading(true);
+      if (editingUser) {
+        const res = await api.put(`/users/${editingUser.id}`, formData);
+        setUsers(users.map(u => u.id === editingUser.id ? res.data : u));
+        Swal.fire({
+          icon: 'success',
+          title: lang === 'th' ? 'อัปเดตผู้ใช้สำเร็จ' : 'User Updated',
+          text: `${formData.email} ${lang === 'th' ? 'ได้รับการอัปเดตแล้ว' : 'has been updated'}`,
+          timer: 2000,
+          showConfirmButton: false
+        });
+      } else {
+        const res = await api.post('/users', formData);
+        setUsers([...users, res.data]);
+        Swal.fire({
+          icon: 'success',
+          title: lang === 'th' ? 'สร้างผู้ใช้สำเร็จ' : 'User Created',
+          text: `${formData.email} ${lang === 'th' ? 'ได้รับการสร้างแล้ว' : 'has been created'}`,
+          timer: 2000,
+          showConfirmButton: false
+        });
+      }
+      setIsDialogOpen(false);
+      setEditingUser(null);
+      setFormData({ name: '', email: '', role: 'employee', password: '' });
+    } catch (error: any) {
+      console.error('Error saving user:', error);
+      Swal.fire({
+        icon: 'error',
+        title: lang === 'th' ? 'เกิดข้อผิดพลาด' : 'Error',
+        text: error.response?.data?.detail || (lang === 'th' ? 'บันทึกข้อมูลไม่สำเร็จ' : 'Failed to save user'),
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEdit = (user: User) => {
     setEditingUser(user);
-    setFormData({ email: user.email, role: user.role, password: user.password });
+    setFormData({ name: user.name, email: user.email, role: user.role, password: '' });
     setIsDialogOpen(true);
   };
 
-  const handleDelete = (id: string) => {
-    const updatedUsers = users.filter(u => u.id !== id);
-    setUsers(updatedUsers);
-    localStorage.setItem('pap_users', JSON.stringify(updatedUsers));
-    toast({ title: 'User Deleted', variant: 'destructive' });
+  const handleDelete = async (id: string) => {
+    const result = await Swal.fire({
+      title: lang === 'th' ? 'คุณแน่ใจหรือไม่?' : 'Are you sure?',
+      text: lang === 'th' ? 'คุณจะไม่สามารถย้อนกลับได้!' : "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: lang === 'th' ? 'ใช่, ลบออก!' : 'Yes, delete it!',
+      cancelButtonText: lang === 'th' ? 'ยกเลิก' : 'Cancel'
+    });
+
+    if (result.isConfirmed) {
+      try {
+        setLoading(true);
+        await api.delete(`/users/${id}`);
+        await fetchUsers(); // Re-fetch to refresh data
+        Swal.fire({
+          icon: 'success',
+          title: lang === 'th' ? 'ลบออกแล้ว!' : 'Deleted!',
+          text: lang === 'th' ? 'ผู้ใช้ถูกลบออกแล้ว' : 'User has been deleted.',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      } catch (error: any) {
+        console.error('Error deleting user:', error);
+        Swal.fire({
+          icon: 'error',
+          title: lang === 'th' ? 'เกิดข้อผิดพลาด' : 'Error',
+          text: lang === 'th' ? 'ไม่สามารถลบผู้ใช้ได้' : 'Failed to delete user',
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
   };
 
   const getRoleBadge = (role: UserRole) => {
@@ -84,7 +145,7 @@ export default function UserManagement() {
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => { setEditingUser(null); setFormData({ email: '', role: 'employee', password: '' }); }}>
+              <Button onClick={() => { setEditingUser(null); setFormData({ name: '', email: '', role: 'employee', password: '' }); }}>
                 <Plus className="mr-2 h-4 w-4" />
                 {lang === "th" ? "เพิ่มผู้ใช้" : "Add User"}
               </Button>
@@ -97,6 +158,14 @@ export default function UserManagement() {
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">{lang === "th" ? "ชื่อ" : "Name"}</Label>
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  />
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">{lang === "th" ? "อีเมล" : "Email"}</Label>
                   <Input
@@ -111,6 +180,7 @@ export default function UserManagement() {
                   <Input
                     id="password"
                     type="password"
+                    placeholder={editingUser ? "Leave blank to keep current" : ""}
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   />
@@ -130,7 +200,10 @@ export default function UserManagement() {
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)}>{lang === "th" ? "ยกเลิก" : "Cancel"}</Button>
-                <Button onClick={handleSave}>{lang === "th" ? "บันทึก" : "Save"}</Button>
+                <Button onClick={handleSave} disabled={loading}>
+                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {lang === "th" ? "บันทึก" : "Save"}
+                </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -152,22 +225,48 @@ export default function UserManagement() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {users.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-medium">{user.email}</TableCell>
-                    <TableCell>{getRoleBadge(user.role)}</TableCell>
-                    <TableCell>
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="ghost" onClick={() => handleEdit(user)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => handleDelete(user.id)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+                {loading && users.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center py-10">
+                      <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" />
+                      <p className="mt-2 text-muted-foreground">Loading users...</p>
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : users.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center py-10 text-muted-foreground">
+                      No users found
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  users.map((user) => (
+                    <TableRow key={user.id}>
+                      <TableCell className="font-medium">{user.name}</TableCell>
+                      <TableCell className="font-medium">{user.email}</TableCell>
+                      <TableCell>{getRoleBadge(user.role)}</TableCell>
+                      <TableCell>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleEdit(user)}
+                            disabled={loading}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleDelete(user.id.toString())}
+                            disabled={loading}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </CardContent>

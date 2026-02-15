@@ -98,12 +98,9 @@ export default function Dashboard() {
     }
   };
 
-  const completedCount = transactions.filter(t => t.status === 'completed' && t.current_process === 'bencer').length;
+  const completedCount = transactions.filter(t => t.status === 'completed').length;
   const rejectedCount = transactions.filter(t => t.status === 'rejected').length;
-  const inProgressCount = transactions.filter(t =>
-    t.status !== 'rejected' &&
-    !(t.status === 'completed' && t.current_process === 'bencer')
-  ).length;
+  const inProgressCount = transactions.filter(t => t.status !== 'completed' && t.status !== 'rejected').length;
 
   const stats = [
     { title: 'Completed', value: completedCount.toString(), icon: CheckCircle, color: 'text-green-600' },
@@ -185,12 +182,6 @@ export default function Dashboard() {
             <CardContent>
               <div className="space-y-3">
                 {transactions
-                  .filter((trx) => {
-                    // Filter out truly finished transactions
-                    if (trx.status === "completed" && trx.current_process === "bencer") return false;
-                    return true;
-                  })
-                  .slice(0, 5) // Just show top few on dashboard
                   .map((trx) => (
                     <QuickAction
                       key={trx.id}
@@ -231,8 +222,7 @@ function QuickAction({
 }) {
   const { lang } = useChangeLanguage();
 
-  const isFinished = status === 'completed' && rawProcess === 'bencer';
-  const displayStatus = isFinished ? 'completed' : (status === 'rejected' ? 'rejected' : 'in_progress');
+  const displayStatus = status === 'completed' ? 'completed' : (status === 'rejected' ? 'rejected' : 'in_progress');
 
   const statusColorMap: Record<string, { text: string; bg: string }> = {
     in_progress: { text: 'text-amber-700', bg: 'bg-amber-100' },

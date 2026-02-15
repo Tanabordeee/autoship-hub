@@ -110,7 +110,7 @@ export default function Transactions() {
   };
 
   return (
-    <AppLayout>
+    <AppLayout allowedRoles={['employee']}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{lang === "th" ? "รายการธุรกรรมของฉัน" : "Transactions"}</h1>
