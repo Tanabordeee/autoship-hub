@@ -74,14 +74,22 @@ export default function Transactions() {
     );
   };
 
+  const normalizeProcessKey = (key: string) => {
+    if (key === 'lc') return 'lc_check';
+    if (key === 'bl') return 'bl_check';
+    if (key === 'bv') return 'bv_check';
+    if (key === 'si') return 'si_generation';
+    return key;
+  };
+
   const getCurrentProcessLabel = (processKey: string) => {
-    const key = processKey === 'lc' ? 'lc_check' : processKey;
+    const key = normalizeProcessKey(processKey);
     const step = processSteps.find(s => s.key === key);
     return step ? (lang === "th" ? step.label : step.label) : processKey;
   };
 
   const getProgressPercentage = (processKey: string) => {
-    const key = processKey === 'lc' ? 'lc_check' : processKey;
+    const key = normalizeProcessKey(processKey);
     const step = processSteps.find(s => s.key === key);
     return step ? (step.order / processSteps.length) * 100 : 0;
   };
@@ -100,8 +108,7 @@ export default function Transactions() {
     if (trx.bv_id) localStorage.setItem("bv_id", trx.bv_id.toString());
     if (trx.proforma_invoice_id) localStorage.setItem("proforma_id", trx.proforma_invoice_id.toString());
 
-    let processKey = trx.current_process;
-    if (processKey === "lc" as any) processKey = "lc_check";
+    const processKey = normalizeProcessKey(trx.current_process);
 
     const step = processSteps.find(s => s.key === processKey);
     if (step) {
@@ -151,7 +158,7 @@ export default function Transactions() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Transaction ID</TableHead>
+                  <TableHead>PROFORMA INVOICE ID</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Current Process</TableHead>
                   <TableHead>Progress</TableHead>
@@ -174,7 +181,7 @@ export default function Transactions() {
                 ) : (
                   filteredTransactions.map((trx) => (
                     <TableRow key={trx.id}>
-                      <TableCell className="font-medium">#{trx.id}</TableCell>
+                      <TableCell className="font-medium">{trx.pi_id ? trx.pi_id : `PI-ID ยังไม่ถูกกำหนด`}</TableCell>
                       <TableCell>{getStatusBadge(trx.status)}</TableCell>
                       <TableCell>{getCurrentProcessLabel(trx.current_process)}</TableCell>
                       <TableCell>

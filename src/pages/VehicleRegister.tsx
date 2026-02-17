@@ -20,6 +20,8 @@ export default function VehicleRegister() {
   const { setActiveProcess } = useProcess();
   const [pdfScale, setPdfScale] = useState(1.0);
   const [VehicleRegisterID, setVehicleRegisterID] = useState<number | null>(null)
+  const [ocrData, setOcrData] = useState<any[] | null>(null);
+  const [ocrLoading, setocrLoading] = useState(false);
   const handleNext = () => {
     setActiveProcess('si_generation');
     navigate('/si-generation');
@@ -61,6 +63,22 @@ export default function VehicleRegister() {
         }
       );
       setExtractedData(res.data)
+      try {
+        setocrLoading(true)
+        const resocr = await api.post<any[]>(
+          "/boundingbox",
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        ).catch(err => {
+          console.error("Bounding box extraction failed:", err);
+          return { data: null };
+        })
+        setOcrData(resocr.data)
+      } catch (err) {
+        console.log(err)
+      } finally {
+        setocrLoading(false)
+      }
     } catch (err) {
       console.log(err)
     }
@@ -255,6 +273,7 @@ export default function VehicleRegister() {
                 <Card className="w-[50%] flex flex-col">
                   <CardHeader>
                     <CardTitle>Vehicle Registration</CardTitle>
+                    <CardDescription>{ocrLoading ? "กำลังตีกรอบ..." : ""}</CardDescription>
                   </CardHeader>
 
                   <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
@@ -262,6 +281,7 @@ export default function VehicleRegister() {
                       pdfFile={file}
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
+                      ocrData={ocrData}
                     />
                   </CardContent>
                 </Card>

@@ -40,6 +40,8 @@ export interface Transaction {
   bv_id?: number | null;
   proforma_invoice_id?: number | null;
   assignedEmployeeId?: string;
+  pi_id?: string;
+  proforma_invoice?: ProformaInvoice;
 }
 
 // Pro-forma Invoice
@@ -73,6 +75,22 @@ export interface PiItems {
   insurance_unit?: number;
   insurance_unit_price?: number;
   insurance_amount?: number;
+}
+
+export interface OCRBox {
+  text: string;
+  score: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface OCRPage {
+  page: number;
+  page_width: number;
+  page_height: number;
+  boxes: OCRBox[];
 }
 export interface ProformaInvoice {
   id: string; // Internal frontend ID or mapping to pi_id

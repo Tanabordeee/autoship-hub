@@ -25,6 +25,8 @@ export default function Booking() {
   const [docs, setDocs] = useState([bookingpdf])
   const [pdfScale, setPdfScale] = useState(1.0);
   const [bookingId, setBookingId] = useState<Number>(0);
+  const [ocrData, setOcrData] = useState<any[] | null>(null);
+  const [ocrLoading, setocrLoading] = useState(false);
   const handleNext = () => {
     setActiveProcess('vehicle_register');
     navigate('/vehicle-register');
@@ -78,10 +80,25 @@ export default function Booking() {
             Authorization: `Bearer ${token}`,
             "Content-Type": "multipart/form-data",
           }
-
         }
       );
       setExtractedData(res.data)
+      try {
+        setocrLoading(true)
+        const resocr = await api.post<any[]>(
+          "/boundingbox",
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        ).catch(err => {
+          console.error("Bounding box extraction failed:", err);
+          return { data: null };
+        })
+        setOcrData(resocr.data)
+      } catch (err) {
+        console.log(err)
+      } finally {
+        setocrLoading(false)
+      }
     } catch (err) {
       console.log(err)
     }
@@ -303,6 +320,7 @@ export default function Booking() {
                 <Card className="w-[50%] flex flex-col">
                   <CardHeader>
                     <CardTitle>ORIGINAL BOOKING</CardTitle>
+                    <CardDescription>{ocrLoading ? "กำลังตีกรอบ..." : ""}</CardDescription>
                   </CardHeader>
 
                   <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
@@ -310,6 +328,7 @@ export default function Booking() {
                       pdfFile={file}
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
+                      ocrData={ocrData}
                     />
                   </CardContent>
                 </Card>

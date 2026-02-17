@@ -29,7 +29,8 @@ export default function InsuranceCheck() {
   const [pdfScale, setPdfScale] = useState(1.0);
   const [hasConfirmed, setHasConfirmed] = useState(false);
   const [fileInputKey, setFileInputKey] = useState(0);
-
+  const [ocrData, setOcrData] = useState<any[] | null>(null);
+  const [ocrLoading, setocrLoading] = useState(false);
   const getInsuranceInstructions = () => {
     if (!checkData?.lc?.document_require_46a?.items) return "";
     const insuranceDoc = checkData.lc.document_require_46a.items.find(
@@ -190,9 +191,23 @@ PAP Team
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setExtractedData(response.data);
-
-
       setActiveVersion(history.length);
+      try {
+        setocrLoading(true)
+        const resocr = await api.post<any[]>(
+          "/boundingbox",
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        ).catch(err => {
+          console.error("Bounding box extraction failed:", err);
+          return { data: null };
+        })
+        setOcrData(resocr.data)
+      } catch (err) {
+        console.log(err)
+      } finally {
+        setocrLoading(false)
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -447,12 +462,14 @@ PAP Team
                 <Card className="w-[50%] flex flex-col">
                   <CardHeader>
                     <CardTitle>ORIGINAL Insurance Document {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
+                    <CardDescription>{ocrLoading ? "กำลังตีกรอบ..." : ""}</CardDescription>
                   </CardHeader>
                   <CardContent className="p-5 flex-1 flex flex-col">
                     <PDFScopeViewer
                       pdfFile={file}
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
+                      ocrData={ocrData}
                     />
                   </CardContent>
                 </Card>

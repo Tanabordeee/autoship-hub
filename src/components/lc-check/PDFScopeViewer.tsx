@@ -1,11 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Loader2, ZoomIn, ZoomOut, AlertCircle } from 'lucide-react';
+import { Loader2, ZoomIn, ZoomOut, AlertCircle, Search, ChevronUp, ChevronDown, X } from 'lucide-react';
+import { OCRPage, OCRBox } from '@/types';
+import Fuse from 'fuse.js';
 
 interface PDFScopeViewerProps {
     pdfFile?: File | null;
     pdfUrl?: string | null;
     scale: number;
     onScaleChange: (scale: number) => void;
+    ocrData?: OCRPage[] | null;
 }
 
 declare global {
@@ -18,7 +21,40 @@ const PDF_JS_VERSION = '3.11.174';
 const PDF_JS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDF_JS_VERSION}/pdf.min.js`;
 const PDF_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDF_JS_VERSION}/pdf.worker.min.js`;
 
-export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange }: PDFScopeViewerProps) {
+// Strong text normalization for OCR matching
+const normalize = (text: string): string => {
+    return text
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, ' ')   // Keep only a-z and 0-9
+        .replace(/\s+/g, ' ')          // Collapse multiple spaces
+        .trim();
+};
+
+const union_bboxes = (boxes: OCRBox[]): OCRBox | null => {
+    if (boxes.length === 0) return null;
+    let minX = boxes[0].x;
+    let minY = boxes[0].y;
+    let maxX = boxes[0].x + boxes[0].width;
+    let maxY = boxes[0].y + boxes[0].height;
+
+    for (const box of boxes) {
+        minX = Math.min(minX, box.x);
+        minY = Math.min(minY, box.y);
+        maxX = Math.max(maxX, box.x + box.width);
+        maxY = Math.max(maxY, box.y + box.height);
+    }
+
+    return {
+        text: '',
+        score: 1,
+        x: minX,
+        y: minY,
+        width: maxX - minX,
+        height: maxY - minY
+    };
+};
+
+export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, ocrData }: PDFScopeViewerProps) {
     const [pdfDoc, setPdfDoc] = useState<any>(null);
     const [numPages, setNumPages] = useState(0);
     const [isLibLoaded, setIsLibLoaded] = useState(false);
@@ -27,6 +63,11 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange }
     const containerRef = useRef<HTMLDivElement>(null);
     const [isImage, setIsImage] = useState(false);
     const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+    // Search State
+    const [searchQuery, setSearchQuery] = useState('');
+    const [matches, setMatches] = useState<{ pageIndex: number; boxes: OCRBox[]; mergedBox: OCRBox }[]>([]);
+    const [currentMatchIndex, setCurrentMatchIndex] = useState(-1);
 
     // 1. Load PDF.js Script or Detect Image
     useEffect(() => {
@@ -37,6 +78,8 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange }
         setPdfDoc(null);
         setNumPages(0);
         setStatus('Initializing...');
+        setMatches([]);
+        setCurrentMatchIndex(-1);
 
         if (pdfFile?.type.startsWith('image/') || (typeof pdfUrl === 'string' && (pdfUrl.match(/\.(jpeg|jpg|gif|png)$/i) != null))) {
             setIsImage(true);
@@ -107,6 +150,214 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange }
         return () => { isCancelled = true; };
     }, [isLibLoaded, pdfFile, pdfUrl, isImage]);
 
+    // 3. Search logic (Sliding Window + Fuzzy Matching)
+    useEffect(() => {
+        if (!searchQuery || !ocrData) {
+            setMatches([]);
+            setCurrentMatchIndex(-1);
+            return;
+        }
+
+        const foundMatches: { pageIndex: number; boxes: OCRBox[]; mergedBox: OCRBox }[] = [];
+        const normalizedQuery = normalize(searchQuery);
+        const queryWords = normalizedQuery.split(' ').filter(w => w.length > 0);
+
+        if (queryWords.length === 0) {
+            setMatches([]);
+            setCurrentMatchIndex(-1);
+            return;
+        }
+
+        ocrData.forEach((page, pageIdx) => {
+            // Prepare word-level data with normalized text
+            const wordData: { box: OCRBox; normalized: string; original: string }[] = [];
+
+            page.boxes.forEach(box => {
+                const words = box.text.split(/\s+/).filter(w => w.length > 0);
+                words.forEach(word => {
+                    wordData.push({
+                        box: box,
+                        normalized: normalize(word),
+                        original: word
+                    });
+                });
+            });
+
+            // Sliding window search
+            const windowSize = queryWords.length;
+
+            for (let i = 0; i <= wordData.length - windowSize; i++) {
+                const window = wordData.slice(i, i + windowSize);
+                const windowText = window.map(w => w.normalized).join(' ');
+
+                // Use Fuse.js for fuzzy matching
+                const fuse = new Fuse([windowText], {
+                    includeScore: true,
+                    threshold: 0.3,  // Adjust for sensitivity (0 = exact, 1 = very loose)
+                    ignoreLocation: true,
+                    findAllMatches: true,
+                });
+
+                const results = fuse.search(normalizedQuery);
+
+                if (results.length > 0 && results[0].score !== undefined && results[0].score < 0.3) {
+                    // Found a match! Collect all unique boxes in this window
+                    const matchedBoxes: OCRBox[] = [];
+                    const boxSet = new Set<OCRBox>();
+
+                    window.forEach(w => {
+                        if (!boxSet.has(w.box)) {
+                            boxSet.add(w.box);
+                            matchedBoxes.push(w.box);
+                        }
+                    });
+
+                    if (matchedBoxes.length > 0) {
+                        const merged = union_bboxes(matchedBoxes);
+                        if (merged) {
+                            foundMatches.push({
+                                pageIndex: pageIdx,
+                                boxes: matchedBoxes,
+                                mergedBox: merged
+                            });
+                        }
+                    }
+                }
+            }
+
+            // Also try exact substring matching on normalized concatenated text (fallback)
+            const pageText = wordData.map(w => w.normalized).join(' ');
+            let startIndex = 0;
+
+            while ((startIndex = pageText.indexOf(normalizedQuery, startIndex)) !== -1) {
+                const endIndex = startIndex + normalizedQuery.length;
+
+                // Find which words this spans
+                let charCount = 0;
+                const matchedBoxes: OCRBox[] = [];
+                const boxSet = new Set<OCRBox>();
+
+                for (let i = 0; i < wordData.length; i++) {
+                    const wordStart = charCount;
+                    const wordEnd = charCount + wordData[i].normalized.length + 1; // +1 for space
+
+                    if (wordStart < endIndex && wordEnd > startIndex) {
+                        if (!boxSet.has(wordData[i].box)) {
+                            boxSet.add(wordData[i].box);
+                            matchedBoxes.push(wordData[i].box);
+                        }
+                    }
+
+                    charCount = wordEnd;
+                }
+
+                if (matchedBoxes.length > 0) {
+                    const merged = union_bboxes(matchedBoxes);
+                    if (merged) {
+                        // Check if this match already exists
+                        const isDuplicate = foundMatches.some(m =>
+                            m.pageIndex === pageIdx &&
+                            m.boxes.length === matchedBoxes.length &&
+                            m.boxes.every((b, idx) => b === matchedBoxes[idx])
+                        );
+
+                        if (!isDuplicate) {
+                            foundMatches.push({
+                                pageIndex: pageIdx,
+                                boxes: matchedBoxes,
+                                mergedBox: merged
+                            });
+                        }
+                    }
+                }
+
+                startIndex += 1;
+            }
+        });
+
+        setMatches(foundMatches);
+        setCurrentMatchIndex(foundMatches.length > 0 ? 0 : -1);
+    }, [searchQuery, ocrData]);
+
+    const scrollToMatch = (index: number) => {
+        const match = matches[index];
+        if (!match || !containerRef.current || match.boxes.length === 0) return;
+
+        // Determine optimal zoom level based on bounding box position
+        // If box is near the left edge (x < 0.15), use lower zoom to ensure visibility
+        const isNearLeftEdge = match.mergedBox.x < 0.15;
+        const isNearRightEdge = match.mergedBox.x > 0.85;
+        const isNearEdge = isNearLeftEdge || isNearRightEdge;
+
+        const targetZoom = isNearEdge ? 1.2 : 1.5;
+
+        const performScroll = () => {
+            const pageElement = containerRef.current?.querySelector(`[data-page-index="${match.pageIndex}"]`) as HTMLElement;
+            if (!pageElement || !containerRef.current) return;
+
+            const container = containerRef.current;
+
+            // Get the page dimensions after zoom
+            const pageRect = pageElement.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+
+            // Calculate the bounding box position within the page
+            // mergedBox coordinates are normalized (0-1), so multiply by page dimensions
+            const boxCenterX = match.mergedBox.x * pageRect.width + (match.mergedBox.width * pageRect.width) / 2;
+            const boxCenterY = match.mergedBox.y * pageRect.height + (match.mergedBox.height * pageRect.height) / 2;
+
+            // Calculate the absolute position of the box center relative to the container's current scroll position
+            const absoluteBoxCenterX = pageRect.left - containerRect.left + container.scrollLeft + boxCenterX;
+            const absoluteBoxCenterY = pageRect.top - containerRect.top + container.scrollTop + boxCenterY;
+
+            // Calculate the scroll position to center the box in the viewport
+            let targetScrollLeft = absoluteBoxCenterX - containerRect.width / 2;
+            let targetScrollTop = absoluteBoxCenterY - containerRect.height / 2;
+
+            // Clamp scroll positions to valid bounds
+            const maxScrollLeft = container.scrollWidth - container.clientWidth;
+            const maxScrollTop = container.scrollHeight - container.clientHeight;
+
+            targetScrollLeft = Math.max(0, Math.min(targetScrollLeft, maxScrollLeft));
+            targetScrollTop = Math.max(0, Math.min(targetScrollTop, maxScrollTop));
+
+            // Smooth scroll to the calculated position
+            container.scrollTo({
+                left: targetScrollLeft,
+                top: targetScrollTop,
+                behavior: 'smooth'
+            });
+        };
+
+        // Adjust zoom based on position
+        if (scale !== targetZoom) {
+            onScaleChange(targetZoom);
+            // Wait longer for zoom to complete and layout to update
+            setTimeout(performScroll, 250);
+        } else {
+            // No zoom change needed, scroll immediately
+            setTimeout(performScroll, 50);
+        }
+    };
+
+    const handleNextMatch = () => {
+        if (matches.length === 0) return;
+        const nextIndex = (currentMatchIndex + 1) % matches.length;
+        setCurrentMatchIndex(nextIndex);
+        scrollToMatch(nextIndex);
+    };
+
+    const handlePrevMatch = () => {
+        if (matches.length === 0) return;
+        const prevIndex = (currentMatchIndex - 1 + matches.length) % matches.length;
+        setCurrentMatchIndex(prevIndex);
+        scrollToMatch(prevIndex);
+    };
+
+    const clearSearch = () => {
+        setSearchQuery('');
+    };
+
     if (error) return (
         <div className="flex flex-col items-center justify-center h-full p-8 text-center bg-red-50 text-red-600 rounded-xl border border-dotted border-red-300">
             <AlertCircle size={32} className="mb-4 opacity-50" />
@@ -117,15 +368,84 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange }
 
     if (isImage && imageUrl) {
         return (
-            <div className="relative flex-1 overflow-hidden flex flex-col bg-slate-200/50 rounded-xl border border-border">
-                <div className="flex-1 overflow-auto p-4 flex items-center justify-center cursor-grab active:cursor-grabbing" ref={containerRef}>
-                    <img
-                        src={imageUrl}
-                        alt="Document Preview"
-                        style={{ transform: `scale(${scale})`, transition: 'transform 0.1s ease-out', transformOrigin: 'center top' }}
-                        className="max-w-full shadow-lg rounded-lg"
+            <div className="relative flex-1 overflow-hidden flex flex-col bg-slate-200/50 rounded-xl border border-border max-h-[80vh]">
+                {/* Search Bar */}
+                <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center bg-white/90 backdrop-blur-md px-3 py-2 rounded-2xl shadow-xl border border-slate-200 gap-2 w-[80%] max-w-sm">
+                    <Search size={16} className="text-slate-400" />
+                    <input
+                        type="text"
+                        placeholder="Search in Image..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="flex-1 bg-transparent border-none outline-none text-sm font-medium text-slate-700"
                     />
+                    {searchQuery && (
+                        <>
+                            <span className="text-[10px] font-bold text-slate-400 whitespace-nowrap">
+                                {matches.length > 0 ? `${currentMatchIndex + 1} / ${matches.length}` : '0 results'}
+                            </span>
+                            <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
+                                <button onClick={handlePrevMatch} className="p-1 hover:bg-slate-100 rounded-lg text-slate-600" disabled={matches.length === 0}><ChevronUp size={16} /></button>
+                                <button onClick={handleNextMatch} className="p-1 hover:bg-slate-100 rounded-lg text-slate-600" disabled={matches.length === 0}><ChevronDown size={16} /></button>
+                                <button onClick={clearSearch} className="p-1 hover:bg-slate-100 rounded-lg text-slate-600"><X size={16} /></button>
+                            </div>
+                        </>
+                    )}
                 </div>
+
+                <div className="flex-1 overflow-auto p-4 flex items-center justify-center cursor-grab active:cursor-grabbing" ref={containerRef}>
+                    <div className="relative shadow-lg rounded-lg bg-white"
+                        style={{ transform: `scale(${scale})`, transition: 'transform 0.1s ease-out', transformOrigin: 'center top' }}>
+                        <img
+                            src={imageUrl}
+                            alt="Document Preview"
+                            className="max-w-full block"
+                            onLoad={(e) => {
+                                // Store natural dimensions if needed for precise highlighting, though percentages work well
+                            }}
+                        />
+
+                        {/* Highlights Overlay */}
+                        {matches.map((match, idx) => {
+                            const isCurrent = currentMatchIndex === idx;
+                            // Only show matches for page 0 since image is single page usually, or map accordingly if multi-page OCR standard used for images
+                            // Assuming image is treated as page 0
+                            if (match.pageIndex !== 0) return null;
+
+                            return (
+                                <React.Fragment key={idx}>
+                                    {match.boxes.map((box, bIdx) => (
+                                        <div
+                                            key={`${idx}-${bIdx}`}
+                                            className="absolute bg-yellow-400/30 mix-blend-multiply pointer-events-none"
+                                            style={{
+                                                left: `${box.x * 100}%`,
+                                                top: `${box.y * 100}%`,
+                                                width: `${box.width * 100}%`,
+                                                height: `${box.height * 100}%`,
+                                            }}
+                                        />
+                                    ))}
+                                    {isCurrent && (
+                                        <div
+                                            className="absolute border-2 border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.5)] z-10 pointer-events-none transition-all duration-300"
+                                            style={{
+                                                left: `${match.mergedBox.x * 100}%`,
+                                                top: `${match.mergedBox.y * 100}%`,
+                                                width: `${match.mergedBox.width * 100}%`,
+                                                height: `${match.mergedBox.height * 100}%`,
+                                                transform: 'scale(1.05)', // Slightly larger
+                                            }}
+                                        />
+                                    )}
+                                </React.Fragment>
+                            );
+                        })}
+                        {/* Data attributes for scrolling */}
+                        <div className="absolute inset-0 pointer-events-none" data-page-index="0"></div>
+                    </div>
+                </div>
+
                 <div className="absolute bottom-6 right-6 flex bg-white/90 backdrop-blur p-2 rounded-2xl shadow-xl border border-slate-200 z-10 transition-all hover:bg-white">
                     <button onClick={() => onScaleChange(Math.max(0.1, scale - 0.2))} className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-600" title="Zoom Out"><ZoomOut size={18} /></button>
                     <div className="px-2 flex items-center text-xs font-bold text-slate-500 min-w-[3rem] justify-center">{Math.round(scale * 100)}%</div>
@@ -145,14 +465,41 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange }
     }
 
     return (
-        <div className="relative flex-1 overflow-hidden flex flex-col bg-slate-200/50 rounded-xl border border-border max-h-[80vh] overflow-y-auto">
+        <div className="relative flex-1 overflow-hidden flex flex-col bg-slate-200/50 rounded-xl border border-border max-h-[80vh]">
+            {/* Search Bar */}
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center bg-white/90 backdrop-blur-md px-3 py-2 rounded-2xl shadow-xl border border-slate-200 gap-2 w-[80%] max-w-sm">
+                <Search size={16} className="text-slate-400" />
+                <input
+                    type="text"
+                    placeholder="Search in PDF..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="flex-1 bg-transparent border-none outline-none text-sm font-medium text-slate-700"
+                />
+                {searchQuery && (
+                    <>
+                        <span className="text-[10px] font-bold text-slate-400 whitespace-nowrap">
+                            {matches.length > 0 ? `${currentMatchIndex + 1} / ${matches.length}` : '0 results'}
+                        </span>
+                        <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
+                            <button onClick={handlePrevMatch} className="p-1 hover:bg-slate-100 rounded-lg text-slate-600" disabled={matches.length === 0}><ChevronUp size={16} /></button>
+                            <button onClick={handleNextMatch} className="p-1 hover:bg-slate-100 rounded-lg text-slate-600" disabled={matches.length === 0}><ChevronDown size={16} /></button>
+                            <button onClick={clearSearch} className="p-1 hover:bg-slate-100 rounded-lg text-slate-600"><X size={16} /></button>
+                        </div>
+                    </>
+                )}
+            </div>
+
             <div className="flex-1 overflow-y-auto p-4 flex flex-col items-center gap-8 scroll-smooth" ref={containerRef}>
                 {pdfDoc && Array.from({ length: numPages }, (_, i) => (
                     <PdfPage
                         key={i + 1}
                         pageNumber={i + 1}
+                        pageIndex={i}
                         pdfDoc={pdfDoc}
                         scale={scale}
+                        matches={matches.filter(m => m.pageIndex === i)}
+                        currentMatch={currentMatchIndex >= 0 && matches[currentMatchIndex].pageIndex === i ? matches[currentMatchIndex] : null}
                     />
                 ))}
             </div>
@@ -166,7 +513,7 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange }
     );
 }
 
-function PdfPage({ pageNumber, pdfDoc, scale }: any) {
+function PdfPage({ pageNumber, pageIndex, pdfDoc, scale, matches, currentMatch }: any) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [viewport, setViewport] = useState<any>(null);
 
@@ -207,8 +554,46 @@ function PdfPage({ pageNumber, pdfDoc, scale }: any) {
         <div
             className="relative shadow-2xl bg-white rounded-xl overflow-hidden border border-slate-300 transition-shadow hover:shadow-indigo-100/50"
             style={{ width: viewport ? viewport.width : 'auto', minHeight: viewport ? viewport.height : '200px' }}
+            data-page-index={pageIndex}
         >
             <canvas ref={canvasRef} />
+
+            {/* Highlights */}
+            {viewport && matches.map((match: any, idx: number) => {
+                const isCurrent = currentMatch && match.boxes === currentMatch.boxes;
+
+                return (
+                    <React.Fragment key={idx}>
+                        {/* Individual light highlights */}
+                        {match.boxes.map((box: OCRBox, bIdx: number) => (
+                            <div
+                                key={`${idx}-${bIdx}`}
+                                className={`absolute pointer-events-none transition-all duration-300 bg-yellow-400/20 z-10`}
+                                style={{
+                                    left: box.x * viewport.width,
+                                    top: box.y * viewport.height,
+                                    width: box.width * viewport.width,
+                                    height: box.height * viewport.height,
+                                }}
+                            />
+                        ))}
+
+                        {/* Red frame for current match */}
+                        {isCurrent && (
+                            <div
+                                className="absolute pointer-events-none border-2 border-red-500 ring-2 ring-red-400/50 shadow-[0_0_15px_rgba(239,68,68,0.4)] z-30 transition-all duration-500"
+                                style={{
+                                    left: match.mergedBox.x * viewport.width - 2,
+                                    top: match.mergedBox.y * viewport.height - 2,
+                                    width: match.mergedBox.width * viewport.width + 4,
+                                    height: match.mergedBox.height * viewport.height + 4,
+                                }}
+                            />
+                        )}
+                    </React.Fragment>
+                );
+            })}
+
             <div className="absolute top-4 left-4 bg-slate-900/90 backdrop-blur-md px-3 py-1 rounded-xl text-[10px] font-black text-white uppercase tracking-[0.2em] border border-white/10 z-20">
                 PAGE {pageNumber}
             </div>

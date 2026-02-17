@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, FileSearch, AlertCircle, Check, X } from 'lucide-react';
 import { useState } from 'react';
-import { BLType } from '@/types';
+import { BLType, OCRPage } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
@@ -27,7 +27,8 @@ export default function BLCheck() {
   const [pdfScale, setPdfScale] = useState(1.0);
   const [hasConfirmed, setHasConfirmed] = useState(false)
   const [fileInputKey, setFileInputKey] = useState(0);
-
+  const [ocrData, setOcrData] = useState<any[] | null>(null);
+  const [ocrLoading, setocrLoading] = useState(false);
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BL ${extractedData?.bl_number} Rejected`)
     const body = encodeURIComponent(`
@@ -202,6 +203,22 @@ export default function BLCheck() {
       })
       setcheckData(checkData.data)
       setActiveVersion(history.length);
+      try {
+        setocrLoading(true)
+        const resocr = await api.post<any[]>(
+          "/boundingbox",
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        ).catch(err => {
+          console.error("Bounding box extraction failed:", err);
+          return { data: null };
+        })
+        setOcrData(resocr.data)
+      } catch (err) {
+        console.log(err)
+      } finally {
+        setocrLoading(false)
+      }
     } catch (e) {
       console.log(e)
     } finally {
@@ -571,6 +588,7 @@ export default function BLCheck() {
                 <Card className="w-[50%] flex flex-col">
                   <CardHeader>
                     <CardTitle>ORGINAL BL {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
+                    <CardDescription>{ocrLoading ? "กำลังตีกรอบ..." : ""}</CardDescription>
                   </CardHeader>
 
                   <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
@@ -578,6 +596,7 @@ export default function BLCheck() {
                       pdfFile={file}
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
+                      ocrData={ocrData}
                     />
                   </CardContent>
                 </Card>

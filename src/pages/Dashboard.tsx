@@ -9,6 +9,7 @@ import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useEffect, useState } from 'react';
 import api from '@/lib/axios';
 import { Transaction } from '@/types';
+import { Badge } from '@/components/ui/badge';
 
 const PROCESS_ROUTES: Record<string, string> = {
   lc_check: '/lc-check',
@@ -77,8 +78,11 @@ export default function Dashboard() {
     let process = trx.current_process;
     let status = trx.status;
 
-    // Handle "lc" process key variation
+    // Handle process key variations from backend
     if (process === "lc" as any) process = "lc_check";
+    if (process === "bl" as any) process = "bl_check";
+    if (process === "bv" as any) process = "bv_check";
+    if (process === "si" as any) process = "si_generation";
 
     const currentIndex = PROCESS_ORDER.indexOf(process);
     const nextProcess = PROCESS_ORDER[currentIndex + 1];
@@ -158,8 +162,10 @@ export default function Dashboard() {
                       className="flex items-center justify-between p-3 border border-border rounded-lg"
                     >
                       <div>
-                        <p className="font-medium text-sm">#{trx.id}</p>
-                        <p className="text-xs text-muted-foreground">{trx.current_process.replace('_', ' ')}</p>
+                        <p className="font-medium text-sm">{trx.proforma_invoice?.pi_id ? trx.proforma_invoice?.pi_id : `PI-ID ยังไม่ถูกกำหนด`} </p>
+                        <Badge variant="outline" className="text-[10px] mt-1 h-5 capitalize">
+                          {trx.current_process.replace('_', ' ')}
+                        </Badge>
                       </div>
                       <div className="text-right">
                         <p className={`text-sm font-medium capitalize`}>{trx.status.replace('_', ' ')}</p>
@@ -186,7 +192,7 @@ export default function Dashboard() {
                     <QuickAction
                       key={trx.id}
                       icon={FileText}
-                      title={`#${trx.id}`}
+                      title={trx.proforma_invoice?.pi_id ? trx.proforma_invoice?.pi_id : `PI-ID ยังไม่ถูกกำหนด`}
                       description={trx.current_process.replace('_', ' ')}
                       currentProcess={trx.current_process === 'lc_check' ? 'LC Check' : trx.current_process.replace('_', ' ')}
                       status={trx.status}
@@ -231,32 +237,70 @@ function QuickAction({
   };
 
   return (
-    <div className="relative grid grid-cols-[1fr_150px_auto] items-center gap-4 p-3 border border-border rounded-lg hover:bg-accent/50 transition-colors">
-      <div className="flex items-center gap-3">
-        <div className="p-2 bg-primary/10 rounded-lg">
+    <div className="group relative grid grid-cols-[1.2fr_auto_1fr] items-center gap-6 p-5 
+                bg-white border border-gray-200 rounded-2xl 
+                shadow-sm hover:shadow-md hover:border-gray-300 
+                transition-all duration-200">
+
+      {/* Left Section */}
+      <div className="flex items-center gap-4">
+        <div className="p-3 bg-primary/10 rounded-xl group-hover:scale-105 transition-transform">
           <Icon className="h-5 w-5 text-primary" />
         </div>
-        <div>
-          <p className="font-medium text-sm">{title}</p>
-          <p className="text-xs text-muted-foreground capitalize">{description}</p>
+
+        <div className="space-y-1">
+          <p className="font-semibold text-base text-gray-800">
+            {title}
+          </p>
+          <p className="text-xs text-gray-500">
+            {lang === "th" ? "สถานะการทำงานล่าสุด" : "Latest process status"}
+          </p>
         </div>
       </div>
-      <div className="text-center">
-        <p
-          className={`text-xs font-semibold px-3 py-1 rounded-full inline-block
-            ${statusColorMap[displayStatus]?.text ?? 'text-muted-foreground'}
-            ${statusColorMap[displayStatus]?.bg ?? 'bg-muted'}
-          `}
-        >
-          {displayStatus === "completed" ? (lang === "th" ? "เสร็จสิ้น" : "Completed") :
-            displayStatus === "rejected" ? (lang === "th" ? "ถูกปฏิเสธ" : "Rejected") :
-              (lang === "th" ? "กำลังดำเนินการ" : "In Progress")}
-        </p>
+
+      {/* Center Process Badge */}
+      <div className="flex justify-center">
+        <Badge
+          variant="outline"
+          className="px-4 py-1.5 text-sm font-medium 
+                 bg-blue-50 text-blue-700 border-blue-200
+                 rounded-full tracking-wide">
+          {currentProcess}
+        </Badge>
       </div>
-      <Button size="sm" className='bg-green-600 hover:bg-green-700' onClick={onContinue}>
-        {lang === "th" ? "ดำเนินการต่อ" : "Continue"}
-        <ArrowRight className="ml-2 h-4 w-4" />
-      </Button>
+
+      {/* Right Section */}
+      <div className="flex items-center justify-end gap-4">
+
+        {/* Status */}
+        <p
+          className={`text-sm font-semibold px-4 py-1.5 rounded-full 
+        transition-colors duration-200
+        ${statusColorMap[displayStatus]?.text ?? 'text-gray-600'}
+        ${statusColorMap[displayStatus]?.bg ?? 'bg-gray-100'}
+      `}
+        >
+          {displayStatus === "completed"
+            ? (lang === "th" ? "เสร็จสิ้นแล้ว" : "Completed")
+            : displayStatus === "rejected"
+              ? (lang === "th" ? "ถูกปฏิเสธ" : "Rejected")
+              : (lang === "th" ? "กำลังดำเนินการ" : "In Progress")}
+        </p>
+
+        {/* Continue Button */}
+        <Button
+          size="sm"
+          className="px-4 py-2 rounded-xl text-sm font-medium
+                 bg-green-600 hover:bg-green-700 
+                 shadow-sm hover:shadow-md 
+                 transition-all duration-200"
+          onClick={onContinue}
+        >
+          {lang === "th" ? "ดำเนินการต่อ" : "Continue"}
+          <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+        </Button>
+
+      </div>
     </div>
   );
 }

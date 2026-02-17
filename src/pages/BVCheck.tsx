@@ -30,6 +30,8 @@ export default function BVCheck() {
   const [activeVersion, setActiveVersion] = useState<number>(0);
   const [pdfScale, setPdfScale] = useState(1.0);
   const [checkData, setcheckData] = useState<any>();
+  const [ocrData, setOcrData] = useState<any[] | null>(null);
+  const [ocrLoading, setocrLoading] = useState(false);
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BV ${extractedData?.bv_ref_no} Rejected`)
     const body = encodeURIComponent(`
@@ -106,6 +108,22 @@ export default function BVCheck() {
         chassis: selectedChassis
       })
       setcheckData(res_check.data)
+      try {
+        setocrLoading(true)
+        const resocr = await api.post<any[]>(
+          "/boundingbox",
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        ).catch(err => {
+          console.error("Bounding box extraction failed:", err);
+          return { data: null };
+        })
+        setOcrData(resocr.data)
+      } catch (err) {
+        console.log(err)
+      } finally {
+        setocrLoading(false)
+      }
     } catch (e) {
       console.log(e)
     } finally {
@@ -594,6 +612,7 @@ export default function BVCheck() {
                 <Card className="w-[50%] flex flex-col">
                   <CardHeader>
                     <CardTitle>ORGINAL BV {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
+                    <CardDescription>{ocrLoading ? "กำลังตีกรอบ..." : ""}</CardDescription>
                   </CardHeader>
 
                   <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
@@ -601,6 +620,7 @@ export default function BVCheck() {
                       pdfFile={file}
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
+                      ocrData={ocrData}
                     />
                   </CardContent>
                 </Card>

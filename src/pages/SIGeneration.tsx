@@ -23,6 +23,7 @@ export default function SIGeneration() {
       await api.post("/confirm_si", {
         transaction_id: parseInt(localStorage.getItem("transaction_id") || "0"),
         si_id: parseInt(localStorage.getItem("si_id") || "0"),
+        image_base64: imageBase64,
       });
       setActiveProcess('bl_check');
       navigate('/bl-check');
@@ -30,6 +31,41 @@ export default function SIGeneration() {
       console.log(error);
     }
   };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      alert('Please upload an image file');
+      return;
+    }
+
+    setImageFile(file);
+
+    // Create preview URL
+    const previewUrl = URL.createObjectURL(file);
+    setImagePreview(previewUrl);
+
+    // Convert to base64
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      setImageBase64(base64String);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveImage = () => {
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+    }
+    setImageFile(null);
+    setImagePreview(null);
+    setImageBase64(null);
+  };
+
   const create_si = async () => {
     try {
       const getLocalStorageId = (key: string): number | null => {
@@ -102,6 +138,11 @@ export default function SIGeneration() {
   const [port_of_discharge, SetPortOfDischarge] = useState('COLOMBO, SRI LANKA');
   const [number_of_original_bs, SetNumberOfOriginalBs] = useState(3);
   const [no_of_packages, SetNoOfPackages] = useState('01');
+
+  // Image upload states
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
@@ -145,6 +186,48 @@ export default function SIGeneration() {
                 <Label htmlFor="seal_no">Seal No</Label>
                 <Input id="seal_no" value={seal_no} className='w-[100%]' type="text" placeholder="Enter Seal No" onChange={(e) => Setseal_no(e.target.value)} />
               </div>
+            </div>
+
+            {/* Image Upload Section */}
+            <div className="flex flex-col gap-2 mt-4">
+              <Label htmlFor="container_seal_image">
+                {lang === "th" ? "รูปภาพหลักฐาน Container No + Seal No" : "Container No + Seal No Evidence Photo"}
+              </Label>
+              <Input
+                id="container_seal_image"
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="cursor-pointer"
+              />
+
+              {imagePreview && (
+                <div className="relative mt-2 border rounded-lg p-4 bg-slate-50">
+                  <div className="flex items-start gap-4">
+                    <img
+                      src={imagePreview}
+                      alt="Container/Seal Evidence"
+                      className="w-48 h-48 object-cover rounded-lg border"
+                    />
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-slate-700">
+                        {imageFile?.name}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {(imageFile?.size || 0 / 1024).toFixed(2)} KB
+                      </p>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={handleRemoveImage}
+                        className="mt-2"
+                      >
+                        {lang === "th" ? "ลบรูปภาพ" : "Remove Image"}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {si_document ? (

@@ -40,6 +40,8 @@ export default function LCCheck() {
   const [activeVersion, setActiveVersion] = useState<number>(0);
   const [scale, setScale] = useState(1.0);
 
+  const [ocrData, setOcrData] = useState<any[] | null>(null);
+
   useEffect(() => {
     fetchPIs();
   }, []);
@@ -147,11 +149,21 @@ export default function LCCheck() {
       formData.append("transaction_id", localStorage.getItem("transaction_id") || "");
       setLoading(true);
 
-      const res = await api.post<LCDocument>(
-        "/extract-lc",
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
+      const [res, ocrRes] = await Promise.all([
+        api.post<LCDocument>(
+          "/extract-lc",
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        ),
+        api.post<any[]>(
+          "/boundingbox",
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        ).catch(err => {
+          console.error("Bounding box extraction failed:", err);
+          return { data: null };
+        })
+      ]);
 
       setLoading(false);
 
@@ -163,6 +175,7 @@ export default function LCCheck() {
         version: newVersion,
         pdf_url: pdf_url
       });
+      setOcrData(ocrRes.data);
 
       setActiveVersion(history.length);
       setIsConfirm(false);
@@ -312,6 +325,7 @@ export default function LCCheck() {
                         pdfUrl={currentVersionData?.pdf_url}
                         scale={scale}
                         onScaleChange={setScale}
+                        ocrData={ocrData}
                       />
                     ) : (
                       <div className="flex items-center justify-center h-[600px] bg-muted rounded-md text-muted-foreground transition-all duration-300">
