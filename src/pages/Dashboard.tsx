@@ -37,6 +37,15 @@ const PROCESS_ORDER = [
   'bencer',
 ];
 
+// map alias จาก backend
+const PROCESS_ALIASES: Record<string, string> = {
+  lc: 'lc_check',
+  bl: 'bl_check',
+  bv: 'bv_check',
+  si: 'si_generation',
+  insurance: 'insurance_check',
+};
+
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -52,69 +61,80 @@ export default function Dashboard() {
   const fetchTransactions = async () => {
     try {
       setLoading(true);
-      const res = await api.get("/transactions");
+      const res = await api.get('/transactions');
       setTransactions(res.data);
     } catch (error) {
-      console.error("Error fetching transactions:", error);
+      console.error('Error fetching transactions:', error);
     } finally {
       setLoading(false);
     }
   };
 
   const handleContinue = (trx: Transaction) => {
-    // Store necessary IDs in localStorage for the process pages
-    localStorage.setItem("transaction_id", trx.id.toString());
-    if (trx.lc_id) localStorage.setItem("lc_id", trx.lc_id.toString());
-    if (trx.si_id) localStorage.setItem("si_id", trx.si_id.toString());
-    if (trx.bl_id) localStorage.setItem("bl_id", trx.bl_id.toString());
-    if (trx.insurance_id) localStorage.setItem("insurance_id", trx.insurance_id.toString());
-    if (trx.commercial_invoice_id) localStorage.setItem("commercial_invoice_id", trx.commercial_invoice_id.toString());
-    if (trx.bencer_id) localStorage.setItem("bencer_id", trx.bencer_id.toString());
-    if (trx.booking_id) localStorage.setItem("booking_id", trx.booking_id.toString());
-    if (trx.vehicle_register_id) localStorage.setItem("vehicle_register_id", trx.vehicle_register_id.toString());
-    if (trx.bv_id) localStorage.setItem("bv_id", trx.bv_id.toString());
-    if (trx.proforma_invoice_id) localStorage.setItem("proforma_id", trx.proforma_invoice_id.toString());
+    // เก็บ id
+    localStorage.setItem('transaction_id', trx.id.toString());
+    if (trx.lc_id) localStorage.setItem('lc_id', trx.lc_id.toString());
+    if (trx.si_id) localStorage.setItem('si_id', trx.si_id.toString());
+    if (trx.bl_id) localStorage.setItem('bl_id', trx.bl_id.toString());
+    if (trx.insurance_id) localStorage.setItem('insurance_id', trx.insurance_id.toString());
+    if (trx.commercial_invoice_id) localStorage.setItem('commercial_invoice_id', trx.commercial_invoice_id.toString());
+    if (trx.bencer_id) localStorage.setItem('bencer_id', trx.bencer_id.toString());
+    if (trx.booking_id) localStorage.setItem('booking_id', trx.booking_id.toString());
+    if (trx.vehicle_register_id) localStorage.setItem('vehicle_register_id', trx.vehicle_register_id.toString());
+    if (trx.bv_id) localStorage.setItem('bv_id', trx.bv_id.toString());
+    if (trx.proforma_invoice_id) localStorage.setItem('proforma_id', trx.proforma_invoice_id.toString());
 
-    let process = trx.current_process;
-    let status = trx.status;
+    let process = trx.current_process?.toLowerCase().trim();
+    const status = trx.status?.toLowerCase().trim();
 
-    // Handle process key variations from backend
-    if (process === "lc" as any) process = "lc_check";
-    if (process === "bl" as any) process = "bl_check";
-    if (process === "bv" as any) process = "bv_check";
-    if (process === "si" as any) process = "si_generation";
+    // แปลง alias
+    process = PROCESS_ALIASES[process] || process;
 
     const currentIndex = PROCESS_ORDER.indexOf(process);
     const nextProcess = PROCESS_ORDER[currentIndex + 1];
     const route = PROCESS_ROUTES[process];
 
-    if (route && (status === "in_progress" || status === "rejected" || status === "approved" || status === "pending")) {
-      setActiveProcess(process);
-      navigate(route);
-    } else if (route && status === "completed") {
+    if (!route) return;
+
+    // 🔥 ถ้า insurance confirm → ไป commercial invoice เลย
+    if (process === 'insurance_check' && status === 'confirm') {
+      if (nextProcess) {
+        setActiveProcess(nextProcess);
+        navigate(PROCESS_ROUTES[nextProcess]);
+      }
+      return;
+    }
+
+    // 🔹 ถ้า completed → ไปขั้นถัดไป
+    if (status === 'completed') {
       if (nextProcess) {
         setActiveProcess(nextProcess);
         navigate(PROCESS_ROUTES[nextProcess]);
       } else {
-        // Already completed the last step (bencer)
         navigate('/transactions');
       }
+      return;
     }
+
+    // 🔹 อย่างอื่น → ไปหน้าปัจจุบัน
+    setActiveProcess(process);
+    navigate(route);
   };
 
   const completedCount = transactions.filter(t => t.status === 'completed').length;
   const rejectedCount = transactions.filter(t => t.status === 'rejected').length;
-  const inProgressCount = transactions.filter(t => t.status !== 'completed' && t.status !== 'rejected').length;
+  const inProgressCount = transactions.filter(t => !['completed', 'rejected'].includes(t.status)).length;
+
+  // Get the 5 most recent transactions
+  const recentTransactions = [...transactions]
+    .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+    .slice(0, 5);
 
   const stats = [
     { title: 'Completed', value: completedCount.toString(), icon: CheckCircle, color: 'text-green-600' },
     { title: 'Rejected', value: rejectedCount.toString(), icon: XCircle, color: 'text-destructive' },
     { title: 'In Progress', value: inProgressCount.toString(), icon: AlertCircle, color: 'text-blue-600' },
   ];
-
-  const recentTransactions = [...transactions]
-    .sort((a, b) => b.id - a.id) // Sort by descending ID as a proxy for date since createdAt might be missing
-    .slice(0, 4);
 
   return (
     <AppLayout>
@@ -179,27 +199,30 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {user?.role === "employee" && transactions.length > 0 && (
+        {user?.role === 'employee' && transactions.length > 0 && (
           <Card>
             <CardHeader>
-              <CardTitle>{lang === "th" ? "สถานะธุรกรรมทั้งหมด" : "All Transactions Status"}</CardTitle>
-              <CardDescription>{lang === "th" ? "โปรดกดเลือกธุรกรรมเพื่อดำเนินการต่อ" : "Please click on a transaction to continue"}</CardDescription>
+              <CardTitle>
+                {lang === 'th' ? 'สถานะธุรกรรมทั้งหมด' : 'All Transactions Status'}
+              </CardTitle>
+              <CardDescription>
+                {lang === 'th'
+                  ? 'โปรดกดเลือกธุรกรรมเพื่อดำเนินการต่อ'
+                  : 'Please click on a transaction to continue'}
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {transactions
-                  .map((trx) => (
-                    <QuickAction
-                      key={trx.id}
-                      icon={FileText}
-                      title={trx.proforma_invoice?.pi_id ? trx.proforma_invoice?.pi_id : `PI-ID ยังไม่ถูกกำหนด`}
-                      description={trx.current_process.replace('_', ' ')}
-                      currentProcess={trx.current_process === 'lc_check' ? 'LC Check' : trx.current_process.replace('_', ' ')}
-                      status={trx.status}
-                      rawProcess={trx.current_process}
-                      onContinue={() => handleContinue(trx)}
-                    />
-                  ))}
+                {transactions.map(trx => (
+                  <QuickAction
+                    key={trx.id}
+                    icon={FileText}
+                    title={trx.proforma_invoice?.pi_id ?? 'PI-ID ยังไม่ถูกกำหนด'}
+                    currentProcess={trx.current_process}
+                    status={trx.status}
+                    onContinue={() => handleContinue(trx)}
+                  />
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -212,94 +235,55 @@ export default function Dashboard() {
 function QuickAction({
   icon: Icon,
   title,
-  description,
   currentProcess,
   status,
-  rawProcess,
-  onContinue
+  onContinue,
 }: {
   icon: React.ElementType;
   title: string;
-  description: string;
   currentProcess: string;
   status: string;
-  rawProcess: string;
   onContinue?: () => void;
 }) {
   const { lang } = useChangeLanguage();
 
-  const displayStatus = status === 'completed' ? 'completed' : (status === 'rejected' ? 'rejected' : 'in_progress');
+  const normalizedStatus = status?.toLowerCase();
 
-  const statusColorMap: Record<string, { text: string; bg: string }> = {
-    in_progress: { text: 'text-amber-700', bg: 'bg-amber-100' },
-    completed: { text: 'text-emerald-700', bg: 'bg-emerald-100' },
-    rejected: { text: 'text-rose-700', bg: 'bg-rose-100' },
+  const statusMap: Record<string, { labelTh: string; labelEn: string; text: string; bg: string }> = {
+    completed: { labelTh: 'เสร็จสิ้นแล้ว', labelEn: 'Completed', text: 'text-emerald-700', bg: 'bg-emerald-100' },
+    rejected: { labelTh: 'ถูกปฏิเสธ', labelEn: 'Rejected', text: 'text-rose-700', bg: 'bg-rose-100' },
+    confirm: { labelTh: 'ยืนยันแล้ว', labelEn: 'Confirmed', text: 'text-blue-700', bg: 'bg-blue-100' },
+    in_progress: { labelTh: 'กำลังดำเนินการ', labelEn: 'In Progress', text: 'text-amber-700', bg: 'bg-amber-100' },
+    pending: { labelTh: 'รอดำเนินการ', labelEn: 'Pending', text: 'text-amber-700', bg: 'bg-amber-100' },
+    approved: { labelTh: 'อนุมัติแล้ว', labelEn: 'Approved', text: 'text-green-700', bg: 'bg-green-100' },
   };
 
-  return (
-    <div className="group relative grid grid-cols-[1.2fr_auto_1fr] items-center gap-6 p-5 
-                bg-white border border-gray-200 rounded-2xl 
-                shadow-sm hover:shadow-md hover:border-gray-300 
-                transition-all duration-200">
+  const statusInfo = statusMap[normalizedStatus] ?? statusMap['in_progress'];
 
-      {/* Left Section */}
+  return (
+    <div className="grid grid-cols-[1.2fr_auto_1fr] items-center gap-6 p-5 bg-white border rounded-2xl shadow-sm">
       <div className="flex items-center gap-4">
-        <div className="p-3 bg-primary/10 rounded-xl group-hover:scale-105 transition-transform">
+        <div className="p-3 bg-primary/10 rounded-xl">
           <Icon className="h-5 w-5 text-primary" />
         </div>
-
-        <div className="space-y-1">
-          <p className="font-semibold text-base text-gray-800">
-            {title}
-          </p>
-          <p className="text-xs text-gray-500">
-            {lang === "th" ? "สถานะการทำงานล่าสุด" : "Latest process status"}
-          </p>
-        </div>
+        <p className="font-semibold text-base">{title}</p>
       </div>
 
-      {/* Center Process Badge */}
       <div className="flex justify-center">
-        <Badge
-          variant="outline"
-          className="px-4 py-1.5 text-sm font-medium 
-                 bg-blue-50 text-blue-700 border-blue-200
-                 rounded-full tracking-wide">
+        <Badge variant="outline" className="px-4 py-1.5 text-sm rounded-full">
           {currentProcess}
         </Badge>
       </div>
 
-      {/* Right Section */}
       <div className="flex items-center justify-end gap-4">
-
-        {/* Status */}
-        <p
-          className={`text-sm font-semibold px-4 py-1.5 rounded-full 
-        transition-colors duration-200
-        ${statusColorMap[displayStatus]?.text ?? 'text-gray-600'}
-        ${statusColorMap[displayStatus]?.bg ?? 'bg-gray-100'}
-      `}
-        >
-          {displayStatus === "completed"
-            ? (lang === "th" ? "เสร็จสิ้นแล้ว" : "Completed")
-            : displayStatus === "rejected"
-              ? (lang === "th" ? "ถูกปฏิเสธ" : "Rejected")
-              : (lang === "th" ? "กำลังดำเนินการ" : "In Progress")}
+        <p className={`text-sm font-semibold px-4 py-1.5 rounded-full ${statusInfo.text} ${statusInfo.bg}`}>
+          {lang === 'th' ? statusInfo.labelTh : statusInfo.labelEn}
         </p>
 
-        {/* Continue Button */}
-        <Button
-          size="sm"
-          className="px-4 py-2 rounded-xl text-sm font-medium
-                 bg-green-600 hover:bg-green-700 
-                 shadow-sm hover:shadow-md 
-                 transition-all duration-200"
-          onClick={onContinue}
-        >
-          {lang === "th" ? "ดำเนินการต่อ" : "Continue"}
-          <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+        <Button size="sm" onClick={onContinue}>
+          {lang === 'th' ? 'ดำเนินการต่อ' : 'Continue'}
+          <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
-
       </div>
     </div>
   );
