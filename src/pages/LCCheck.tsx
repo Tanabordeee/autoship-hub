@@ -273,7 +273,7 @@ export default function LCCheck() {
 
             {!loading && currentVersionData && (
               <div className="flex gap-5 justify-between items-stretch">
-                <div className="w-full">
+                <div className="w-full min-w-0">
                   {history.length > 0 && (
                     <div className="flex gap-2 mb-4">
                       {history.map((_, idx) => (
@@ -310,7 +310,7 @@ export default function LCCheck() {
                   />
                 </div>
 
-                <Card className="w-[55%] flex flex-col">
+                <Card className="w-[55%] min-w-0 flex flex-col">
                   <CardHeader>
                     <CardTitle>ORIGINAL LC {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>

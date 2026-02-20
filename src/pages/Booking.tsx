@@ -195,10 +195,10 @@ export default function Booking() {
               </div>
             )}
             {extractedData && (
-              <div className='flex gap-5 justify-between items-stretch '>
-                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full max-h-[93vh] overflow-y-auto">
+              <div className='flex flex-col xl:flex-row gap-5 items-stretch min-w-0'>
+                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full min-w-0 max-h-[93vh] overflow-y-auto">
                   <h3 className="font-semibold text-lg">Extracted Information</h3>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="booking_no">Booking No</Label>
                       <Input id="booking_no" value={extractedData.booking_no || ''} onChange={(e) => setExtractedData({ ...extractedData, booking_no: e.target.value })} />
@@ -317,13 +317,13 @@ export default function Booking() {
                     </div>
                   </div>
                 </div>
-                <Card className="w-[50%] flex flex-col">
+                <Card className="w-full min-w-0 flex flex-col">
                   <CardHeader>
                     <CardTitle>ORIGINAL BOOKING</CardTitle>
                     <CardDescription>{ocrLoading ? "กำลังตีกรอบ..." : ""}</CardDescription>
                   </CardHeader>
 
-                  <CardContent className="p-5 flex-1 flex flex-col min-h-[600px]">
+                  <CardContent className="p-5 flex-1 flex flex-col min-h-[600px] overflow-hidden">
                     <PDFScopeViewer
                       pdfFile={file}
                       scale={pdfScale}

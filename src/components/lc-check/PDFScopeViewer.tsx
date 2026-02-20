@@ -284,12 +284,28 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
         if (!match || !containerRef.current || match.boxes.length === 0) return;
 
         // Determine optimal zoom level based on bounding box position
-        // If box is near the left edge (x < 0.15), use lower zoom to ensure visibility
-        const isNearLeftEdge = match.mergedBox.x < 0.15;
-        const isNearRightEdge = match.mergedBox.x > 0.85;
+        const isNearLeftEdge = match.mergedBox.x < 0.2;
+        const isNearRightEdge = match.mergedBox.x > 0.8;
         const isNearEdge = isNearLeftEdge || isNearRightEdge;
 
-        const targetZoom = isNearEdge ? 1.2 : 1.5;
+        const boxWidth = match.mergedBox.width;
+        const boxHeight = match.mergedBox.height;
+        // Decrease coverage ratio slightly to see more context
+        const desiredViewportCoverage = 0.35;
+
+        let targetZoom = scale;
+
+        // Calculate recommended zooms based on dimensions
+        if (boxWidth > 0 && boxHeight > 0) {
+            const zoomFromWidth = desiredViewportCoverage / boxWidth;
+            const zoomFromHeight = desiredViewportCoverage / boxHeight;
+            targetZoom = Math.min(zoomFromWidth, zoomFromHeight);
+        }
+
+        // Clamp zoom (e.g. min 1.5x, max 2.5x)
+        // If near edge, zoom out slightly more (e.g. max 2.0x instead of 2.5x) to guarantee padding is visible
+        const maxZoom = isNearEdge ? 1.5 : 2.0;
+        targetZoom = Math.min(Math.max(targetZoom, 1.5), maxZoom);
 
         const performScroll = () => {
             const pageElement = containerRef.current?.querySelector(`[data-page-index="${match.pageIndex}"]`) as HTMLElement;
@@ -313,6 +329,14 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
             // Calculate the scroll position to center the box in the viewport
             let targetScrollLeft = absoluteBoxCenterX - containerRect.width / 2;
             let targetScrollTop = absoluteBoxCenterY - containerRect.height / 2;
+
+            // Give extra padding on the left if the item is close to the left edge 
+            // to make sure it's fully visible and not touching the screen edge.
+            if (isNearLeftEdge) {
+                targetScrollLeft = absoluteBoxCenterX - (containerRect.width * 0.7);
+            } else if (isNearRightEdge) {
+                targetScrollLeft = absoluteBoxCenterX - (containerRect.width * 0.3);
+            }
 
             // Clamp scroll positions to valid bounds
             const maxScrollLeft = container.scrollWidth - container.clientWidth;
@@ -490,18 +514,20 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
                 )}
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 flex flex-col items-center gap-8 scroll-smooth" ref={containerRef}>
-                {pdfDoc && Array.from({ length: numPages }, (_, i) => (
-                    <PdfPage
-                        key={i + 1}
-                        pageNumber={i + 1}
-                        pageIndex={i}
-                        pdfDoc={pdfDoc}
-                        scale={scale}
-                        matches={matches.filter(m => m.pageIndex === i)}
-                        currentMatch={currentMatchIndex >= 0 && matches[currentMatchIndex].pageIndex === i ? matches[currentMatchIndex] : null}
-                    />
-                ))}
+            <div className="flex-1 overflow-auto p-4 scroll-smooth" ref={containerRef}>
+                <div className="flex flex-col items-center gap-8 mx-auto" style={{ width: 'max-content', minWidth: '100%' }}>
+                    {pdfDoc && Array.from({ length: numPages }, (_, i) => (
+                        <PdfPage
+                            key={i + 1}
+                            pageNumber={i + 1}
+                            pageIndex={i}
+                            pdfDoc={pdfDoc}
+                            scale={scale}
+                            matches={matches.filter(m => m.pageIndex === i)}
+                            currentMatch={currentMatchIndex >= 0 && matches[currentMatchIndex].pageIndex === i ? matches[currentMatchIndex] : null}
+                        />
+                    ))}
+                </div>
             </div>
 
             <div className="absolute bottom-6 right-6 flex bg-white/90 backdrop-blur p-2 rounded-2xl shadow-xl border border-slate-200 z-10 transition-all hover:bg-white">
@@ -568,7 +594,7 @@ function PdfPage({ pageNumber, pageIndex, pdfDoc, scale, matches, currentMatch }
                         {match.boxes.map((box: OCRBox, bIdx: number) => (
                             <div
                                 key={`${idx}-${bIdx}`}
-                                className={`absolute pointer-events-none transition-all duration-300 bg-yellow-400/20 z-10`}
+                                className={`absolute pointer-events-none bg-yellow-400/20 z-10`}
                                 style={{
                                     left: box.x * viewport.width,
                                     top: box.y * viewport.height,
@@ -581,7 +607,7 @@ function PdfPage({ pageNumber, pageIndex, pdfDoc, scale, matches, currentMatch }
                         {/* Red frame for current match */}
                         {isCurrent && (
                             <div
-                                className="absolute pointer-events-none border-2 border-red-500 ring-2 ring-red-400/50 shadow-[0_0_15px_rgba(239,68,68,0.4)] z-30 transition-all duration-500"
+                                className="absolute pointer-events-none border-2 border-red-500 ring-2 ring-red-400/50 shadow-[0_0_15px_rgba(239,68,68,0.4)] z-30"
                                 style={{
                                     left: match.mergedBox.x * viewport.width - 2,
                                     top: match.mergedBox.y * viewport.height - 2,

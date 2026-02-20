@@ -295,7 +295,7 @@ export default function BLCheck() {
             )}
             {currentVersionData && (
               <div className='flex gap-5 justify-between items-stretch'>
-                <div className="w-[80%] max-h-[95vh] overflow-y-auto">
+                <div className="w-[80%] min-w-0 max-h-[95vh] overflow-y-auto">
                   {/* Version Tabs */}
                   {(history.length > 0) && (
                     <div className="flex gap-2 mb-4">
@@ -585,7 +585,7 @@ export default function BLCheck() {
                     </div>
                   </div>
                 </div>
-                <Card className="w-[50%] flex flex-col">
+                <Card className="w-[50%] min-w-0 flex flex-col">
                   <CardHeader>
                     <CardTitle>ORGINAL BL {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                     <CardDescription>{ocrLoading ? "กำลังตีกรอบ..." : ""}</CardDescription>
