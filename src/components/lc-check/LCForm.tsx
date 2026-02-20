@@ -1,6 +1,8 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Plus, Trash2 } from 'lucide-react';
 import { LCDocument } from '@/types';
 import api from '@/lib/axios';
 import { useState, useEffect } from 'react';
@@ -390,38 +392,78 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                     />
                 </div>
                 <div className="space-y-4 col-span-2">
-                    <Label>Description of Goods (45A)</Label>
+                    <div className="flex items-center justify-between">
+                        <Label>Description of Goods (45A)</Label>
+                        {!readOnly && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    const currentItems = data.description_of_good_45a_45b?.items || [];
+                                    const newItem = {
+                                        item_no: currentItems.length + 1,
+                                        description: '',
+                                    };
+                                    onUpdate({
+                                        ...data,
+                                        description_of_good_45a_45b: {
+                                            ...data.description_of_good_45a_45b,
+                                            items: [...currentItems, newItem]
+                                        }
+                                    });
+                                }}
+                            >
+                                <Plus className="w-4 h-4 mr-1" />
+                                Add Item
+                            </Button>
+                        )}
+                    </div>
                     <div className="space-y-4">
-                        {data.description_of_good_45a_45b?.items?.map((item, index) => (
-                            <div key={index} className="space-y-2 p-4 border rounded-md">
+                        {(Array.isArray(data.description_of_good_45a_45b)
+                            ? data.description_of_good_45a_45b
+                            : data.description_of_good_45a_45b?.items
+                        )?.map((item, index) => (
+                            <div key={index} className="space-y-2 p-4 border rounded-md relative group">
                                 <div className="flex items-center justify-between">
                                     <span className="font-medium text-base">Item {item.item_no}</span>
+                                    {!readOnly && (
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-8 w-8 text-destructive hover:text-destructive/90"
+                                            onClick={() => {
+                                                const currentItems = data.description_of_good_45a_45b?.items || [];
+                                                const newItems = currentItems
+                                                    .filter((_, i) => i !== index)
+                                                    .map((item, i) => ({ ...item, item_no: i + 1 }));
+
+                                                onUpdate({
+                                                    ...data,
+                                                    description_of_good_45a_45b: {
+                                                        ...data.description_of_good_45a_45b,
+                                                        items: newItems
+                                                    }
+                                                });
+                                            }}
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                        </Button>
+                                    )}
                                 </div>
                                 <Textarea
                                     value={item.description || ''}
                                     onChange={(e) => {
                                         if (readOnly) return;
-                                        const newItems = [...data.description_of_good_45a_45b.items!];
+                                        const newItems = [...(data.description_of_good_45a_45b?.items || [])];
                                         newItems[index] = { ...newItems[index], description: e.target.value };
                                         onUpdate({
                                             ...data,
                                             description_of_good_45a_45b: { ...data.description_of_good_45a_45b, items: newItems }
                                         });
                                     }}
-                                    className={`resize-none h-32 font-mono text-sm ${!checkMatch(item.description, piData.flatMap(p => p.items?.[index]?.description ? [p.items[index].description] : []), true)
-                                        ? "border-red-500 bg-red-50"
-                                        : "border-green-500 bg-green-50"
-                                        }`}
+                                    className={`resize-none h-32 font-mono text-sm`}
                                     disabled={readOnly}
                                 />
-                                {!checkMatch(item.description, piData.flatMap(p => p.items?.[index]?.description ? [p.items[index].description] : []), true) && (
-                                    <div className="text-xs text-red-500 mt-1 p-2 bg-white rounded border border-red-200">
-                                        <p className="font-bold underline mb-1">Mismatch with PI:</p>
-                                        <pre className="whitespace-pre-wrap font-mono relative">
-                                            {piData.map(p => p.items?.[index]?.description).filter(Boolean).join('\n---\n') || "No corresponding item in PI"}
-                                        </pre>
-                                    </div>
-                                )}
                             </div>
                         ))}
                     </div>

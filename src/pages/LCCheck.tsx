@@ -35,6 +35,7 @@ export default function LCCheck() {
   const [loading, setLoading] = useState(false);
   const [isConfirm, setIsConfirm] = useState(true);
   const [LcLatestId, setLcLatestId] = useState("");
+  const [hasConfirmed, setHasConfirmed] = useState(false);
   // Versioning State
   const [history, setHistory] = useState<LCDocument[]>([]);
   const [activeVersion, setActiveVersion] = useState<number>(0);
@@ -111,9 +112,10 @@ export default function LCCheck() {
       setHistory(prev => [...prev, confirmedVersion]);
 
       setActiveVersion(history.length);
+      setHasConfirmed(true);
       Swal.fire({
         icon: "success",
-        title: "Success",
+        title: "success",
         text: "สร้าง LC สำเร็จ",
       });
     } catch (err) {
@@ -124,14 +126,7 @@ export default function LCCheck() {
       });
     } finally {
       setLoading(false);
-      setExtractedData(null);
-      setFile(null);
       setIsConfirm(true);
-      setActiveVersion(history.length + 1);
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     }
   };
 
@@ -179,6 +174,7 @@ export default function LCCheck() {
 
       setActiveVersion(history.length);
       setIsConfirm(false);
+      setHasConfirmed(false);
     } catch (err) {
       console.error("Extract LC failed:", err);
       setLoading(false);
@@ -378,7 +374,7 @@ export default function LCCheck() {
             <Button
               onClick={handleConfirm}
               className='w-full'
-              disabled={isHistory || loading}
+              disabled={isHistory || loading || hasConfirmed}
             >
               {loading ? <Spinner /> : (lang === "th" ? "ยืนยัน" : "Confirm")}
             </Button>
@@ -404,7 +400,7 @@ export default function LCCheck() {
         <div className="flex justify-end">
           <Button
             className="w-[30%]"
-            disabled={history.length === 0 && !extractedData}
+            disabled={!hasConfirmed}
             onClick={handleNext}
           >
             {lang === "th" ? "ถัดไป" : "Next"} <ArrowBigRight className="ml-2 h-4 w-4" />
