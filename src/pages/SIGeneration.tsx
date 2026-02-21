@@ -143,6 +143,15 @@ export default function SIGeneration() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const isFormValid =
+    gross_weight.trim() !== '' &&
+    measurements.trim() !== '' &&
+    port_of_loading.trim() !== '' &&
+    port_of_discharge.trim() !== '' &&
+    number_of_original_bs > 0 &&
+    no_of_packages.trim() !== '' &&
+    seal_no.trim() !== '' &&
+    imageFile !== null;
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
@@ -244,10 +253,10 @@ export default function SIGeneration() {
                 <p className="font-medium ">Ready for SI generation</p>
               </div>
               )}
-            <Button className="w-full" disabled={!gross_weight && !measurements && !port_of_loading && !port_of_discharge && !number_of_original_bs && !no_of_packages} onClick={create_si}>
+            <Button className="w-full" disabled={!isFormValid} onClick={create_si}>
               {lang === "th" ? "สร้างใบ SI" : "Generate SI"}
             </Button>
-            <Button className='w-full' onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
+            <Button className='w-full' disabled={!si_document} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>
           </CardContent>
         </Card>
       </div>
