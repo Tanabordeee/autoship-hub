@@ -13,7 +13,7 @@ import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import api from '@/lib/axios';
 import { Textarea } from '@/components/ui/textarea';
 import Swal from 'sweetalert2';
-
+import EditableField from '@/components/lc-check/Editable';
 export default function InsuranceCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<InsuranceType | null>(null);
@@ -31,6 +31,7 @@ export default function InsuranceCheck() {
   const [fileInputKey, setFileInputKey] = useState(0);
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [ocrLoading, setocrLoading] = useState(false);
+  const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const getInsuranceInstructions = () => {
     if (!checkData?.lc?.document_require_46a?.items) return "";
     const insuranceDoc = checkData.lc.document_require_46a.items.find(
@@ -314,22 +315,26 @@ PAP Team
 
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
                     <h3 className="font-semibold text-lg">Extracted Information</h3>
-                    <div className="grid grid-cols-2 gap-4 max-h-[90vh] overflow-y-auto">
+                    <div className="flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
                       {/* Form Fields */}
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor="name">Name</Label>
-                          {currentVersionData.name ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
-                        </div>
-                        <Input id="name" value={currentVersionData.name} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, name: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="Name"
+                          value={currentVersionData.name}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, name: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                        />
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor="vessel">Vessel</Label>
-                          {checkMatch(currentVersionData.vessel, checkData?.booking?.vessel) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.booking?.vessel}</p></div>}
-                        </div>
-                        <Input id="vessel" value={currentVersionData.vessel} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, vessel: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="Vessel"
+                          value={currentVersionData.vessel}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, vessel: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                        />
                       </div>
 
                       <div className="space-y-2">
@@ -337,15 +342,25 @@ PAP Team
                           <Label htmlFor="name_of_insured">Name of Insured</Label>
                           {checkMatch(currentVersionData.name_of_insured, checkData?.pi?.shipper) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.pi?.shipper}</p></div>}
                         </div>
-                        <Textarea id="name_of_insured" value={currentVersionData.name_of_insured} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, name_of_insured: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.name_of_insured}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, name_of_insured: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          multiline={true}
+                          checked={false}
+                          rows={3}
+                        />
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor="certificate_no">Certificate No</Label>
-                          {currentVersionData.certificate_no ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
-                        </div>
-                        <Input id="certificate_no" value={currentVersionData.certificate_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, certificate_no: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="Certificate No"
+                          value={currentVersionData.certificate_no}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, certificate_no: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                        />
                       </div>
 
                       <div className="space-y-2 col-span-2">
@@ -357,7 +372,15 @@ PAP Team
                             }
                           }).join("\n")) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.pi?.items?.filter((item) => item.description != "Freight" && item.description != "Insurance").map((item) => item.description).join("\n")}</p></div>}
                         </div>
-                        <Textarea id="subject_matter_insured" value={currentVersionData.subject_matter_insured} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, subject_matter_insured: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          checked={false}
+                          value={currentVersionData.subject_matter_insured}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, subject_matter_insured: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          multiline={true}
+                          rows={3}
+                        />
                       </div>
 
                       <div className="space-y-2">
@@ -365,15 +388,23 @@ PAP Team
                           <Label htmlFor="sailing_on_or_about">Sailing On or About</Label>
                           {checkMatch(currentVersionData.sailing_on_or_about, checkData?.booking?.etd) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.booking?.etd}</p></div>}
                         </div>
-                        <Input id="sailing_on_or_about" value={currentVersionData.sailing_on_or_about} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, sailing_on_or_about: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.sailing_on_or_about}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, sailing_on_or_about: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor="voyage">Voyage</Label>
-                          {checkMatch(currentVersionData.voyage, checkData?.booking?.port_of_loading) && checkMatch(currentVersionData.voyage, checkData?.booking?.port_of_disch) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.booking?.port_of_loading} to {checkData?.booking?.port_of_disch}</p></div>}
-                        </div>
-                        <Input id="voyage" value={currentVersionData.voyage} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, voyage: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="Voyage"
+                          value={currentVersionData.voyage}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, voyage: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                        />
                       </div>
 
                       <div className="space-y-2">
@@ -381,7 +412,13 @@ PAP Team
                           <Label htmlFor="chassis_no">Chassis No</Label>
                           {checkMatch(currentVersionData.chassis_no, checkData?.vr?.chassis_no) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.vr?.chassis_no}</p></div>}
                         </div>
-                        <Input id="chassis_no" value={currentVersionData.chassis_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, chassis_no: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.chassis_no}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, chassis_no: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
 
                       <div className="space-y-2">
@@ -389,7 +426,13 @@ PAP Team
                           <Label htmlFor="engine">Engine</Label>
                           {checkMatch(currentVersionData.engine, checkData?.vr?.engine_no) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.vr?.engine_no}</p></div>}
                         </div>
-                        <Input id="engine" value={currentVersionData.engine} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, engine: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.engine}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, engine: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
 
                       <div className="space-y-2">
@@ -397,15 +440,24 @@ PAP Team
                           <Label htmlFor="date_of_issue">Date of Issue</Label>
                           {checkMatch(currentVersionData.date_of_issue, checkData?.lc?.date_of_issue_31c) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.lc?.date_of_issue_31c}</p></div>}
                         </div>
-                        <Input id="date_of_issue" value={currentVersionData.date_of_issue} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, date_of_issue: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.date_of_issue}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, date_of_issue: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor="date">Date</Label>
-                          {currentVersionData.date ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
-                        </div>
-                        <Input id="date" value={currentVersionData.date} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, date: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="Date"
+                          value={currentVersionData.date}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, date: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
 
                       <div className="space-y-2">
@@ -413,15 +465,23 @@ PAP Team
                           <Label htmlFor="invoice_no">Invoice No</Label>
                           {checkMatch(currentVersionData.invoice_no, checkData?.pi?.pi_id) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.pi?.pi_id}</p></div>}
                         </div>
-                        <Input id="invoice_no" value={currentVersionData.invoice_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, invoice_no: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          checked={false}
+                          value={currentVersionData.invoice_no}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, invoice_no: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                        />
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor="commercial_invoice_no">Commercial Invoice No</Label>
-                          {checkMatch(currentVersionData.commercial_invoice_no, checkData?.bl?.description_of_goods) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.bl?.description_of_goods}</p></div>}
-                        </div>
-                        <Input id="commercial_invoice_no" value={currentVersionData.commercial_invoice_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, commercial_invoice_no: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="Commercial Invoice No"
+                          value={currentVersionData.commercial_invoice_no}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, commercial_invoice_no: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                        />
                       </div>
 
                       <div className="space-y-2">
@@ -429,23 +489,38 @@ PAP Team
                           <Label htmlFor="the_letter_of_credit_number">LC Number</Label>
                           {checkMatch(currentVersionData.the_letter_of_credit_number, checkData?.lc?.lc_no) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.lc?.lc_no}</p></div>}
                         </div>
-                        <Input id="the_letter_of_credit_number" value={currentVersionData.the_letter_of_credit_number} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, the_letter_of_credit_number: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          checked={false}
+                          value={currentVersionData.the_letter_of_credit_number}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, the_letter_of_credit_number: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                        />
                       </div>
 
                       <div className="space-y-2 col-span-2">
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor="bank">Bank</Label>
-                          {checkMatch(currentVersionData.bank, checkData?.lc?.issuing_bank_52a) ? <Check className="h-5 w-5 text-green-500" /> : (checkMatch(currentVersionData.bank, checkData?.lc?.available_with_41d) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-1 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{checkData?.lc?.lc_no}</p></div>)}
-                        </div>
-                        <Textarea id="bank" value={currentVersionData.bank} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, bank: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="Bank"
+                          value={currentVersionData.bank}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, bank: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          multiline={true}
+                          rows={4}
+                        />
                       </div>
 
                       <div className="space-y-2 col-span-2">
-                        <div className="flex items-center gap-2">
-                          <Label htmlFor="special_condition_and_warranties">Special Condition & Warranties</Label>
-                          {currentVersionData.special_condition_and_warranties ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
-                        </div>
-                        <Textarea id="special_condition_and_warranties" value={currentVersionData.special_condition_and_warranties} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, special_condition_and_warranties: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="Special Condition & Warranties"
+                          checked={false}
+                          value={currentVersionData.special_condition_and_warranties}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, special_condition_and_warranties: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          multiline={true}
+                          rows={4}
+                        />
                       </div>
 
                       <div className="space-y-2 col-span-2">
@@ -453,7 +528,15 @@ PAP Team
                           <Label htmlFor="additional_conditional">Additional Conditional</Label>
                           {checkMatch(currentVersionData.additional_conditional, getInsuranceInstructions()) ? <Check className="h-5 w-5 text-green-500" /> : <div className="flex items-center gap-2 text-red-500"><X className="h-5 w-5" /><p className="text-xs">{getInsuranceInstructions()}</p></div>}
                         </div>
-                        <Textarea id="additional_conditional" value={currentVersionData.additional_conditional} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, additional_conditional: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          checked={false}
+                          value={currentVersionData.additional_conditional}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, additional_conditional: value })}
+                          readOnly={isHistory}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          multiline={true}
+                          rows={4}
+                        />
                       </div>
                     </div>
                   </div>
@@ -470,6 +553,7 @@ PAP Team
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
                       ocrData={ocrData}
+                      externalSearch={fieldSearch}
                     />
                   </CardContent>
                 </Card>

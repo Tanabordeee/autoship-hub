@@ -6,12 +6,15 @@ import { Plus, Trash2 } from 'lucide-react';
 import { LCDocument } from '@/types';
 import api from '@/lib/axios';
 import { useState, useEffect } from 'react';
+import EditableField from './Editable';
 // Mock Data for Comparison - Moved from LCCheck
 interface LCFormProps {
     data: LCDocument;
     onUpdate: (data: LCDocument) => void;
     readOnly?: boolean;
+    onFieldBlur?: (field: keyof LCDocument, value: any) => void;
     pi?: string[];
+    onFieldSearch?: (value: string) => void;
 }
 
 const STANDARD_46A_DOCS = [
@@ -24,8 +27,11 @@ const STANDARD_46A_DOCS = [
     { doc_type: 'BENEFICIARY_CERTIFICATE', item_no: 7 },
 ];
 
-export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
+export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, onFieldBlur }: LCFormProps) {
     const [piData, setPiData] = useState<any[]>([]);
+    const handleFocus = (_field: keyof LCDocument, value: string) => {
+        onFieldSearch?.(value);
+    };
     useEffect(() => {
         if (!pi || pi.length === 0) return;
 
@@ -40,29 +46,75 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                 console.error('Error fetching PI data:', err);
             });
     }, [pi]);
+    const handleBlur = (field: keyof LCDocument, value: any) => {
+        if (readOnly) return;
+        onFieldBlur?.(field, value);
+    };
+    const buildExpected45A = () => {
+        if (!piData || piData.length === 0) return [];
+
+        const results: string[] = [];
+
+        piData.forEach(pi => {
+            if (!pi.items) return;
+
+            const products = pi.items.filter((i: any) => i.item_type === 'PRODUCT');
+
+            products.forEach((product: any, index: number) => {
+                const children = pi.items.filter(
+                    (i: any) => i.parent_items === product.id
+                );
+
+                const year = children.find((c: any) => c.item_type === 'YEAR')?.description;
+                const chassis = children.find((c: any) => c.item_type === 'CHASSIS')?.description;
+                const hs = children.find((c: any) => c.item_type === 'HS_CODE')?.description;
+
+                let line = `${index + 1}) ONE UNIT OF ${product.description}`;
+
+                if (year) line += ` YEAR : ${year}`;
+                if (chassis) line += ` CHASSIS NO : ${chassis}`;
+                if (hs) line += ` H.S. CODE: ${hs}`;
+
+                results.push(line);
+            });
+        });
+
+        return results;
+    };
+    const normalize = (str: string) =>
+        str
+            .toLowerCase()
+            .trim()
+            .replace(/[.,/]/g, '')   // ลบ comma, dot, slash
+            .replace(/\s+/g, ' ');  // ปรับ space ให้เป็น space เดียว
 
     const checkMatch = (value: string | undefined, expected: string[], description = false) => {
         if (!value) return false;
 
-        const v = value.toLowerCase().trim();
+        const v = normalize(value);
 
         return expected.some(exp => {
             if (!exp) return false;
+            const e = normalize(exp);
 
-            const e = exp.toLowerCase().trim();
-
-            // ถ้าเป็น description → บางคำก็พอ
             if (description) {
                 return e.includes(v) || v.includes(e);
             }
 
-            // ถ้าไม่ใช่ description → ต้องตรงเป๊ะ
-            return v === e;
+            // สำหรับ field ปกติ ให้ match ถ้า substring อย่างน้อยครึ่งหนึ่งตรงกัน
+            const vWords = v.split(' ');
+            const eWords = e.split(' ');
+            const matches = vWords.filter(word => eWords.includes(word));
+            return matches.length >= Math.ceil(Math.min(vWords.length, eWords.length) / 2);
         });
     };
-
+    const isApplicantMatched = piData.length > 0 && checkMatch(data.applicant_50, piData.map(p => p.consignee_name));
+    const expected45A = buildExpected45A();
+    const is45AMatched = (value?: string) =>
+        checkMatch(value, expected45A, true);
     // Use partial to allow updating single fields
     const handleChange = (field: keyof LCDocument, value: any) => {
+        console.log('change', field, value);
         if (readOnly) return;
         onUpdate({ ...data, [field]: value });
     };
@@ -70,57 +122,80 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
     return (
         <div className="grid gap-4 border p-4 rounded-lg bg-card w-full max-h-[90vh] overflow-y-auto">
             <h3 className="font-semibold text-lg">Extracted Information</h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-4">
                 <div className="space-y-2">
-                    <Label htmlFor="lc_no">LC No</Label>
-                    <Input
-                        id="lc_no"
-                        value={data.lc_no}
-                        onChange={(e) => handleChange('lc_no', e.target.value)}
-                        disabled={readOnly}
+                    <EditableField
+                        label="Sequence of Total (27)"
+                        value={data.sequence_of_total_27 || ''}
+                        onChange={(value) => handleChange('sequence_of_total_27', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('sequence_of_total_27', val)}
+                        onBlur={(value) => handleBlur('sequence_of_total_27', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="docmentary_credit_number_20">Credit Number (20)</Label>
-                    <Input
-                        id="docmentary_credit_number_20"
+                    <EditableField
+                        label="Form of Documentary Credit (40A)"
+                        value={data.form_of_documentary_credit_40a || ''}
+                        onChange={(value) => handleChange('form_of_documentary_credit_40a', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('form_of_documentary_credit_40a', val)}
+                        onBlur={(value) => handleBlur('form_of_documentary_credit_40a', value)}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <EditableField
+                        label="Credit Number (20)"
                         value={data.docmentary_credit_number_20}
-                        onChange={(e) => handleChange('docmentary_credit_number_20', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('docmentary_credit_number_20', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('docmentary_credit_number_20', val)}
+                        onBlur={(value) => handleBlur('docmentary_credit_number_20', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <label htmlFor="date_of_issue_31c" className="flex items-center gap-2">
-                        <span>Date of Issue (31C)</span>
-                    </label>
-                    <Input
-                        id="date_of_issue_31c"
+                    <EditableField
+                        label="Date of Issue (31C)"
                         value={data.date_of_issue_31c}
-                        onChange={(e) => handleChange('date_of_issue_31c', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('date_of_issue_31c', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('date_of_issue_31c', val)}
+                        onBlur={(value) => handleBlur('date_of_issue_31c', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="date_and_place_of_expiry_31d">Date/Place Expiry (31D)</Label>
-                    <Input
-                        id="date_and_place_of_expiry_31d"
+                    <EditableField
+                        label="Applicable Rules (40E)"
+                        value={data.applicable_rules_40e || ''}
+                        onChange={(value) => handleChange('applicable_rules_40e', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('applicable_rules_40e', val)}
+                        onBlur={(value) => handleBlur('applicable_rules_40e', value)}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <EditableField
+                        label="Date/Place Expiry (31D)"
                         value={data.date_and_place_of_expiry_31d}
-                        onChange={(e) => handleChange('date_and_place_of_expiry_31d', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('date_and_place_of_expiry_31d', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('date_and_place_of_expiry_31d', val)}
+                        onBlur={(value) => handleBlur('date_and_place_of_expiry_31d', value)}
                     />
                 </div>
                 <div className="space-y-2">
                     <label htmlFor="applicant_50" className="flex items-center gap-2">
                         <span>Applicant (50)</span>
                     </label>
-                    <Input
-                        id="applicant_50"
+                    <EditableField
                         value={data.applicant_50}
-                        onChange={(e) => handleChange('applicant_50', e.target.value)}
-                        className={!checkMatch(data.applicant_50, piData.map(p => p.consignee_name)) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('applicant_50', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('applicant_50', val)}
+                        onBlur={(value) => handleBlur('applicant_50', value)}
+                        checked={false}
                     />
-                    {!checkMatch(data.applicant_50, piData.map(p => p.consignee_name)) && (
+                    {!isApplicantMatched && (
                         <span className="text-xs text-red-500">From PI Consignee: {piData.map(p => p.consignee_name).join(', ')}</span>
                     )}
                 </div>
@@ -128,267 +203,254 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                     <label htmlFor="beneficiary_59" className="flex items-center gap-2">
                         <span>Beneficiary (59)</span>
                     </label>
-                    <Input
-                        id="beneficiary_59"
+                    <EditableField
                         value={data.beneficiary_59}
-                        onChange={(e) => handleChange('beneficiary_59', e.target.value)}
-                        className={!checkMatch(data.beneficiary_59, piData.map(p => p.shipper)) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('beneficiary_59', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('beneficiary_59', val)}
+                        onBlur={(value) => handleBlur('beneficiary_59', value)}
+                        checked={false}
                     />
                     {!checkMatch(data.beneficiary_59, piData.map(p => p.shipper)) && (
                         <span className="text-xs text-red-500">From PI Shipper: {piData.map(p => p.shipper).join(', ')}</span>
                     )}
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="currency_code_32b">Currency (32B)</Label>
-                    <Input
-                        id="currency_code_32b"
+                    <EditableField
+                        label="Currency (32B)"
                         value={data.currency_code_32b}
-                        onChange={(e) => handleChange('currency_code_32b', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('currency_code_32b', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('currency_code_32b', val)}
+                        onBlur={(value) => handleBlur('currency_code_32b', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="latest_date_of_shipment_44c">Latest Date of Shipment (44C)</Label>
-                    <Input
-                        id="latest_date_of_shipment_44c"
-                        value={data.latest_date_of_shipment_44c}
-                        onChange={(e) => handleChange('latest_date_of_shipment_44c', e.target.value)}
-                        disabled={readOnly}
+                    <EditableField
+                        label="Available With (41D)"
+                        value={data.available_with_41d || ''}
+                        onChange={(value) => handleChange('available_with_41d', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('available_with_41d', val)}
+                        onBlur={(value) => handleBlur('available_with_41d', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <label htmlFor="port_of_loading_of_departure_44e" className="flex items-center gap-2">
-                        <span>Port of Loading (44E)</span>
-                    </label>
-                    <Input
-                        id="port_of_loading_of_departure_44e"
+                    <EditableField
+                        label="Partial Shipments (43P)"
+                        value={data.partial_shipments_43p || ''}
+                        onChange={(value) => handleChange('partial_shipments_43p', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('partial_shipments_43p', val)}
+                        onBlur={(value) => handleBlur('partial_shipments_43p', value)}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <EditableField
+                        label="Transhipment (43T)"
+                        value={data.transhipment_43t || ''}
+                        onChange={(value) => handleChange('transhipment_43t', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('transhipment_43t', val)}
+                        onBlur={(value) => handleBlur('transhipment_43t', value)}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <EditableField
+                        label="Port of Loading (44E)"
                         value={data.port_of_loading_of_departure_44e}
-                        onChange={(e) => handleChange('port_of_loading_of_departure_44e', e.target.value)}
-                        className={!checkMatch(data.port_of_loading_of_departure_44e, piData.map(p => p.port_of_loading)) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('port_of_loading_of_departure_44e', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('port_of_loading_of_departure_44e', val)}
+                        onBlur={(value) => handleBlur('port_of_loading_of_departure_44e', value)}
+                        checked={false}
                     />
                     {!checkMatch(data.port_of_loading_of_departure_44e, piData.map(p => p.port_of_loading)) && (
                         <span className="text-xs text-red-500">From PI: {piData.map(p => p.port_of_loading).join(', ')}</span>
                     )}
                 </div>
                 <div className="space-y-2">
-                    <label htmlFor="port_of_discharge_44f" className="flex items-center gap-2">
-                        <span>Port of Discharge (44F)</span>
-                    </label>
-                    <Input
-                        id="port_of_discharge_44f"
+                    <EditableField
+                        label="Port of Discharge (44F)"
                         value={data.port_of_discharge_44f}
-                        onChange={(e) => handleChange('port_of_discharge_44f', e.target.value)}
-                        className={!checkMatch(data.port_of_discharge_44f, piData.map(p => p.port_of_discharge)) ? "border-red-500 bg-red-50" : "border-green-500 bg-green-50"}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('port_of_discharge_44f', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('port_of_discharge_44f', val)}
+                        onBlur={(value) => handleBlur('port_of_discharge_44f', value)}
                     />
                     {!checkMatch(data.port_of_discharge_44f, piData.map(p => p.port_of_discharge)) && (
                         <span className="text-xs text-red-500">From PI: {piData.map(p => p.port_of_discharge).join(', ')}</span>
                     )}
                 </div>
-
                 <div className="space-y-2">
-                    <Label htmlFor="sender_reference_20">Sender Reference (20)</Label>
-                    <Input
-                        id="sender_reference_20"
+                    <EditableField
+                        label="Latest Date of Shipment (44C)"
+                        value={data.latest_date_of_shipment_44c}
+                        onChange={(value) => handleChange('latest_date_of_shipment_44c', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('latest_date_of_shipment_44c', val)}
+                        onBlur={(value) => handleBlur('latest_date_of_shipment_44c', value)}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <EditableField
+                        label="Sender Reference (20)"
                         value={data.sender_reference_20 || ''}
-                        onChange={(e) => handleChange('sender_reference_20', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('sender_reference_20', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('sender_reference_20', val)}
+                        onBlur={(value) => handleBlur('sender_reference_20', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="receiver_reference_21">Receiver Reference (21)</Label>
-                    <Input
-                        id="receiver_reference_21"
+                    <EditableField
+                        label="Receiver Reference (21)"
                         value={data.receiver_reference_21 || ''}
-                        onChange={(e) => handleChange('receiver_reference_21', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('receiver_reference_21', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('receiver_reference_21', val)}
+                        onBlur={(value) => handleBlur('receiver_reference_21', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="issuing_bank_reference_23">Issuing Bank Ref (23)</Label>
-                    <Input
-                        id="issuing_bank_reference_23"
+                    <EditableField
+                        label="Issuing Bank Ref (23)"
                         value={data.issuing_bank_reference_23 || ''}
-                        onChange={(e) => handleChange('issuing_bank_reference_23', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('issuing_bank_reference_23', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('issuing_bank_reference_23', val)}
+                        onBlur={(value) => handleBlur('issuing_bank_reference_23', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="issuing_bank_52a">Issuing Bank (52A)</Label>
-                    <Input
-                        id="issuing_bank_52a"
+                    <EditableField
+                        label="Issuing Bank (52A)"
                         value={data.issuing_bank_52a || ''}
-                        onChange={(e) => handleChange('issuing_bank_52a', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('issuing_bank_52a', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('issuing_bank_52a', val)}
+                        onBlur={(value) => handleBlur('issuing_bank_52a', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="number_of_amendment_26e">Amenment No (26E)</Label>
-                    <Input
-                        id="number_of_amendment_26e"
+                    <EditableField
+                        label="Amenment No (26E)"
                         value={data.number_of_amendment_26e || ''}
-                        onChange={(e) => handleChange('number_of_amendment_26e', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('number_of_amendment_26e', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('number_of_amendment_26e', val)}
+                        onBlur={(value) => handleBlur('number_of_amendment_26e', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="date_of_amendment_30">Date of Amendment (30)</Label>
-                    <Input
-                        id="date_of_amendment_30"
+                    <EditableField
+                        label="Date of Amendment (30)"
                         value={data.date_of_amendment_30 || ''}
-                        onChange={(e) => handleChange('date_of_amendment_30', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('date_of_amendment_30', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('date_of_amendment_30', val)}
+                        onBlur={(value) => handleBlur('date_of_amendment_30', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="purpose_of_message_22a">Purpose (22A)</Label>
-                    <Input
-                        id="purpose_of_message_22a"
+                    <EditableField
+                        label="Purpose (22A)"
                         value={data.purpose_of_message_22a || ''}
-                        onChange={(e) => handleChange('purpose_of_message_22a', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('purpose_of_message_22a', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('purpose_of_message_22a', val)}
+                        onBlur={(value) => handleBlur('purpose_of_message_22a', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="applicant_bank_51d">Applicant Bank (51D)</Label>
-                    <Input
-                        id="applicant_bank_51d"
+                    <EditableField
+                        label="Applicant Bank (51D)"
                         value={data.applicant_bank_51d || ''}
-                        onChange={(e) => handleChange('applicant_bank_51d', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('applicant_bank_51d', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('applicant_bank_51d', val)}
+                        onBlur={(value) => handleBlur('applicant_bank_51d', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="drafts_at_42c">Drafts at (42C)</Label>
-                    <Input
-                        id="drafts_at_42c"
+                    <EditableField
+                        label="Drafts at (42C)"
                         value={data.drafts_at_42c || ''}
-                        onChange={(e) => handleChange('drafts_at_42c', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('drafts_at_42c', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('drafts_at_42c', val)}
+                        onBlur={(value) => handleBlur('drafts_at_42c', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="drawee_42a">Drawee (42A)</Label>
-                    <Input
-                        id="drawee_42a"
+                    <EditableField
+                        label="Drawee (42A)"
                         value={data.drawee_42a || ''}
-                        onChange={(e) => handleChange('drawee_42a', e.target.value)}
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('drawee_42a', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('drawee_42a', val)}
+                        onBlur={(value) => handleBlur('drawee_42a', value)}
                     />
                 </div>
                 {/* Missing fields as TextAreas */}
                 <div className="space-y-2">
-                    <Label htmlFor="sequence_of_total_27">Sequence of Total (27)</Label>
-                    <Textarea
-                        id="sequence_of_total_27"
-                        value={data.sequence_of_total_27 || ''}
-                        onChange={(e) => handleChange('sequence_of_total_27', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="form_of_documentary_credit_40a">Form of Documentary Credit (40A)</Label>
-                    <Textarea
-                        id="form_of_documentary_credit_40a"
-                        value={data.form_of_documentary_credit_40a || ''}
-                        onChange={(e) => handleChange('form_of_documentary_credit_40a', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="applicable_rules_40e">Applicable Rules (40E)</Label>
-                    <Textarea
-                        id="applicable_rules_40e"
-                        value={data.applicable_rules_40e || ''}
-                        onChange={(e) => handleChange('applicable_rules_40e', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="available_with_41d">Available With (41D)</Label>
-                    <Textarea
-                        id="available_with_41d"
-                        value={data.available_with_41d || ''}
-                        onChange={(e) => handleChange('available_with_41d', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="partial_shipments_43p">Partial Shipments (43P)</Label>
-                    <Textarea
-                        id="partial_shipments_43p"
-                        value={data.partial_shipments_43p || ''}
-                        onChange={(e) => handleChange('partial_shipments_43p', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="transhipment_43t">Transhipment (43T)</Label>
-                    <Textarea
-                        id="transhipment_43t"
-                        value={data.transhipment_43t || ''}
-                        onChange={(e) => handleChange('transhipment_43t', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="charges_71d">Charges (71D)</Label>
-                    <Textarea
-                        id="charges_71d"
+                    <EditableField
+                        label="Charges (71D)"
                         value={data.charges_71d || ''}
-                        onChange={(e) => handleChange('charges_71d', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('charges_71d', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('charges_71d', val)}
+                        onBlur={(value) => handleBlur('charges_71d', value)}
                     />
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="period_for_presentation_in_days_48">Period for Presentation (48)</Label>
-                    <Textarea
-                        id="period_for_presentation_in_days_48"
+                    <EditableField
+                        label="Period for Presentation (48)"
                         value={data.period_for_presentation_in_days_48 || ''}
-                        onChange={(e) => handleChange('period_for_presentation_in_days_48', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('period_for_presentation_in_days_48', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('period_for_presentation_in_days_48', val)}
+                        onBlur={(value) => handleBlur('period_for_presentation_in_days_48', value)}
                     />
                 </div>
                 <div className="space-y-2 col-span-2">
-                    <Label htmlFor="confirmation_instructions_49">Confirmation Instructions (49)</Label>
-                    <Textarea
-                        id="confirmation_instructions_49"
+                    <EditableField
+                        label="Confirmation Instructions (49)"
                         value={data.confirmation_instructions_49 || ''}
-                        onChange={(e) => handleChange('confirmation_instructions_49', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('confirmation_instructions_49', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('confirmation_instructions_49', val)}
+                        onBlur={(value) => handleBlur('confirmation_instructions_49', value)}
                     />
                 </div>
                 <div className="space-y-2 col-span-2">
-                    <Label htmlFor="instructions_to_the_paying_accepting_negotiating_bank_78">Instructions to Bank (78)</Label>
-                    <Textarea
-                        id="instructions_to_the_paying_accepting_negotiating_bank_78"
+                    <EditableField
+                        label="Instructions to Bank (78)"
                         value={data.instructions_to_the_paying_accepting_negotiating_bank_78 || ''}
-                        onChange={(e) => handleChange('instructions_to_the_paying_accepting_negotiating_bank_78', e.target.value)}
-                        className="resize-none"
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('instructions_to_the_paying_accepting_negotiating_bank_78', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('instructions_to_the_paying_accepting_negotiating_bank_78', val)}
+                        onBlur={(value) => handleBlur('instructions_to_the_paying_accepting_negotiating_bank_78', value)}
                     />
                 </div>
                 <div className="space-y-2 col-span-2">
-                    <div className="flex justify-between items-center">
-                        <Label htmlFor="additional_conditions_47a">Additional Conditions (47A)</Label>
-                    </div>
-                    <Textarea
-                        id="additional_conditions_47a"
+                    <EditableField
+                        label="Additional Conditions (47A)"
                         value={data.additional_conditions_47a || ''}
-                        onChange={(e) => handleChange('additional_conditions_47a', e.target.value)}
-                        className="resize-none h-32"
-                        disabled={readOnly}
+                        onChange={(value) => handleChange('additional_conditions_47a', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('additional_conditions_47a', val)}
+                        onBlur={(value) => handleBlur('additional_conditions_47a', value)}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <EditableField
+                        label="LC No"
+                        value={data.lc_no}
+                        onChange={(value) => handleChange('lc_no', value)}
+                        readOnly={readOnly}
+                        onFocusSearch={(val) => handleFocus('lc_no', val)}
+                        onBlur={(value) => handleBlur('lc_no', value)}
                     />
                 </div>
                 <div className="space-y-4 col-span-2">
@@ -450,20 +512,32 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                                         </Button>
                                     )}
                                 </div>
-                                <Textarea
+                                <EditableField
+                                    checked={false}
                                     value={item.description || ''}
-                                    onChange={(e) => {
+                                    multiline
+                                    rows={5}
+                                    readOnly={readOnly}
+                                    onFocusSearch={(val) => onFieldSearch?.(val)}
+                                    onChange={(val) => {
                                         if (readOnly) return;
                                         const newItems = [...(data.description_of_good_45a_45b?.items || [])];
-                                        newItems[index] = { ...newItems[index], description: e.target.value };
+                                        newItems[index] = { ...newItems[index], description: val };
+
                                         onUpdate({
                                             ...data,
-                                            description_of_good_45a_45b: { ...data.description_of_good_45a_45b, items: newItems }
+                                            description_of_good_45a_45b: {
+                                                ...data.description_of_good_45a_45b,
+                                                items: newItems
+                                            }
                                         });
                                     }}
-                                    className={`resize-none h-32 font-mono text-sm`}
-                                    disabled={readOnly}
                                 />
+                                {!is45AMatched(item.description) && expected45A.length > 0 && (
+                                    <span className="text-xs text-red-500">
+                                        From PI: {expected45A.join(' | ')}
+                                    </span>
+                                )}
                             </div>
                         ))}
                     </div>
@@ -472,7 +546,9 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                     <Label>Documents Required (46A)</Label>
                     <div className="space-y-4">
                         {STANDARD_46A_DOCS.map((std, index) => {
-                            const item = data.document_require_46a?.items?.find(i => i.item_no === std.item_no) || { ...std, conditions: '', annexures: [] };
+                            const item =
+                                data.document_require_46a?.items?.find(i => i.item_no === std.item_no) ||
+                                { ...std, conditions: '', annexures: [] };
 
                             return (
                                 <div key={index} className="space-y-4 p-4 border rounded-md">
@@ -488,21 +564,21 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Textarea
-                                            id={`conditions-${index}`}
+                                        {/* Conditions */}
+                                        <EditableField
+                                            label="Conditions"
                                             value={item.conditions || ''}
-                                            onChange={(e) => {
-                                                if (readOnly) return;
+                                            onChange={(val) => {
                                                 const currentItems = data.document_require_46a?.items || [];
                                                 const existingIdx = currentItems.findIndex(i => i.item_no === std.item_no);
 
                                                 let newItems;
                                                 if (existingIdx > -1) {
                                                     newItems = currentItems.map((i, idx) =>
-                                                        idx === existingIdx ? { ...i, conditions: e.target.value } : i
+                                                        idx === existingIdx ? { ...i, conditions: val } : i
                                                     );
                                                 } else {
-                                                    newItems = [...currentItems, { ...item, conditions: e.target.value }];
+                                                    newItems = [...currentItems, { ...item, conditions: val }];
                                                 }
 
                                                 onUpdate({
@@ -510,61 +586,60 @@ export function LCForm({ data, onUpdate, readOnly = false, pi }: LCFormProps) {
                                                     document_require_46a: { ...data.document_require_46a, items: newItems }
                                                 });
                                             }}
-                                            className="resize-none h-32"
-                                            disabled={readOnly}
+                                            readOnly={readOnly}
+                                            multiline={true}
+                                            rows={5}
+                                            onFocusSearch={(val) => onFieldSearch?.(val)}
                                         />
+
+                                        {/* Annexures */}
                                         {item.annexures && item.annexures.length > 0 && (
                                             <div className="space-y-3 mt-2">
                                                 <span className="font-medium text-lg">Annexures</span>
 
                                                 {item.annexures.map((annexure, aIdx) => (
-                                                    <div key={aIdx}>
-                                                        <div className="text-xs text-muted-foreground mb-1">
-                                                            Annexure {annexure.code ?? aIdx + 1}
-                                                        </div>
+                                                    <EditableField
+                                                        key={aIdx}
+                                                        label={`Annexure ${annexure.code ?? aIdx + 1}`}
+                                                        value={annexure.text || ''}
+                                                        onFocusSearch={(val) => onFieldSearch?.(val)}
+                                                        onChange={(val) => {
+                                                            const currentItems = data.document_require_46a?.items || [];
+                                                            const existingIdx = currentItems.findIndex(i => i.item_no === std.item_no);
 
-                                                        <Textarea
-                                                            value={annexure.text || ''}
-                                                            onChange={(e) => {
-                                                                if (readOnly) return;
-                                                                const currentItems = data.document_require_46a?.items || [];
-                                                                const existingIdx = currentItems.findIndex(i => i.item_no === std.item_no);
+                                                            let newItems;
+                                                            if (existingIdx > -1) {
+                                                                newItems = currentItems.map((i, idx) =>
+                                                                    idx === existingIdx
+                                                                        ? {
+                                                                            ...i,
+                                                                            annexures: i.annexures?.map((a, ai) =>
+                                                                                ai === aIdx ? { ...a, text: val } : a
+                                                                            ),
+                                                                        }
+                                                                        : i
+                                                                );
+                                                            } else {
+                                                                newItems = [...currentItems, {
+                                                                    ...item,
+                                                                    annexures: item.annexures?.map((a, ai) =>
+                                                                        ai === aIdx ? { ...a, text: val } : a
+                                                                    )
+                                                                }];
+                                                            }
 
-                                                                let newItems;
-                                                                if (existingIdx > -1) {
-                                                                    newItems = currentItems.map((i, idx) =>
-                                                                        idx === existingIdx
-                                                                            ? {
-                                                                                ...i,
-                                                                                annexures: i.annexures?.map((a, ai) =>
-                                                                                    ai === aIdx ? { ...a, text: e.target.value } : a
-                                                                                ),
-                                                                            }
-                                                                            : i
-                                                                    );
-                                                                } else {
-                                                                    // This case should ideally not happen if we don't allow adding annexures manually here,
-                                                                    // but handle it just in case for completeness.
-                                                                    newItems = [...currentItems, {
-                                                                        ...item,
-                                                                        annexures: item.annexures?.map((a, ai) =>
-                                                                            ai === aIdx ? { ...a, text: e.target.value } : a
-                                                                        )
-                                                                    }];
-                                                                }
-
-                                                                onUpdate({
-                                                                    ...data,
-                                                                    document_require_46a: {
-                                                                        ...data.document_require_46a,
-                                                                        items: newItems
-                                                                    },
-                                                                });
-                                                            }}
-                                                            className="resize-none h-28"
-                                                            disabled={readOnly}
-                                                        />
-                                                    </div>
+                                                            onUpdate({
+                                                                ...data,
+                                                                document_require_46a: {
+                                                                    ...data.document_require_46a,
+                                                                    items: newItems
+                                                                },
+                                                            });
+                                                        }}
+                                                        readOnly={readOnly}
+                                                        multiline={true}
+                                                        rows={4}
+                                                    />
                                                 ))}
                                             </div>
                                         )}

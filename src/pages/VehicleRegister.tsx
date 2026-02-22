@@ -12,6 +12,7 @@ import { useProcess } from '@/contexts/ProcessContext';
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import api from '@/lib/axios';
 import Swal from 'sweetalert2';
+import EditableField from '@/components/lc-check/Editable';
 export default function VehicleRegister() {
   const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
@@ -22,6 +23,7 @@ export default function VehicleRegister() {
   const [VehicleRegisterID, setVehicleRegisterID] = useState<number | null>(null)
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [ocrLoading, setocrLoading] = useState(false);
+  const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const handleNext = () => {
     setActiveProcess('si_generation');
     navigate('/si-generation');
@@ -193,80 +195,144 @@ export default function VehicleRegister() {
 
             {extractedData && (
               <div className='flex gap-5 justify-between items-stretch'>
-                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full flex-1">
+                <div className="grid gap-4 border p-4 rounded-lg bg-card w-full flex-1 min-w-0 max-h-[93vh] overflow-y-auto">
                   <h3 className="font-semibold text-lg">Extracted Information</h3>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="registration_no">registration_no</Label>
-                      <Input id="registration_no" value={extractedData.registration_no} onChange={(e) => setExtractedData({ ...extractedData, registration_no: e.target.value })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="model_year">model_year</Label>
-                      <Input id="model_year" value={extractedData.model_year} onChange={(e) => setExtractedData({ ...extractedData, model_year: e.target.value })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="characteristics">characteristics</Label>
-                      <Input id="characteristics" value={extractedData.characteristics} onChange={(e) => setExtractedData({ ...extractedData, characteristics: e.target.value })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="car_engine">car_engine</Label>
-                      <Input id="car_engine" value={extractedData.car_engine} onChange={(e) => setExtractedData({ ...extractedData, car_engine: e.target.value })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="chassisNo">chassisNo</Label>
-                      <Input id="chassisNo" value={extractedData.chassis_no} onChange={(e) => setExtractedData({ ...extractedData, chassis_no: e.target.value })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="color">color</Label>
-                      <Input id="color" value={extractedData.colour} onChange={(e) => setExtractedData({ ...extractedData, colour: e.target.value })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="total_weight">total_weight</Label>
-                      <Input id="total_weight" value={extractedData.total_weight} onChange={(e) => setExtractedData({ ...extractedData, total_weight: Number(e.target.value) })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="vehicle_weight">vehicle_weight</Label>
-                      <Input id="vehicle_weight" value={extractedData.vehicle_weight} onChange={(e) => setExtractedData({ ...extractedData, vehicle_weight: Number(e.target.value) })} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="date_of_registration">date_of_registration</Label>
-                      <Input
-                        id="date_of_registration"
-                        value={extractedData.date_of_registration}
-                        onChange={(e) => setExtractedData({ ...extractedData, date_of_registration: e.target.value })}
+                      <EditableField
+                        label="registration_no"
+                        value={extractedData.registration_no || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, registration_no: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="type">type</Label>
-                      <Input id="type" value={extractedData.type_car} onChange={(e) => setExtractedData({ ...extractedData, type_car: e.target.value })} />
+                      <EditableField
+                        label="model_year"
+                        value={extractedData.model_year || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, model_year: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="registration_no">registration_no</Label>
-                      <Input id="registration_no" value={extractedData.registration_no} onChange={(e) => setExtractedData({ ...extractedData, registration_no: e.target.value })} />
+                      <EditableField
+                        label="characteristics"
+                        value={extractedData.characteristics || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, characteristics: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="vehicle_make">vehicle_make</Label>
-                      <Input id="vehicle_make" value={extractedData.vehicle_make} onChange={(e) => setExtractedData({ ...extractedData, vehicle_make: e.target.value })} />
+                      <EditableField
+                        label="car_engine"
+                        value={extractedData.car_engine || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, car_engine: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="province">province</Label>
-                      <Input id="province" value={extractedData.province} onChange={(e) => setExtractedData({ ...extractedData, province: e.target.value })} />
+                      <EditableField
+                        label="chassisNo"
+                        value={extractedData.chassis_no || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, chassis_no: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="model">model</Label>
-                      <Input id="model" value={extractedData.model} onChange={(e) => setExtractedData({ ...extractedData, model: e.target.value })} />
+                      <EditableField
+                        label="color"
+                        value={extractedData.colour || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, colour: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
+                    </div>  
+                    <div className="space-y-2">
+                      <EditableField
+                        label="total_weight"
+                        value={extractedData.total_weight || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, total_weight: Number(value) })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="fuel_type">fuel_type</Label>
-                      <Input id="fuel_type" value={extractedData.fuel_type} onChange={(e) => setExtractedData({ ...extractedData, fuel_type: e.target.value })} />
+                      <EditableField
+                        label="vehicle_weight"
+                        value={extractedData.vehicle_weight || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, vehicle_weight: Number(value) })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="seat">seat</Label>
-                      <Input id="seat" value={extractedData.seat} onChange={(e) => setExtractedData({ ...extractedData, seat: Number(e.target.value) })} />
+                      <EditableField
+                        label="date_of_registration"
+                        value={extractedData.date_of_registration || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, date_of_registration: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="engineNo">engineNo</Label>
-                      <Input id="engineNo" value={extractedData.engine_no} onChange={(e) => setExtractedData({ ...extractedData, engine_no: e.target.value })} />
+                      <EditableField
+                        label="type_car"
+                        value={extractedData.type_car || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, type_car: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <EditableField
+                        label="registration_no"
+                        value={extractedData.registration_no || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, registration_no: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <EditableField
+                        label="vehicle_make"
+                        value={extractedData.vehicle_make || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, vehicle_make: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <EditableField
+                        label="province"
+                        value={extractedData.province || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, province: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <EditableField
+                        label="model"
+                        value={extractedData.model || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, model: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <EditableField
+                        label="fuel_type"
+                        value={extractedData.fuel_type || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, fuel_type: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <EditableField
+                        label="seat"
+                        value={extractedData.seat || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, seat: Number(value) })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <EditableField
+                        label="engineNo"
+                        value={extractedData.engine_no || ''}
+                        onChange={(value) => setExtractedData({ ...extractedData, engine_no: value })}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                      />
                     </div>
                   </div>
                 </div>
@@ -282,6 +348,7 @@ export default function VehicleRegister() {
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
                       ocrData={ocrData}
+                      externalSearch={fieldSearch}
                     />
                   </CardContent>
                 </Card>

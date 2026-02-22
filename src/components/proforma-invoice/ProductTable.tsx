@@ -1,8 +1,8 @@
-
 import { Fragment } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
 import {
     Table,
     TableBody,
@@ -18,9 +18,10 @@ interface ProductTableProps {
     updatePiItem: <K extends keyof PiItemForm>(index: number, field: K, value: PiItemForm[K]) => void;
     calculateTotal: () => number;
     addProduct: () => void;
+    removeProduct: (index: number) => void;
 }
 
-export function ProductTable({ items, updatePiItem, calculateTotal, addProduct }: ProductTableProps) {
+export function ProductTable({ items, updatePiItem, calculateTotal, addProduct, removeProduct }: ProductTableProps) {
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -79,7 +80,19 @@ export function ProductTable({ items, updatePiItem, calculateTotal, addProduct }
                                         ${(item.amount_in_usd || 0).toLocaleString()}
                                     </span>
                                 </TableCell>
-                                <TableCell />
+                                <TableCell>
+                                    {items.length > 1 && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => removeProduct(index)}
+                                            className="h-8 w-8 text-destructive hover:text-destructive/90 hover:bg-destructive/10"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    )}
+                                </TableCell>
                             </TableRow>
                             <TableRow>
                                 <TableCell>

@@ -287,6 +287,12 @@ export function CreateInvoiceForm({
         ]);
     };
 
+    const removeProduct = (index: number) => {
+        if (pi_items.length > 1) {
+            setPiItems(pi_items.filter((_, i) => i !== index));
+        }
+    };
+
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid gap-6 md:grid-cols-2">
@@ -476,6 +482,7 @@ export function CreateInvoiceForm({
                 updatePiItem={updatePiItem}
                 calculateTotal={calculateTotal}
                 addProduct={addProduct}
+                removeProduct={removeProduct}
             />
 
             <Button type="submit" className="w-full">

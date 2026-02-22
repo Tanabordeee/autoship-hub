@@ -42,7 +42,7 @@ export default function LCCheck() {
   const [scale, setScale] = useState(1.0);
 
   const [ocrData, setOcrData] = useState<any[] | null>(null);
-
+  const [fieldSearch, setFieldSearch] = useState('');
   useEffect(() => {
     fetchPIs();
   }, []);
@@ -307,6 +307,13 @@ export default function LCCheck() {
                     }}
                     pi={linkedPIs.map((pi) => pi.id)}
                     readOnly={isHistory}
+                    onFieldSearch={(jsonStr) => {
+                      console.log("Field focus:", jsonStr); // ตัวนี้คือ JSON ของ field focus
+                      setFieldSearch(jsonStr);               // ใช้ต่อกับ PDFScopeViewer
+                    }}
+                    onFieldBlur={(field, value) => {
+                      console.log("Field blur:", JSON.stringify({ field, value }));
+                    }}
                   />
                 </div>
 
@@ -322,6 +329,7 @@ export default function LCCheck() {
                         scale={scale}
                         onScaleChange={setScale}
                         ocrData={ocrData}
+                        externalSearch={fieldSearch}
                       />
                     ) : (
                       <div className="flex items-center justify-center h-[600px] bg-muted rounded-md text-muted-foreground transition-all duration-300">

@@ -9,6 +9,7 @@ interface PDFScopeViewerProps {
     scale: number;
     onScaleChange: (scale: number) => void;
     ocrData?: OCRPage[] | null;
+    externalSearch?: string;
 }
 
 declare global {
@@ -54,7 +55,7 @@ const union_bboxes = (boxes: OCRBox[]): OCRBox | null => {
     };
 };
 
-export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, ocrData }: PDFScopeViewerProps) {
+export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, ocrData, externalSearch = '' }: PDFScopeViewerProps) {
     const [pdfDoc, setPdfDoc] = useState<any>(null);
     const [numPages, setNumPages] = useState(0);
     const [isLibLoaded, setIsLibLoaded] = useState(false);
@@ -68,7 +69,19 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
     const [searchQuery, setSearchQuery] = useState('');
     const [matches, setMatches] = useState<{ pageIndex: number; boxes: OCRBox[]; mergedBox: OCRBox }[]>([]);
     const [currentMatchIndex, setCurrentMatchIndex] = useState(-1);
+    const [combinedSearch, setCombinedSearch] = useState('');
+    useEffect(() => {
+        setSearchQuery(externalSearch || '');
+        setCombinedSearch(externalSearch || '');
+    }, [externalSearch]);
 
+    // เลื่อนไปที่ match แรกเมื่อมี external search และ matches อัปเดตแล้ว
+    useEffect(() => {
+        if (externalSearch && matches.length > 0) {
+            setCurrentMatchIndex(0);
+            scrollToMatch(0);
+        }
+    }, [externalSearch, matches]);
     // 1. Load PDF.js Script or Detect Image
     useEffect(() => {
         // Reset state on new file/url
@@ -152,7 +165,7 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
 
     // 3. Search logic (Sliding Window + Fuzzy Matching)
     useEffect(() => {
-        if (!searchQuery || !ocrData) {
+        if (!combinedSearch || !ocrData) {
             setMatches([]);
             setCurrentMatchIndex(-1);
             return;
@@ -380,6 +393,7 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
 
     const clearSearch = () => {
         setSearchQuery('');
+        setCombinedSearch('');
     };
 
     if (error) return (
@@ -400,7 +414,10 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
                         type="text"
                         placeholder="Search in Image..."
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onChange={(e) => {
+                            setSearchQuery(e.target.value);
+                            setCombinedSearch(e.target.value);
+                        }}
                         className="flex-1 bg-transparent border-none outline-none text-sm font-medium text-slate-700"
                     />
                     {searchQuery && (
@@ -452,7 +469,7 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
                                     ))}
                                     {isCurrent && (
                                         <div
-                                            className="absolute border-2 border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.5)] z-10 pointer-events-none transition-all duration-300"
+                                            className="absolute border border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.5)] z-10 pointer-events-none transition-all duration-300"
                                             style={{
                                                 left: `${match.mergedBox.x * 100}%`,
                                                 top: `${match.mergedBox.y * 100}%`,
@@ -497,8 +514,10 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
                     type="text"
                     placeholder="Search in PDF..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="flex-1 bg-transparent border-none outline-none text-sm font-medium text-slate-700"
+                    onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setCombinedSearch(e.target.value);
+                    }}
                 />
                 {searchQuery && (
                     <>

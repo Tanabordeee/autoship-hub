@@ -39,16 +39,6 @@ export default function ProformaInvoice() {
   useEffect(() => {
     fetch_approver()
   }, [])
-  const handleNext = () => {
-    if (invoices.length === 0) return;
-
-    navigate("/lc-check")
-    setActiveProcess("lc_check")
-
-    const lastInvoice = invoices[invoices.length - 1];
-    localStorage.setItem("transaction_id", lastInvoice.transaction_id || "")
-    localStorage.setItem("proforma_id", lastInvoice.id?.toString() || "")
-  }
   const [formData, setFormData] = useState({
     consignee: `DOOKDIK CUSTOMER
 199, AKINA
@@ -261,9 +251,6 @@ GUNMA JAPAN`,
         </div>
 
         <InvoiceList invoices={invoices} handleAction={handleAction} />
-        <div className="flex justify-end">
-          <Button className="w-[30%]" onClick={handleNext}>{lang === "th" ? "ถัดไป" : "Next"} <ArrowBigRight className="ml-2 h-4 w-4" /></Button>
-        </div>
       </div>
     </AppLayout>
   );

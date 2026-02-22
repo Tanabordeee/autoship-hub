@@ -95,7 +95,21 @@ export default function Dashboard() {
     const route = PROCESS_ROUTES[process];
 
     if (!route) return;
+    if (process === 'proforma_invoice') {
+      if (status === 'approved') {
+        // ไป LC เลย
+        setActiveProcess('lc_check');
+        navigate('/lc-check');
+        return;
+      }
 
+      if (status === 'pending') {
+        // อยู่หน้า PI เดิม
+        setActiveProcess('proforma_invoice');
+        navigate('/proforma-invoice');
+        return;
+      }
+    }
     // 🔥 ถ้า insurance confirm → ไป commercial invoice เลย
     if (process === 'insurance_check' && status === 'confirm') {
       if (nextProcess) {

@@ -13,6 +13,7 @@ import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import api from '@/lib/axios';
 import { Textarea } from '@/components/ui/textarea';
 import Swal from 'sweetalert2';
+import EditableField from '@/components/lc-check/Editable';
 export default function BLCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BLType | null>(null);
@@ -29,6 +30,7 @@ export default function BLCheck() {
   const [fileInputKey, setFileInputKey] = useState(0);
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [ocrLoading, setocrLoading] = useState(false);
+  const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BL ${extractedData?.bl_number} Rejected`)
     const body = encodeURIComponent(`
@@ -321,28 +323,22 @@ export default function BLCheck() {
 
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
                     <h3 className="font-semibold text-lg">Extracted Information</h3>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-4">
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="bl_number">BL Number</Label>
-                          {currentVersionData.bl_number ? (
-                            <Check className="h-5 w-5 text-green-500" />
-                          ) : (
-                            <X className="h-5 w-5 text-red-500" />
-                          )}
-                        </div>
-                        <Input id="bl_number" value={currentVersionData.bl_number} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, bl_number: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="bl_number"
+                          value={currentVersionData.bl_number || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, bl_number: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                        />
                       </div>
                       <div className="space-y-2">
-                        <div className='flex items-center gap-2'>
-                          <Label htmlFor="jo_number">JO Number</Label>
-                          {currentVersionData.jo_number ? (
-                            <Check className="h-5 w-5 text-green-500" />
-                          ) : (
-                            <X className="h-5 w-5 text-red-500" />
-                          )}
-                        </div>
-                        <Input id="jo_number" value={currentVersionData.jo_number} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, jo_number: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          label="jo_number"
+                          value={currentVersionData.jo_number || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, jo_number: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -356,7 +352,14 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Textarea id="shipper" value={currentVersionData.shipper} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, shipper: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          multiline={true}
+                          rows={4}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, shipper: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          value={currentVersionData.shipper || ''}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -370,7 +373,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="consignee" value={currentVersionData.consignee} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, consignee: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.consignee || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, consignee: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -384,7 +392,14 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="notify_party" value={currentVersionData.notify_party} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, notify_party: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.notify_party || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, notify_party: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          multiline={true}
+                          rows={4}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -398,7 +413,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="place_of_receipt" value={currentVersionData.place_of_receipt} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, place_of_receipt: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.place_of_receipt || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, place_of_receipt: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -412,7 +432,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="port_of_loading" value={currentVersionData.port_of_loading} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, port_of_loading: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.port_of_loading || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, port_of_loading: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -426,7 +451,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="port_of_discharge" value={currentVersionData.port_of_discharge} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, port_of_discharge: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.port_of_discharge || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, port_of_discharge: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -440,7 +470,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="ocean_vessel" value={currentVersionData.ocean_vessel} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, ocean_vessel: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.ocean_vessel || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, ocean_vessel: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -454,7 +489,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="place_of_delivery" value={currentVersionData.place_of_delivery} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, place_of_delivery: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.place_of_delivery || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, place_of_delivery: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -468,7 +508,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="freight_payable_at" value={currentVersionData.freight_payable_at} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, freight_payable_at: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.freight_payable_at || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, freight_payable_at: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -482,7 +527,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="number_of_original_bs" value={currentVersionData.number_of_original_bs} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, number_of_original_bs: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.number_of_original_bs || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, number_of_original_bs: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -496,7 +546,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="gross_weight" value={currentVersionData.gross_weight || ''} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, gross_weight: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.gross_weight || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, gross_weight: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -510,7 +565,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="measurement" value={currentVersionData.measurement || ''} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, measurement: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.measurement || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, measurement: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -524,7 +584,14 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Textarea id="cy_cf" value={currentVersionData.cy_cf} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, cy_cf: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.cy_cf || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, cy_cf: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                          multiline={true}
+                          rows={4}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -537,7 +604,14 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Textarea id="description_of_good" value={currentVersionData.description_of_good} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, description_of_good: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.description_of_good || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, description_of_good: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                          multiline={true}
+                          rows={4}
+                        />
                         {checkMatch(currentVersionData.description_of_good, checkData?.lc?.description_of_good_45a_45b?.full_text) ? null : <p className='text-xs text-red-500'>{checkData?.lc?.description_of_good_45a_45b?.full_text}</p>}
                       </div>
                       <div className="space-y-2">
@@ -552,7 +626,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="container" value={currentVersionData.container} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, container: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.container || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, container: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -566,7 +645,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="seal_no" value={currentVersionData.seal_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, seal_no: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.seal_no || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, seal_no: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                       <div className="space-y-2">
                         <div className='flex items-center gap-2'>
@@ -580,7 +664,12 @@ export default function BLCheck() {
                             </div>
                           )}
                         </div>
-                        <Input id="size_no" value={currentVersionData.size_no} onChange={(e) => !isHistory && setExtractedData({ ...currentVersionData, size_no: e.target.value })} disabled={isHistory} />
+                        <EditableField
+                          value={currentVersionData.size_no || ''}
+                          onChange={(value) => setExtractedData({ ...currentVersionData, size_no: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          checked={false}
+                        />
                       </div>
                     </div>
                   </div>
@@ -597,6 +686,7 @@ export default function BLCheck() {
                       scale={pdfScale}
                       onScaleChange={setPdfScale}
                       ocrData={ocrData}
+                      externalSearch={fieldSearch}
                     />
                   </CardContent>
                 </Card>
