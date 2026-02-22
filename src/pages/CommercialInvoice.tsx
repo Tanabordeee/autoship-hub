@@ -98,7 +98,11 @@ export default function CommercialInvoice() {
           </CardHeader>
           <CardContent className="space-y-4">
 
-            {loading ? <><Loader2 className="h-20 w-20 animate-spin" /></> : (commercial_invoice ? (
+            {loading ? (
+              <div className="flex items-center justify-center h-[500px]">
+                <Loader2 className="h-20 w-20 animate-spin" />
+              </div>
+            ) : commercial_invoice ? (
               <div style={{ height: '900px' }}>
                 <PDFScopeViewer
                   pdfUrl={pdfUrl || undefined}
@@ -106,11 +110,12 @@ export default function CommercialInvoice() {
                   onScaleChange={setScale}
                 />
               </div>
-            ) : (loading ? <div className='flex items-center justify-center gap-4 m-15'><Loader2 className="h-20 w-20 animate-spin" /></div> : <div className='flex items-center justify-center gap-4 m-15'>
-              <FileOutput className="h-12 w-12 text-muted-foreground" />
-              <p className="font-medium ">Ready for Commercial Invoice generation</p>
-            </div>
-            ))}
+            ) : (
+              <div className="flex items-center justify-center gap-4 h-[500px]">
+                <FileOutput className="h-12 w-12 text-muted-foreground" />
+                <p className="font-medium">Ready for Commercial Invoice generation</p>
+              </div>
+            )}
             <Button className="w-full" disabled={!director || !bank} onClick={createCommercialInvoice}>
               {lang === "th" ? "สร้าง Commercial Invoice" : "Generate Commercial Invoice"}
             </Button>
