@@ -95,6 +95,14 @@ export default function Dashboard() {
     const route = PROCESS_ROUTES[process];
 
     if (!route) return;
+
+    // ถ้าขั้นตอนปัจจุบันคือ Bencer (ไม่ว่าจะ confirm หรือยัง) → ไปหน้า Bencer, ตั้ง active process และ localStorage ครบแล้วด้านบน
+    if (process === 'bencer') {
+      setActiveProcess('bencer');
+      navigate('/bencer');
+      return;
+    }
+
     if (process === 'proforma_invoice') {
       if (status === 'approved') {
         // ไป LC เลย
@@ -109,6 +117,16 @@ export default function Dashboard() {
         navigate('/proforma-invoice');
         return;
       }
+    }
+    if (process === PROCESS_ALIASES['bl'] && status === "confirm") {
+      setActiveProcess(PROCESS_ALIASES['bv']);
+      navigate(PROCESS_ROUTES[PROCESS_ALIASES['bv']]);
+      return;
+    }
+    if (process === 'bv_check' && status === 'confirm') {
+      setActiveProcess('insurance_check');
+      navigate('/insurance-check');
+      return;
     }
     // 🔥 ถ้า insurance confirm → ไป commercial invoice เลย
     if (process === 'insurance_check' && status === 'confirm') {
