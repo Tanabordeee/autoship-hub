@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, Shield, AlertCircle, Check, X, FileSearch, CheckCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { InsuranceType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
@@ -152,6 +152,51 @@ PAP Team
 
   const handleConfirm = () => handleAction('confirm');
   const handleReject = () => handleAction('reject');
+
+  // โหลด Insurance (หลาย version หรือ single) เมื่อมี insurance_id ใน localStorage
+  useEffect(() => {
+    const raw = localStorage.getItem('insurance_id');
+    if (!raw) return;
+    const id = parseInt(raw, 10);
+    if (Number.isNaN(id)) return;
+    const getLocalStorageId = (key: string): number | null => {
+      const item = localStorage.getItem(key);
+      if (!item) return null;
+      try {
+        const parsed = JSON.parse(item);
+        if (Array.isArray(parsed)) return parsed.length > 0 ? parseInt(parsed[parsed.length - 1]) : null;
+        return parseInt(item);
+      } catch {
+        return parseInt(item);
+      }
+    };
+    let cancelled = false;
+    api.post('/insurance-all-version', { id })
+      .then((res) => {
+        if (cancelled) return;
+        const data = res.data;
+        const list = Array.isArray(data) ? data : data ? [data] : [];
+        if (list.length > 0) {
+          setHistory(list);
+          setExtractedData(null);
+          setActiveVersion(0);
+          setHasConfirmed(true);
+          return api.post("/check-insurance", {
+            lc_id: getLocalStorageId("lc_id"),
+            pi_id: getLocalStorageId("proforma_id"),
+            vr_id: getLocalStorageId("vehicle_register_id"),
+            booking_id: getLocalStorageId("booking_id"),
+            bl_id: getLocalStorageId("bl_id"),
+          });
+        }
+      })
+      .then((res) => {
+        if (cancelled || !res) return;
+        setcheckData(res.data);
+      })
+      .catch((err) => console.error('Load insurance failed:', err));
+    return () => { cancelled = true; };
+  }, []);
 
   const handleExtract = async () => {
     const transaction_id = localStorage.getItem("transaction_id");

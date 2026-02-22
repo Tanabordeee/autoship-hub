@@ -47,7 +47,27 @@ export default function Booking() {
   }
   useEffect(() => {
     handleChassis()
-  }, [])
+  }, []);
+
+  // โหลด Booking ที่เคยยืนยันแล้วเมื่อมี booking_id ใน localStorage
+  useEffect(() => {
+    const raw = localStorage.getItem('booking_id');
+    if (!raw) return;
+    const id = parseInt(raw, 10);
+    if (Number.isNaN(id)) return;
+    let cancelled = false;
+    api.post('/get-booking', { id })
+      .then((res) => {
+        if (cancelled) return;
+        if (res.data) {
+          setExtractedData(res.data);
+          setBookingId(res.data.id);
+        }
+      })
+      .catch((err) => console.error('Load booking failed:', err));
+    return () => { cancelled = true; };
+  }, []);
+
   const handleExcel = async () => {
     const transaction_id = localStorage.getItem("transaction_id");
     await api.get(`/booking-excel/${bookingId}`, {

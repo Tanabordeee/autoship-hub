@@ -65,7 +65,36 @@ export default function BVCheck() {
   }
   useEffect(() => {
     handleChassis()
-  }, [])
+  }, []);
+
+  // โหลด BV versions ที่เคยยืนยันแล้วเมื่อมี bv_id ใน localStorage
+  useEffect(() => {
+    const raw = localStorage.getItem('bv_id');
+    if (!raw) return;
+    const id = parseInt(raw, 10);
+    if (Number.isNaN(id)) return;
+    let cancelled = false;
+    api.post('/bv-all-version', { id })
+      .then((res) => {
+        if (cancelled) return;
+        const data = res.data;
+        const list = Array.isArray(data) ? data : data ? [data] : [];
+        if (list.length > 0) {
+          setHistory(list);
+          setExtractedData(null);
+          setActiveVersion(0);
+          setHasConfirmed(true);
+          return api.post("/check-bv", { chassis: selectedChassis || '' });
+        }
+      })
+      .then((res) => {
+        if (cancelled || !res) return;
+        setcheckData(res?.data);
+      })
+      .catch((err) => console.error('Load BV versions failed:', err));
+    return () => { cancelled = true; };
+  }, []);
+
   const handleNext = () => {
     setActiveProcess("insurance_check");
     navigate("/insurance-check");

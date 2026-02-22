@@ -48,6 +48,30 @@ export default function LCCheck() {
     fetchPIs();
   }, []);
 
+  // โหลด LC ที่เคยยืนยันแล้วจาก API เมื่อมี lc_id ใน localStorage (กลับเข้ามาหน้า LC)
+  useEffect(() => {
+    const lcIdRaw = localStorage.getItem('lc_id');
+    if (!lcIdRaw) return;
+    const lcId = parseInt(lcIdRaw, 10);
+    if (Number.isNaN(lcId)) return;
+    let cancelled = false;
+    api.post('/lc-all-version', { id: lcId })
+      .then((res) => {
+        if (cancelled) return;
+        const data = res.data;
+        const list = Array.isArray(data) ? data : data ? [data] : [];
+        if (list.length > 0) {
+          setHistory(list);
+          setActiveVersion(0);
+          setHasConfirmed(true);
+          setExtractedData(null);
+          setLcLatestId(String(list[0]?.id ?? lcId));
+        }
+      })
+      .catch((err) => console.error('Load LC versions failed:', err));
+    return () => { cancelled = true; };
+  }, []);
+
   const fetchPIs = async () => {
     try {
       const res = await api.get("/proforma_invoices");

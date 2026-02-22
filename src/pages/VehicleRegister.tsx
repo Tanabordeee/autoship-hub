@@ -45,7 +45,27 @@ export default function VehicleRegister() {
   }
   useEffect(() => {
     handleChassis()
-  }, [])
+  }, []);
+
+  // โหลด Vehicle Register ที่เคยยืนยันแล้วเมื่อมี vehicle_register_id ใน localStorage
+  useEffect(() => {
+    const raw = localStorage.getItem('vehicle_register_id');
+    if (!raw) return;
+    const id = parseInt(raw, 10);
+    if (Number.isNaN(id)) return;
+    let cancelled = false;
+    api.post('/get-vehicle-register', { id })
+      .then((res) => {
+        if (cancelled) return;
+        if (res.data) {
+          setExtractedData(res.data);
+          setVehicleRegisterID(res.data.id);
+        }
+      })
+      .catch((err) => console.error('Load vehicle register failed:', err));
+    return () => { cancelled = true; };
+  }, []);
+
   const handleExtract = async () => {
     try {
       const transaction_id = localStorage.getItem("transaction_id") || "";
