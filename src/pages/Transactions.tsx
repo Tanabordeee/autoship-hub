@@ -11,6 +11,41 @@ import { Transaction } from '@/types';
 import api from '@/lib/axios';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { useProcess } from '@/contexts/ProcessContext';
+
+const PROCESS_ROUTES: Record<string, string> = {
+  lc_check: '/lc-check',
+  booking: '/booking',
+  bl_check: '/bl-check',
+  bencer: '/bencer',
+  proforma_invoice: '/proforma-invoice',
+  vehicle_register: '/vehicle-register',
+  si_generation: '/si-generation',
+  bv_check: '/bv-check',
+  insurance_check: '/insurance-check',
+  commercial_invoice: '/commercial-invoice',
+};
+
+const PROCESS_ORDER = [
+  'proforma_invoice',
+  'lc_check',
+  'booking',
+  'vehicle_register',
+  'si_generation',
+  'bl_check',
+  'bv_check',
+  'insurance_check',
+  'commercial_invoice',
+  'bencer',
+];
+
+const PROCESS_ALIASES: Record<string, string> = {
+  lc: 'lc_check',
+  bl: 'bl_check',
+  bv: 'bv_check',
+  si: 'si_generation',
+  insurance: 'insurance_check',
+};
 
 const processSteps = [
   { key: 'proforma_invoice', label: 'Pro-forma Invoice', order: 1, path: '/proforma-invoice' },
@@ -32,6 +67,7 @@ export default function Transactions() {
   const [transactionList, setTransactionList] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { setActiveProcess } = useProcess();
 
   useEffect(() => {
     fetchTransactions();
@@ -75,11 +111,8 @@ export default function Transactions() {
   };
 
   const normalizeProcessKey = (key: string) => {
-    if (key === 'lc') return 'lc_check';
-    if (key === 'bl') return 'bl_check';
-    if (key === 'bv') return 'bv_check';
-    if (key === 'si') return 'si_generation';
-    return key;
+    const k = key?.toLowerCase().trim();
+    return PROCESS_ALIASES[k] || k || key;
   };
 
   const getCurrentProcessLabel = (processKey: string) => {
@@ -95,25 +128,78 @@ export default function Transactions() {
   };
 
   const handleAction = (trx: Transaction) => {
-    // Store necessary IDs in localStorage for the process pages
-    localStorage.setItem("transaction_id", trx.id.toString());
-    if (trx.lc_id) localStorage.setItem("lc_id", trx.lc_id.toString());
-    if (trx.si_id) localStorage.setItem("si_id", trx.si_id.toString());
-    if (trx.bl_id) localStorage.setItem("bl_id", trx.bl_id.toString());
-    if (trx.insurance_id) localStorage.setItem("insurance_id", trx.insurance_id.toString());
-    if (trx.commercial_invoice_id) localStorage.setItem("commercial_invoice_id", trx.commercial_invoice_id.toString());
-    if (trx.bencer_id) localStorage.setItem("bencer_id", trx.bencer_id.toString());
-    if (trx.booking_id) localStorage.setItem("booking_id", trx.booking_id.toString());
-    if (trx.vehicle_register_id) localStorage.setItem("vehicle_register_id", trx.vehicle_register_id.toString());
-    if (trx.bv_id) localStorage.setItem("bv_id", trx.bv_id.toString());
-    if (trx.proforma_invoice_id) localStorage.setItem("proforma_id", trx.proforma_invoice_id.toString());
+    // เก็บ id ครบเหมือน Dashboard
+    localStorage.setItem('transaction_id', trx.id.toString());
+    if (trx.lc_id) localStorage.setItem('lc_id', trx.lc_id.toString());
+    if (trx.si_id) localStorage.setItem('si_id', trx.si_id.toString());
+    if (trx.bl_id) localStorage.setItem('bl_id', trx.bl_id.toString());
+    if (trx.insurance_id) localStorage.setItem('insurance_id', trx.insurance_id.toString());
+    if (trx.commercial_invoice_id) localStorage.setItem('commercial_invoice_id', trx.commercial_invoice_id.toString());
+    if (trx.bencer_id) localStorage.setItem('bencer_id', trx.bencer_id.toString());
+    if (trx.booking_id) localStorage.setItem('booking_id', trx.booking_id.toString());
+    if (trx.vehicle_register_id) localStorage.setItem('vehicle_register_id', trx.vehicle_register_id.toString());
+    if (trx.bv_id) localStorage.setItem('bv_id', trx.bv_id.toString());
+    if (trx.proforma_invoice_id) localStorage.setItem('proforma_id', trx.proforma_invoice_id.toString());
 
-    const processKey = normalizeProcessKey(trx.current_process);
+    let process = trx.current_process?.toLowerCase().trim();
+    const status = trx.status?.toLowerCase().trim();
+    process = PROCESS_ALIASES[process] || process;
 
-    const step = processSteps.find(s => s.key === processKey);
-    if (step) {
-      navigate(step.path);
+    const currentIndex = PROCESS_ORDER.indexOf(process);
+    const nextProcess = PROCESS_ORDER[currentIndex + 1];
+    const route = PROCESS_ROUTES[process];
+
+    if (!route) return;
+
+    if (process === 'bencer') {
+      setActiveProcess('bencer');
+      navigate('/bencer');
+      return;
     }
+
+    if (process === 'proforma_invoice') {
+      if (status === 'approved') {
+        setActiveProcess('lc_check');
+        navigate('/lc-check');
+        return;
+      }
+      if (status === 'pending') {
+        setActiveProcess('proforma_invoice');
+        navigate('/proforma-invoice');
+        return;
+      }
+    }
+
+    if (process === 'bl_check' && status === 'confirm') {
+      setActiveProcess('bv_check');
+      navigate('/bv-check');
+      return;
+    }
+    if (process === 'bv_check' && status === 'confirm') {
+      setActiveProcess('insurance_check');
+      navigate('/insurance-check');
+      return;
+    }
+    if (process === 'insurance_check' && status === 'confirm') {
+      if (nextProcess) {
+        setActiveProcess(nextProcess);
+        navigate(PROCESS_ROUTES[nextProcess]);
+      }
+      return;
+    }
+
+    if (status === 'completed') {
+      if (nextProcess) {
+        setActiveProcess(nextProcess);
+        navigate(PROCESS_ROUTES[nextProcess]);
+      } else {
+        navigate('/transactions');
+      }
+      return;
+    }
+
+    setActiveProcess(process);
+    navigate(route);
   };
 
   return (
