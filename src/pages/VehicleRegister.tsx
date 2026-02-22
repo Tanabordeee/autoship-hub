@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, Car, AlertCircle, FileOutput } from 'lucide-react';
+import { Upload, Car, AlertCircle, FileOutput, CheckCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { VehicleRegisterType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
@@ -24,6 +24,7 @@ export default function VehicleRegister() {
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
+  const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   const handleNext = () => {
     setActiveProcess('si_generation');
     navigate('/si-generation');
@@ -196,7 +197,15 @@ export default function VehicleRegister() {
             {extractedData && (
               <div className='flex gap-5 justify-between items-stretch'>
                 <div className="grid gap-4 border p-4 rounded-lg bg-card w-full flex-1 min-w-0 max-h-[93vh] overflow-y-auto">
-                  <h3 className="font-semibold text-lg">Extracted Information</h3>
+                  <div className="flex items-center gap-2">
+                    <div className='flex justify-between w-full'>
+                    <h3 className="font-semibold text-lg">Extracted Information</h3>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)}>
+                      <CheckCheck className="w-4 h-4 mr-1" />
+                      {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
+                    </Button>
+                    </div>
+                  </div>
                   <div className="flex flex-col gap-4">
                     <div className="space-y-2">
                       <EditableField
@@ -204,6 +213,7 @@ export default function VehicleRegister() {
                         value={extractedData.registration_no || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, registration_no: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -212,6 +222,7 @@ export default function VehicleRegister() {
                         value={extractedData.model_year || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, model_year: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -220,6 +231,7 @@ export default function VehicleRegister() {
                         value={extractedData.characteristics || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, characteristics: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -228,6 +240,7 @@ export default function VehicleRegister() {
                         value={extractedData.car_engine || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, car_engine: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -236,6 +249,7 @@ export default function VehicleRegister() {
                         value={extractedData.chassis_no || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, chassis_no: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -244,6 +258,7 @@ export default function VehicleRegister() {
                         value={extractedData.colour || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, colour: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>  
                     <div className="space-y-2">
@@ -252,6 +267,7 @@ export default function VehicleRegister() {
                         value={extractedData.total_weight || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, total_weight: Number(value) })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -260,6 +276,7 @@ export default function VehicleRegister() {
                         value={extractedData.vehicle_weight || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, vehicle_weight: Number(value) })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -268,6 +285,7 @@ export default function VehicleRegister() {
                         value={extractedData.date_of_registration || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, date_of_registration: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -276,6 +294,7 @@ export default function VehicleRegister() {
                         value={extractedData.type_car || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, type_car: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -284,6 +303,7 @@ export default function VehicleRegister() {
                         value={extractedData.registration_no || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, registration_no: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -292,6 +312,7 @@ export default function VehicleRegister() {
                         value={extractedData.vehicle_make || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, vehicle_make: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -300,6 +321,7 @@ export default function VehicleRegister() {
                         value={extractedData.province || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, province: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -308,6 +330,7 @@ export default function VehicleRegister() {
                         value={extractedData.model || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, model: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -316,6 +339,7 @@ export default function VehicleRegister() {
                         value={extractedData.fuel_type || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, fuel_type: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -324,6 +348,7 @@ export default function VehicleRegister() {
                         value={extractedData.seat || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, seat: Number(value) })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -332,6 +357,7 @@ export default function VehicleRegister() {
                         value={extractedData.engine_no || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, engine_no: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                   </div>

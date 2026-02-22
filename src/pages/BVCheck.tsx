@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, FileSearch, AlertCircle, Check, X, Edit } from 'lucide-react';
+import { Upload, FileSearch, AlertCircle, Check, X, Edit, CheckCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BVType } from '@/types';
 import bvpdf from "@/assets/bv.pdf"
@@ -34,6 +34,7 @@ export default function BVCheck() {
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
+  const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BV ${extractedData?.bv_ref_no} Rejected`)
     const body = encodeURIComponent(`
@@ -311,7 +312,16 @@ export default function BVCheck() {
                   )}
 
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
-                    <h3 className="font-semibold text-lg">Extracted Information</h3>
+                    <div className="flex items-center gap-2">
+                      <div className='flex justify-between w-full'>
+                      <h3 className="font-semibold text-lg">Extracted Information</h3>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)} disabled={isHistory}>
+                        <CheckCheck className="w-4 h-4 mr-1" />
+                        {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
+                      </Button>
+                      </div>
+ 
+                    </div>
                     <div className="flex flex-col gap-4">
                       <div className="space-y-2">
                         <EditableField
@@ -319,6 +329,7 @@ export default function BVCheck() {
                           value={currentVersionData.bv_ref_no || ''}
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, bv_ref_no: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -327,6 +338,7 @@ export default function BVCheck() {
                           value={currentVersionData.type_of_vehicle || ""}
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, type_of_vehicle: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -335,6 +347,7 @@ export default function BVCheck() {
                         value={currentVersionData.make}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, make: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -343,6 +356,7 @@ export default function BVCheck() {
                         value={currentVersionData.model}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, model: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -351,6 +365,7 @@ export default function BVCheck() {
                         value={currentVersionData.seat}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, seat: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -359,6 +374,7 @@ export default function BVCheck() {
                         value={currentVersionData.commonly_called}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, commonly_called: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -366,7 +382,8 @@ export default function BVCheck() {
                         label='MANUFACTURE GRADE'
                         value={currentVersionData.manufacture_grade}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, manufacture_grade: value })}
-                        onFocusSearch={(value) =>setFieldSearch(value)}
+                        onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -375,6 +392,7 @@ export default function BVCheck() {
                         value={currentVersionData.body_colour}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, body_colour: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -383,6 +401,7 @@ export default function BVCheck() {
                         value={currentVersionData.fuel_type}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, fuel_type: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -391,6 +410,7 @@ export default function BVCheck() {
                         value={currentVersionData.year_of_manufacture}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, year_of_manufacture: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -399,6 +419,7 @@ export default function BVCheck() {
                         value={currentVersionData.inspection_mileage}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, inspection_mileage: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -407,6 +428,7 @@ export default function BVCheck() {
                         value={currentVersionData.engine_capacity}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, engine_capacity:value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -415,6 +437,7 @@ export default function BVCheck() {
                         value={currentVersionData.engine_no}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, engine_no: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -422,14 +445,16 @@ export default function BVCheck() {
                         label='DRIVING SYSTEM'
                         value={currentVersionData.driving_system}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, driving_system:value })}
-                         onFocusSearch={(value) => setFieldSearch(value)}
-                         />
+onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
+                        />
                       </div>
                       <div className="space-y-2">
                       <EditableField
                         label='MARK OF ACCIDENT ON CHASSIS'
                         value={currentVersionData.marks_of_accident_on_chassis}
                          onFocusSearch={(value) => setFieldSearch(value)}
+                         markAllCorrectTrigger={markAllCorrectTrigger}
                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, marks_of_accident_on_chassis: value })}
                          />
                       </div>
@@ -439,6 +464,7 @@ export default function BVCheck() {
                         value={currentVersionData.condition_of_chassis}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, condition_of_chassis: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -447,6 +473,7 @@ export default function BVCheck() {
                         value={currentVersionData.country_of_origin}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, country_of_origin:value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -455,6 +482,7 @@ export default function BVCheck() {
                         value={currentVersionData.year_month_of_first_registration}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, year_month_of_first_registration: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -463,6 +491,7 @@ export default function BVCheck() {
                         value={currentVersionData.code_no}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, code_no:value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -471,6 +500,7 @@ export default function BVCheck() {
                         value={currentVersionData.date}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, date: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -479,6 +509,7 @@ export default function BVCheck() {
                         value={currentVersionData.lc_no}
                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, lc_no: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                     </div>

@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, FileSearch, AlertCircle, Check, X } from 'lucide-react';
+import { Upload, FileSearch, AlertCircle, Check, X, CheckCheck } from 'lucide-react';
 import { useState } from 'react';
 import { BLType, OCRPage } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
@@ -31,6 +31,7 @@ export default function BLCheck() {
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
+  const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BL ${extractedData?.bl_number} Rejected`)
     const body = encodeURIComponent(`
@@ -322,7 +323,15 @@ export default function BLCheck() {
                   )}
 
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
-                    <h3 className="font-semibold text-lg">Extracted Information</h3>
+                    <div className="flex items-center gap-2">
+                      <div className='flex justify-between w-full'>
+                      <h3 className="font-semibold text-lg">Extracted Information</h3>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)} disabled={isHistory}>
+                        <CheckCheck className="w-4 h-4 mr-1" />
+                        {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
+                      </Button>
+                      </div>
+                    </div>
                     <div className="flex flex-col gap-4">
                       <div className="space-y-2">
                         <EditableField
@@ -330,6 +339,7 @@ export default function BLCheck() {
                           value={currentVersionData.bl_number || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, bl_number: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -338,6 +348,7 @@ export default function BLCheck() {
                           value={currentVersionData.jo_number || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, jo_number: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -377,6 +388,7 @@ export default function BLCheck() {
                           value={currentVersionData.consignee || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, consignee: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -417,6 +429,7 @@ export default function BLCheck() {
                           value={currentVersionData.place_of_receipt || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, place_of_receipt: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -436,6 +449,7 @@ export default function BLCheck() {
                           value={currentVersionData.port_of_loading || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, port_of_loading: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -455,6 +469,7 @@ export default function BLCheck() {
                           value={currentVersionData.port_of_discharge || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, port_of_discharge: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -474,6 +489,7 @@ export default function BLCheck() {
                           value={currentVersionData.ocean_vessel || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, ocean_vessel: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -493,6 +509,7 @@ export default function BLCheck() {
                           value={currentVersionData.place_of_delivery || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, place_of_delivery: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -512,6 +529,7 @@ export default function BLCheck() {
                           value={currentVersionData.freight_payable_at || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, freight_payable_at: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -531,6 +549,7 @@ export default function BLCheck() {
                           value={currentVersionData.number_of_original_bs || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, number_of_original_bs: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -550,6 +569,7 @@ export default function BLCheck() {
                           value={currentVersionData.gross_weight || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, gross_weight: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -569,6 +589,7 @@ export default function BLCheck() {
                           value={currentVersionData.measurement || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, measurement: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -588,6 +609,7 @@ export default function BLCheck() {
                           value={currentVersionData.cy_cf || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, cy_cf: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                           multiline={true}
                           rows={4}
@@ -608,6 +630,7 @@ export default function BLCheck() {
                           value={currentVersionData.description_of_good || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, description_of_good: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                           multiline={true}
                           rows={4}
@@ -630,6 +653,7 @@ export default function BLCheck() {
                           value={currentVersionData.container || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, container: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -649,6 +673,7 @@ export default function BLCheck() {
                           value={currentVersionData.seal_no || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, seal_no: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -668,6 +693,7 @@ export default function BLCheck() {
                           value={currentVersionData.size_no || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, size_no: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>

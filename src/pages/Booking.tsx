@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, Ship, AlertCircle, FileOutput } from 'lucide-react';
+import { Upload, Ship, AlertCircle, FileOutput, CheckCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BookingType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
@@ -28,6 +28,7 @@ export default function Booking() {
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
+  const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   const handleNext = () => {
     setActiveProcess('vehicle_register');
     navigate('/vehicle-register');
@@ -198,7 +199,16 @@ export default function Booking() {
             {extractedData && (
               <div className='flex flex-col xl:flex-row gap-5 items-stretch min-w-0'>
                 <div className="grid gap-4 border p-4 rounded-lg bg-card w-full min-w-0 max-h-[93vh] overflow-y-auto">
-                  <h3 className="font-semibold text-lg">Extracted Information</h3>
+                  <div className="flex items-center gap-2">
+                    <div className='flex justify-between w-full'>
+                    <h3 className="font-semibold text-lg">Extracted Information</h3>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)}>
+                      <CheckCheck className="w-4 h-4 mr-1" />
+                      {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
+                    </Button>
+                    </div>
+
+                  </div>
                   <div className="flex flex-col gap-4">
                     <div className="space-y-2">
                         <EditableField
@@ -206,6 +216,7 @@ export default function Booking() {
                           value={extractedData.booking_no || ''}
                           onChange={(value) => setExtractedData({ ...extractedData, booking_no: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                     </div>
                     <div className="space-y-2">
@@ -214,6 +225,7 @@ export default function Booking() {
                         value={extractedData.carrier_booking_no || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, carrier_booking_no: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -222,6 +234,7 @@ export default function Booking() {
                         value={extractedData.date || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, date: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -230,6 +243,7 @@ export default function Booking() {
                         value={extractedData.shipper || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, shipper: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -238,6 +252,7 @@ export default function Booking() {
                         value={extractedData.consignee || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, consignee: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -246,6 +261,7 @@ export default function Booking() {
                         value={extractedData.carrier || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, carrier: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -254,6 +270,7 @@ export default function Booking() {
                         value={extractedData.feeder || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, feeder: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -262,6 +279,7 @@ export default function Booking() {
                         value={extractedData.vessel || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, vessel: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -270,6 +288,7 @@ export default function Booking() {
                         value={extractedData.quantity || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, quantity: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -278,6 +297,7 @@ export default function Booking() {
                         value={extractedData.fob_at || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, fob_at: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -286,6 +306,7 @@ export default function Booking() {
                         value={extractedData.place_of_rec || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, place_of_rec: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -294,6 +315,7 @@ export default function Booking() {
                         value={extractedData.port_of_loading || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, port_of_loading: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -302,6 +324,7 @@ export default function Booking() {
                         value={extractedData.port_of_disch || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, port_of_disch: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -310,6 +333,7 @@ export default function Booking() {
                         value={extractedData.port_of_del || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, port_of_del: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -318,6 +342,7 @@ export default function Booking() {
                         value={extractedData.etd || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, etd: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -326,6 +351,7 @@ export default function Booking() {
                         value={extractedData.eta_dest || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, eta_dest: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -334,6 +360,7 @@ export default function Booking() {
                         value={extractedData.ts_port || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, ts_port: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -342,6 +369,7 @@ export default function Booking() {
                         value={extractedData.cut_off_si || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, cut_off_si: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -350,6 +378,7 @@ export default function Booking() {
                         value={extractedData.cut_off_vgm || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, cut_off_vgm: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -358,6 +387,7 @@ export default function Booking() {
                         value={extractedData.closing_date || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, closing_date: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -366,6 +396,7 @@ export default function Booking() {
                         value={extractedData.return_date || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, return_date: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -374,6 +405,7 @@ export default function Booking() {
                         value={extractedData.return_yard || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, return_yard: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -382,6 +414,7 @@ export default function Booking() {
                         value={extractedData.cy_date || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, cy_date: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -390,6 +423,7 @@ export default function Booking() {
                         value={extractedData.cy_at || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, cy_at: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -398,6 +432,7 @@ export default function Booking() {
                         value={extractedData.paperless_code || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, paperless_code: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -406,6 +441,7 @@ export default function Booking() {
                         value={extractedData.final_destn || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, final_destn: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -414,6 +450,7 @@ export default function Booking() {
                         value={extractedData.first_date_return || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, first_date_return: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -422,6 +459,7 @@ export default function Booking() {
                         value={extractedData.booking_name || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, booking_name: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                     <div className="space-y-2">
@@ -430,6 +468,7 @@ export default function Booking() {
                         value={extractedData.at_before || ''}
                         onChange={(value) => setExtractedData({ ...extractedData, at_before: value })}
                         onFocusSearch={(value) => setFieldSearch(value)}
+                      markAllCorrectTrigger={markAllCorrectTrigger}
                       />
                     </div>
                   </div>

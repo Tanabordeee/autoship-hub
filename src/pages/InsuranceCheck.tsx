@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, Shield, AlertCircle, Check, X, FileSearch } from 'lucide-react';
+import { Upload, Shield, AlertCircle, Check, X, FileSearch, CheckCheck } from 'lucide-react';
 import { useState } from 'react';
 import { InsuranceType } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
@@ -32,6 +32,7 @@ export default function InsuranceCheck() {
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
+  const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   const getInsuranceInstructions = () => {
     if (!checkData?.lc?.document_require_46a?.items) return "";
     const insuranceDoc = checkData.lc.document_require_46a.items.find(
@@ -314,7 +315,15 @@ PAP Team
                   )}
 
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
-                    <h3 className="font-semibold text-lg">Extracted Information</h3>
+                    <div className="flex items-center gap-2">
+                      <div className='flex justify-between w-full'>
+                      <h3 className="font-semibold text-lg">Extracted Information</h3>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)} disabled={isHistory}>
+                        <CheckCheck className="w-4 h-4 mr-1" />
+                        {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
+                      </Button>
+                      </div>
+                    </div>
                     <div className="flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
                       {/* Form Fields */}
                       <div className="space-y-2">
@@ -324,6 +333,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, name: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
 
@@ -334,6 +344,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, vessel: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
 
@@ -347,6 +358,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, name_of_insured: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           multiline={true}
                           checked={false}
                           rows={3}
@@ -360,6 +372,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, certificate_no: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
 
@@ -393,6 +406,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, sailing_on_or_about: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -404,6 +418,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, voyage: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
 
@@ -417,6 +432,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, chassis_no: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -431,6 +447,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, engine: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -445,6 +462,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, date_of_issue: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -456,6 +474,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, date: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                           checked={false}
                         />
                       </div>
@@ -471,6 +490,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, invoice_no: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
 
@@ -481,6 +501,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, commercial_invoice_no: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
 
@@ -495,6 +516,7 @@ PAP Team
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, the_letter_of_credit_number: value })}
                           readOnly={isHistory}
                           onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
 

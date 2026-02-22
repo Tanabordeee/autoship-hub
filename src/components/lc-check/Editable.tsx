@@ -1,5 +1,5 @@
 import { Check, X, Edit } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 type EditableFieldProps = {
     label?: string;
@@ -11,6 +11,8 @@ type EditableFieldProps = {
     onFocusSearch?: (value: string) => void;
     onBlur?: (value: string) => void;
     checked?: boolean;
+    /** เมื่อ parent ส่งค่าเปลี่ยน จะติ๊กถูกให้เฉพาะช่องที่ยังไม่เคยติ๊ก (ไม่เปลี่ยนช่องที่ user ติ๊กผิดไว้) */
+    markAllCorrectTrigger?: number;
 };
 
 const EditableField = ({
@@ -23,9 +25,16 @@ const EditableField = ({
     onFocusSearch,
     onBlur,
     checked = true,
+    markAllCorrectTrigger,
 }: EditableFieldProps) => {
     const [verified, setVerified] = useState<'correct' | 'incorrect' | null>(null);
     const [editing, setEditing] = useState(false);
+
+    useEffect(() => {
+        if (markAllCorrectTrigger != null && markAllCorrectTrigger > 0 && verified === null) {
+            setVerified('correct');
+        }
+    }, [markAllCorrectTrigger, verified]);
 
     const getBgClass = () => {
         if (editing) return 'bg-white text-black';

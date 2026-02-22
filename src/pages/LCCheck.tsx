@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, FileCheck, AlertCircle, FileOutput, ArrowBigRight } from 'lucide-react';
+import { Upload, FileCheck, AlertCircle, FileOutput, ArrowBigRight, CheckCheck } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { LCDocument } from '@/types';
 import { useProcess } from '@/contexts/ProcessContext';
@@ -43,6 +43,7 @@ export default function LCCheck() {
 
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [fieldSearch, setFieldSearch] = useState('');
+  const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   useEffect(() => {
     fetchPIs();
   }, []);
@@ -298,6 +299,18 @@ export default function LCCheck() {
                     </div>
                   )}
 
+                  <div className="flex items-center gap-2 mb-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setMarkAllCorrectTrigger((t) => t + 1)}
+                      disabled={isHistory}
+                    >
+                      <CheckCheck className="w-4 h-4 mr-1" />
+                      {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
+                    </Button>
+                  </div>
                   <LCForm
                     data={currentVersionData}
                     onUpdate={(updated) => {
@@ -307,6 +320,7 @@ export default function LCCheck() {
                     }}
                     pi={linkedPIs.map((pi) => pi.id)}
                     readOnly={isHistory}
+                    markAllCorrectTrigger={markAllCorrectTrigger}
                     onFieldSearch={(jsonStr) => {
                       console.log("Field focus:", jsonStr); // ตัวนี้คือ JSON ของ field focus
                       setFieldSearch(jsonStr);               // ใช้ต่อกับ PDFScopeViewer

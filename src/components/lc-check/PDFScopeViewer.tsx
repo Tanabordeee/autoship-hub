@@ -26,11 +26,11 @@ const PDF_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDF_JS_V
 const normalize = (text: string): string => {
     return text
         .toLowerCase()
-        .replace(/[^a-z0-9]/g, ' ')   // Keep only a-z and 0-9
-        .replace(/\s+/g, ' ')          // Collapse multiple spaces
+        .replace(/[\r\n]+/g, ' ')    // แทน newline ด้วย space
+        .replace(/[^a-z0-9]/g, ' ')  // keep a-z0-9
+        .replace(/\s+/g, ' ')         // collapse multiple spaces
         .trim();
 };
-
 const union_bboxes = (boxes: OCRBox[]): OCRBox | null => {
     if (boxes.length === 0) return null;
     let minX = boxes[0].x;
@@ -162,136 +162,190 @@ export default function PDFScopeViewer({ pdfFile, pdfUrl, scale, onScaleChange, 
         loadPdf();
         return () => { isCancelled = true; };
     }, [isLibLoaded, pdfFile, pdfUrl, isImage]);
+    // useEffect(() => {
+    //     if (!searchQuery || !ocrData) {
+    //         setMatches([]);
+    //         setCurrentMatchIndex(-1);
+    //         return;
+    //     }
 
-    // 3. Search logic (Sliding Window + Fuzzy Matching)
+    //     const normalizedQuery = normalize(searchQuery);
+    //     if (!normalizedQuery) {
+    //         setMatches([]);
+    //         setCurrentMatchIndex(-1);
+    //         return;
+    //     }
+
+    //     const foundMatches: {
+    //         pageIndex: number;
+    //         boxes: OCRBox[];
+    //         mergedBox: OCRBox;
+    //     }[] = [];
+
+    //     ocrData.forEach((page, pageIdx) => {
+    //         // 1️⃣ sort boxes by reading order
+    //         const sortedBoxes = [...page.boxes].sort((a, b) => {
+    //             if (Math.abs(a.y - b.y) < 0.005) {
+    //                 return a.x - b.x;
+    //             }
+    //             return a.y - b.y;
+    //         });
+
+    //         // 2️⃣ build full normalized text + char map
+    //         let fullText = '';
+    //         const charMap: {
+    //             box: OCRBox;
+    //             start: number;
+    //             end: number;
+    //         }[] = [];
+
+    //         sortedBoxes.forEach(box => {
+    //             const text = normalize(box.text);
+    //             if (!text) return;
+
+    //             const start = fullText.length;
+    //             fullText += text + ' ';
+    //             const end = fullText.length;
+
+    //             charMap.push({
+    //                 box,
+    //                 start,
+    //                 end
+    //             });
+    //         });
+
+    //         // 3️⃣ search in full page string
+    //         let index = 0;
+    //         while ((index = fullText.indexOf(normalizedQuery, index)) !== -1) {
+    //             const matchStart = index;
+    //             const matchEnd = index + normalizedQuery.length;
+
+    //             const matchedBoxes = charMap
+    //                 .filter(m => m.end > matchStart && m.start < matchEnd)
+    //                 .map(m => m.box);
+
+    //             if (matchedBoxes.length > 0) {
+    //                 const merged = union_bboxes(matchedBoxes);
+    //                 if (merged) {
+    //                     foundMatches.push({
+    //                         pageIndex: pageIdx,
+    //                         boxes: matchedBoxes,
+    //                         mergedBox: merged
+    //                     });
+    //                 }
+    //             }
+
+    //             index += 1;
+    //         }
+    //     });
+
+    //     setMatches(foundMatches);
+    //     setCurrentMatchIndex(foundMatches.length > 0 ? 0 : -1);
+
+    // }, [searchQuery, ocrData]);
     useEffect(() => {
-        if (!combinedSearch || !ocrData) {
+
+        if (!searchQuery || !ocrData || ocrData.length === 0) {
             setMatches([]);
             setCurrentMatchIndex(-1);
             return;
         }
 
-        const foundMatches: { pageIndex: number; boxes: OCRBox[]; mergedBox: OCRBox }[] = [];
         const normalizedQuery = normalize(searchQuery);
-        const queryWords = normalizedQuery.split(' ').filter(w => w.length > 0);
-
-        if (queryWords.length === 0) {
+        if (!normalizedQuery) {
             setMatches([]);
             setCurrentMatchIndex(-1);
             return;
         }
+
+        const foundMatches: {
+            pageIndex: number;
+            boxes: OCRBox[];
+            mergedBox: OCRBox;
+        }[] = [];
+
+        // 🔥 1️⃣ Build full document text
+        let fullDocText = '';
+
+        const globalCharMap: {
+            pageIndex: number;
+            box: OCRBox;
+            start: number;
+            end: number;
+        }[] = [];
 
         ocrData.forEach((page, pageIdx) => {
-            // Prepare word-level data with normalized text
-            const wordData: { box: OCRBox; normalized: string; original: string }[] = [];
 
-            page.boxes.forEach(box => {
-                const words = box.text.split(/\s+/).filter(w => w.length > 0);
-                words.forEach(word => {
-                    wordData.push({
-                        box: box,
-                        normalized: normalize(word),
-                        original: word
-                    });
+            const sortedBoxes = [...page.boxes].sort((a, b) => {
+                if (Math.abs(a.y - b.y) < 0.005) {
+                    return a.x - b.x;
+                }
+                return a.y - b.y;
+            });
+
+            sortedBoxes.forEach(box => {
+                const text = normalize(box.text);
+                if (!text) return;
+
+                const start = fullDocText.length;
+                fullDocText += text + ' ';
+                const end = fullDocText.length;
+
+                globalCharMap.push({
+                    pageIndex: pageIdx,
+                    box,
+                    start,
+                    end
                 });
             });
 
-            // Sliding window search
-            const windowSize = queryWords.length;
+            fullDocText += ' '; // separate pages
+        });
 
-            for (let i = 0; i <= wordData.length - windowSize; i++) {
-                const window = wordData.slice(i, i + windowSize);
-                const windowText = window.map(w => w.normalized).join(' ');
+        // 🔥 2️⃣ Search entire document
+        let index = 0;
 
-                // Use Fuse.js for fuzzy matching
-                const fuse = new Fuse([windowText], {
-                    includeScore: true,
-                    threshold: 0.3,  // Adjust for sensitivity (0 = exact, 1 = very loose)
-                    ignoreLocation: true,
-                    findAllMatches: true,
+        while ((index = fullDocText.indexOf(normalizedQuery, index)) !== -1) {
+
+            const matchStart = index;
+            const matchEnd = index + normalizedQuery.length;
+
+            const matched = globalCharMap.filter(
+                m => m.end > matchStart && m.start < matchEnd
+            );
+
+            if (matched.length > 0) {
+
+                const pageGroups: Record<number, OCRBox[]> = {};
+
+                matched.forEach(m => {
+                    if (!pageGroups[m.pageIndex]) {
+                        pageGroups[m.pageIndex] = [];
+                    }
+                    pageGroups[m.pageIndex].push(m.box);
                 });
 
-                const results = fuse.search(normalizedQuery);
+                Object.entries(pageGroups).forEach(([pageIdxStr, boxes]) => {
+                    const pageIdx = Number(pageIdxStr);
+                    const merged = union_bboxes(boxes);
 
-                if (results.length > 0 && results[0].score !== undefined && results[0].score < 0.3) {
-                    // Found a match! Collect all unique boxes in this window
-                    const matchedBoxes: OCRBox[] = [];
-                    const boxSet = new Set<OCRBox>();
-
-                    window.forEach(w => {
-                        if (!boxSet.has(w.box)) {
-                            boxSet.add(w.box);
-                            matchedBoxes.push(w.box);
-                        }
-                    });
-
-                    if (matchedBoxes.length > 0) {
-                        const merged = union_bboxes(matchedBoxes);
-                        if (merged) {
-                            foundMatches.push({
-                                pageIndex: pageIdx,
-                                boxes: matchedBoxes,
-                                mergedBox: merged
-                            });
-                        }
-                    }
-                }
-            }
-
-            // Also try exact substring matching on normalized concatenated text (fallback)
-            const pageText = wordData.map(w => w.normalized).join(' ');
-            let startIndex = 0;
-
-            while ((startIndex = pageText.indexOf(normalizedQuery, startIndex)) !== -1) {
-                const endIndex = startIndex + normalizedQuery.length;
-
-                // Find which words this spans
-                let charCount = 0;
-                const matchedBoxes: OCRBox[] = [];
-                const boxSet = new Set<OCRBox>();
-
-                for (let i = 0; i < wordData.length; i++) {
-                    const wordStart = charCount;
-                    const wordEnd = charCount + wordData[i].normalized.length + 1; // +1 for space
-
-                    if (wordStart < endIndex && wordEnd > startIndex) {
-                        if (!boxSet.has(wordData[i].box)) {
-                            boxSet.add(wordData[i].box);
-                            matchedBoxes.push(wordData[i].box);
-                        }
-                    }
-
-                    charCount = wordEnd;
-                }
-
-                if (matchedBoxes.length > 0) {
-                    const merged = union_bboxes(matchedBoxes);
                     if (merged) {
-                        // Check if this match already exists
-                        const isDuplicate = foundMatches.some(m =>
-                            m.pageIndex === pageIdx &&
-                            m.boxes.length === matchedBoxes.length &&
-                            m.boxes.every((b, idx) => b === matchedBoxes[idx])
-                        );
-
-                        if (!isDuplicate) {
-                            foundMatches.push({
-                                pageIndex: pageIdx,
-                                boxes: matchedBoxes,
-                                mergedBox: merged
-                            });
-                        }
+                        foundMatches.push({
+                            pageIndex: pageIdx,
+                            boxes,
+                            mergedBox: merged
+                        });
                     }
-                }
-
-                startIndex += 1;
+                });
             }
-        });
+
+            index += 1;
+        }
 
         setMatches(foundMatches);
         setCurrentMatchIndex(foundMatches.length > 0 ? 0 : -1);
-    }, [searchQuery, ocrData]);
 
+    }, [searchQuery, ocrData]);
     const scrollToMatch = (index: number) => {
         const match = matches[index];
         if (!match || !containerRef.current || match.boxes.length === 0) return;

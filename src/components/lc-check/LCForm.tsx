@@ -15,6 +15,7 @@ interface LCFormProps {
     onFieldBlur?: (field: keyof LCDocument, value: any) => void;
     pi?: string[];
     onFieldSearch?: (value: string) => void;
+    markAllCorrectTrigger?: number;
 }
 
 const STANDARD_46A_DOCS = [
@@ -27,7 +28,7 @@ const STANDARD_46A_DOCS = [
     { doc_type: 'BENEFICIARY_CERTIFICATE', item_no: 7 },
 ];
 
-export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, onFieldBlur }: LCFormProps) {
+export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, onFieldBlur, markAllCorrectTrigger }: LCFormProps) {
     const [piData, setPiData] = useState<any[]>([]);
     const handleFocus = (_field: keyof LCDocument, value: string) => {
         onFieldSearch?.(value);
@@ -128,6 +129,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Sequence of Total (27)"
                         value={data.sequence_of_total_27 || ''}
                         onChange={(value) => handleChange('sequence_of_total_27', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('sequence_of_total_27', val)}
                         onBlur={(value) => handleBlur('sequence_of_total_27', value)}
@@ -138,6 +140,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Form of Documentary Credit (40A)"
                         value={data.form_of_documentary_credit_40a || ''}
                         onChange={(value) => handleChange('form_of_documentary_credit_40a', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('form_of_documentary_credit_40a', val)}
                         onBlur={(value) => handleBlur('form_of_documentary_credit_40a', value)}
@@ -148,6 +151,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Credit Number (20)"
                         value={data.docmentary_credit_number_20}
                         onChange={(value) => handleChange('docmentary_credit_number_20', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('docmentary_credit_number_20', val)}
                         onBlur={(value) => handleBlur('docmentary_credit_number_20', value)}
@@ -158,6 +162,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Date of Issue (31C)"
                         value={data.date_of_issue_31c}
                         onChange={(value) => handleChange('date_of_issue_31c', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('date_of_issue_31c', val)}
                         onBlur={(value) => handleBlur('date_of_issue_31c', value)}
@@ -168,6 +173,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Applicable Rules (40E)"
                         value={data.applicable_rules_40e || ''}
                         onChange={(value) => handleChange('applicable_rules_40e', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('applicable_rules_40e', val)}
                         onBlur={(value) => handleBlur('applicable_rules_40e', value)}
@@ -178,6 +184,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Date/Place Expiry (31D)"
                         value={data.date_and_place_of_expiry_31d}
                         onChange={(value) => handleChange('date_and_place_of_expiry_31d', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('date_and_place_of_expiry_31d', val)}
                         onBlur={(value) => handleBlur('date_and_place_of_expiry_31d', value)}
@@ -190,6 +197,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                     <EditableField
                         value={data.applicant_50}
                         onChange={(value) => handleChange('applicant_50', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('applicant_50', val)}
                         onBlur={(value) => handleBlur('applicant_50', value)}
@@ -206,6 +214,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                     <EditableField
                         value={data.beneficiary_59}
                         onChange={(value) => handleChange('beneficiary_59', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('beneficiary_59', val)}
                         onBlur={(value) => handleBlur('beneficiary_59', value)}
@@ -220,6 +229,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Currency (32B)"
                         value={data.currency_code_32b}
                         onChange={(value) => handleChange('currency_code_32b', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('currency_code_32b', val)}
                         onBlur={(value) => handleBlur('currency_code_32b', value)}
@@ -230,6 +240,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Available With (41D)"
                         value={data.available_with_41d || ''}
                         onChange={(value) => handleChange('available_with_41d', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('available_with_41d', val)}
                         onBlur={(value) => handleBlur('available_with_41d', value)}
@@ -240,6 +251,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Partial Shipments (43P)"
                         value={data.partial_shipments_43p || ''}
                         onChange={(value) => handleChange('partial_shipments_43p', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('partial_shipments_43p', val)}
                         onBlur={(value) => handleBlur('partial_shipments_43p', value)}
@@ -250,6 +262,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Transhipment (43T)"
                         value={data.transhipment_43t || ''}
                         onChange={(value) => handleChange('transhipment_43t', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('transhipment_43t', val)}
                         onBlur={(value) => handleBlur('transhipment_43t', value)}
@@ -260,6 +273,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Port of Loading (44E)"
                         value={data.port_of_loading_of_departure_44e}
                         onChange={(value) => handleChange('port_of_loading_of_departure_44e', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('port_of_loading_of_departure_44e', val)}
                         onBlur={(value) => handleBlur('port_of_loading_of_departure_44e', value)}
@@ -274,6 +288,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Port of Discharge (44F)"
                         value={data.port_of_discharge_44f}
                         onChange={(value) => handleChange('port_of_discharge_44f', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('port_of_discharge_44f', val)}
                         onBlur={(value) => handleBlur('port_of_discharge_44f', value)}
@@ -287,6 +302,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Latest Date of Shipment (44C)"
                         value={data.latest_date_of_shipment_44c}
                         onChange={(value) => handleChange('latest_date_of_shipment_44c', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('latest_date_of_shipment_44c', val)}
                         onBlur={(value) => handleBlur('latest_date_of_shipment_44c', value)}
@@ -297,6 +313,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Sender Reference (20)"
                         value={data.sender_reference_20 || ''}
                         onChange={(value) => handleChange('sender_reference_20', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('sender_reference_20', val)}
                         onBlur={(value) => handleBlur('sender_reference_20', value)}
@@ -307,6 +324,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Receiver Reference (21)"
                         value={data.receiver_reference_21 || ''}
                         onChange={(value) => handleChange('receiver_reference_21', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('receiver_reference_21', val)}
                         onBlur={(value) => handleBlur('receiver_reference_21', value)}
@@ -317,6 +335,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Issuing Bank Ref (23)"
                         value={data.issuing_bank_reference_23 || ''}
                         onChange={(value) => handleChange('issuing_bank_reference_23', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('issuing_bank_reference_23', val)}
                         onBlur={(value) => handleBlur('issuing_bank_reference_23', value)}
@@ -327,6 +346,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Issuing Bank (52A)"
                         value={data.issuing_bank_52a || ''}
                         onChange={(value) => handleChange('issuing_bank_52a', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('issuing_bank_52a', val)}
                         onBlur={(value) => handleBlur('issuing_bank_52a', value)}
@@ -337,6 +357,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Amenment No (26E)"
                         value={data.number_of_amendment_26e || ''}
                         onChange={(value) => handleChange('number_of_amendment_26e', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('number_of_amendment_26e', val)}
                         onBlur={(value) => handleBlur('number_of_amendment_26e', value)}
@@ -347,6 +368,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Date of Amendment (30)"
                         value={data.date_of_amendment_30 || ''}
                         onChange={(value) => handleChange('date_of_amendment_30', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('date_of_amendment_30', val)}
                         onBlur={(value) => handleBlur('date_of_amendment_30', value)}
@@ -357,6 +379,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Purpose (22A)"
                         value={data.purpose_of_message_22a || ''}
                         onChange={(value) => handleChange('purpose_of_message_22a', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('purpose_of_message_22a', val)}
                         onBlur={(value) => handleBlur('purpose_of_message_22a', value)}
@@ -367,6 +390,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Applicant Bank (51D)"
                         value={data.applicant_bank_51d || ''}
                         onChange={(value) => handleChange('applicant_bank_51d', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('applicant_bank_51d', val)}
                         onBlur={(value) => handleBlur('applicant_bank_51d', value)}
@@ -377,6 +401,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Drafts at (42C)"
                         value={data.drafts_at_42c || ''}
                         onChange={(value) => handleChange('drafts_at_42c', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('drafts_at_42c', val)}
                         onBlur={(value) => handleBlur('drafts_at_42c', value)}
@@ -387,6 +412,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Drawee (42A)"
                         value={data.drawee_42a || ''}
                         onChange={(value) => handleChange('drawee_42a', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('drawee_42a', val)}
                         onBlur={(value) => handleBlur('drawee_42a', value)}
@@ -398,6 +424,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Charges (71D)"
                         value={data.charges_71d || ''}
                         onChange={(value) => handleChange('charges_71d', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('charges_71d', val)}
                         onBlur={(value) => handleBlur('charges_71d', value)}
@@ -408,6 +435,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Period for Presentation (48)"
                         value={data.period_for_presentation_in_days_48 || ''}
                         onChange={(value) => handleChange('period_for_presentation_in_days_48', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('period_for_presentation_in_days_48', val)}
                         onBlur={(value) => handleBlur('period_for_presentation_in_days_48', value)}
@@ -418,6 +446,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Confirmation Instructions (49)"
                         value={data.confirmation_instructions_49 || ''}
                         onChange={(value) => handleChange('confirmation_instructions_49', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('confirmation_instructions_49', val)}
                         onBlur={(value) => handleBlur('confirmation_instructions_49', value)}
@@ -428,9 +457,12 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Instructions to Bank (78)"
                         value={data.instructions_to_the_paying_accepting_negotiating_bank_78 || ''}
                         onChange={(value) => handleChange('instructions_to_the_paying_accepting_negotiating_bank_78', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('instructions_to_the_paying_accepting_negotiating_bank_78', val)}
                         onBlur={(value) => handleBlur('instructions_to_the_paying_accepting_negotiating_bank_78', value)}
+                        multiline={true}
+                        rows={5}
                     />
                 </div>
                 <div className="space-y-2 col-span-2">
@@ -438,9 +470,12 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="Additional Conditions (47A)"
                         value={data.additional_conditions_47a || ''}
                         onChange={(value) => handleChange('additional_conditions_47a', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('additional_conditions_47a', val)}
                         onBlur={(value) => handleBlur('additional_conditions_47a', value)}
+                        multiline={true}
+                        rows={5}
                     />
                 </div>
                 <div className="space-y-2">
@@ -448,6 +483,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                         label="LC No"
                         value={data.lc_no}
                         onChange={(value) => handleChange('lc_no', value)}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('lc_no', val)}
                         onBlur={(value) => handleBlur('lc_no', value)}
@@ -517,7 +553,8 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                                     value={item.description || ''}
                                     multiline
                                     rows={5}
-                                    readOnly={readOnly}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
+                        readOnly={readOnly}
                                     onFocusSearch={(val) => onFieldSearch?.(val)}
                                     onChange={(val) => {
                                         if (readOnly) return;
@@ -533,9 +570,9 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                                         });
                                     }}
                                 />
-                                {!is45AMatched(item.description) && expected45A.length > 0 && (
+                                {!is45AMatched(item.description) && expected45A[index] && (
                                     <span className="text-xs text-red-500">
-                                        From PI: {expected45A.join(' | ')}
+                                        From PI: {expected45A[index]}
                                     </span>
                                 )}
                             </div>
@@ -586,7 +623,8 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                                                     document_require_46a: { ...data.document_require_46a, items: newItems }
                                                 });
                                             }}
-                                            readOnly={readOnly}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
+                        readOnly={readOnly}
                                             multiline={true}
                                             rows={5}
                                             onFocusSearch={(val) => onFieldSearch?.(val)}
@@ -636,7 +674,8 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                                                                 },
                                                             });
                                                         }}
-                                                        readOnly={readOnly}
+                        markAllCorrectTrigger={markAllCorrectTrigger}
+                        readOnly={readOnly}
                                                         multiline={true}
                                                         rows={4}
                                                     />
