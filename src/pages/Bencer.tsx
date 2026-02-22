@@ -113,7 +113,7 @@ export default function Bencer() {
             </div>
 
             {bencer_document ? (
-              <div style={{ height: '700px' }}>
+              <div style={{ height: '700px' }} className='h-[80vh] overflow-auto'>
                 <PDFScopeViewer
                   pdfUrl={pdfUrl || undefined}
                   scale={scale}
