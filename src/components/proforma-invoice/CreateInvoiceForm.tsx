@@ -348,7 +348,6 @@ export function CreateInvoiceForm({
                                 })
                             }
                             className="resize-none min-h-[100px]"
-                            required
                         />
                     </div>
                 </div>
