@@ -71,18 +71,29 @@ export default function Dashboard() {
   };
 
   const handleContinue = (trx: Transaction) => {
-    // เก็บ id
-    localStorage.setItem('transaction_id', trx.id.toString());
-    if (trx.lc_id) localStorage.setItem('lc_id', trx.lc_id.toString());
-    if (trx.si_id) localStorage.setItem('si_id', trx.si_id.toString());
-    if (trx.bl_id) localStorage.setItem('bl_id', trx.bl_id.toString());
-    if (trx.insurance_id) localStorage.setItem('insurance_id', trx.insurance_id.toString());
-    if (trx.commercial_invoice_id) localStorage.setItem('commercial_invoice_id', trx.commercial_invoice_id.toString());
-    if (trx.bencer_id) localStorage.setItem('bencer_id', trx.bencer_id.toString());
-    if (trx.booking_id) localStorage.setItem('booking_id', trx.booking_id.toString());
-    if (trx.vehicle_register_id) localStorage.setItem('vehicle_register_id', trx.vehicle_register_id.toString());
-    if (trx.bv_id) localStorage.setItem('bv_id', trx.bv_id.toString());
-    if (trx.proforma_invoice_id) localStorage.setItem('proforma_id', trx.proforma_invoice_id.toString());
+    // 1) Define all possible transaction-related keys
+    const storageKeys: Record<string, string | number | null | undefined> = {
+      transaction_id: trx.id,
+      lc_id: trx.lc_id,
+      si_id: trx.si_id,
+      bl_id: trx.bl_id,
+      insurance_id: trx.insurance_id,
+      commercial_invoice_id: trx.commercial_invoice_id,
+      bencer_id: trx.bencer_id,
+      booking_id: trx.booking_id,
+      vehicle_register_id: trx.vehicle_register_id,
+      bv_id: trx.bv_id,
+      proforma_id: trx.proforma_invoice_id,
+    };
+
+    // 2) Remove all first OR update them based on trx values
+    Object.entries(storageKeys).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        localStorage.setItem(key, value.toString());
+      } else {
+        localStorage.removeItem(key);
+      }
+    });
 
     let process = trx.current_process?.toLowerCase().trim();
     const status = trx.status?.toLowerCase().trim();
@@ -102,7 +113,11 @@ export default function Dashboard() {
       navigate('/bencer');
       return;
     }
-
+    if (process === "si_generation" && ['completed', 'confirm'].includes(status)) {
+      setActiveProcess('insurance_check');
+      navigate('/bl-check');
+      return;
+    }
     if (process === 'proforma_invoice') {
       if (status === 'approved') {
         // ไป LC เลย

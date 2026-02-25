@@ -40,22 +40,18 @@ export default function ProformaInvoice() {
     fetch_approver()
   }, [])
   const [formData, setFormData] = useState({
-    consignee: `DOOKDIK CUSTOMER
-199, AKINA
-GUNMA JAPAN`,
-    notifyParty: `DOOKDIK CUSTOMER
-199, AKINA
-GUNMA JAPAN`,
-    shipper: "XYZ Exporter Ltd.",
-    proformaid: "PI-2024-001",
-    date: "2024-12-29",
-    payment_term: "T/T 100% in advance",
-    account_number: "123-456-7890",
-    swift_code: "BKTHBKK",
-    bank: "Bangkok Bank",
-    term_condition: "All goods are sold as is",
-    port_of_discharge: "Bangkok Port",
-    port_of_loading: "Shanghai Port",
+    consignee: ``,
+    notifyParty: ``,
+    shipper: "",
+    proformaid: "",
+    date: "",
+    payment_term: "",
+    account_number: "",
+    swift_code: "",
+    bank: "",
+    term_condition: "",
+    port_of_discharge: "",
+    port_of_loading: "",
   });
 
   const [isDuplicate, setIsDuplicate] = useState(false);
@@ -71,21 +67,21 @@ GUNMA JAPAN`,
 
   const [pi_items, setPiItems] = useState<PiItemForm[]>([
     {
-      description: "Used Toyota Hilux Pickup Truck",
-      unit: 1,
-      unit_price: 25000,
-      amount_in_usd: 25000,
-      year_of_manufacture: "2020",
-      chassis: "JT1234567890ABC",
-      hs_code: "8703.23",
-      freight_desc: "Sea Freight",
-      freight_unit: 1,
-      freight_unit_price: 1500,
-      freight_amount: 1500,
-      insurance_desc: "Marine Insurance",
-      insurance_unit: 1,
-      insurance_unit_price: 300,
-      insurance_amount: 300,
+      description: "",
+      unit: 0,
+      unit_price: 0,
+      amount_in_usd: 0,
+      year_of_manufacture: "",
+      chassis: "",
+      hs_code: "",
+      freight_desc: "",
+      freight_unit: 0,
+      freight_unit_price: 0,
+      freight_amount: 0,
+      insurance_desc: "",
+      insurance_unit: 0,
+      insurance_unit_price: 0,
+      insurance_amount: 0,
     },
   ]);
   useEffect(() => {
@@ -107,21 +103,60 @@ GUNMA JAPAN`,
   const handleAction = async (id: string, action: "accept" | "reject" | "download") => {
     // ⬇️ DOWNLOAD PDF
     if (action === "download") {
+      const { value: fileType } = await Swal.fire({
+        title: "Download Pro-forma Invoice",
+        text: "เลือกประเภทไฟล์ที่ต้องการดาวน์โหลด",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "ดาวน์โหลด",
+        cancelButtonText: "ยกเลิก",
+        input: "radio",
+        inputOptions: {
+          pdf: "PDF",
+          excel: "Excel",
+        },
+        inputValidator: (value) => {
+          if (!value) {
+            return "You need to choose a file type!";
+          }
+          return null;
+        },
+      });
+
+      if (!fileType) return;
+
       try {
-        const response = await api.get(`/proforma_invoices/${id}/pdf`, {
+        const urlMap: { [key: string]: string } = {
+          pdf: `/proforma_invoices/${id}/pdf`,
+          excel: `/proforma_invoices/${id}/excel`,
+        };
+        const extMap: { [key: string]: string } = {
+          pdf: "pdf",
+          excel: "xlsx",
+        };
+
+        const response = await api.get(urlMap[fileType], {
           responseType: "blob",
         });
         const url = window.URL.createObjectURL(new Blob([response.data]));
         const link = document.createElement("a");
         link.href = url;
-        link.setAttribute("download", `invoice_${id}.pdf`);
+        link.setAttribute("download", `invoice_${id}.${extMap[fileType]}`);
         document.body.appendChild(link);
         link.click();
         link.remove();
-        toast({ title: "Success", description: "PDF downloaded successfully" });
+
+        toast({
+          title: "Success",
+          description: `${fileType.toUpperCase()} downloaded successfully`,
+        });
       } catch (error) {
         console.error("Download error:", error);
-        toast({ title: "Error", description: "Failed to download PDF", variant: "destructive" });
+        toast({
+          title: "Error",
+          description: `Failed to download ${fileType.toUpperCase()}`,
+          variant: "destructive",
+        });
       }
       return;
     }
@@ -206,9 +241,27 @@ GUNMA JAPAN`,
     port_of_discharge: formData.port_of_discharge,
     port_of_loading: formData.port_of_loading,
     pi_items: pi_items,
-    totalPrice: pi_items.reduce((sum, p) => sum + (p.amount_in_usd || 0), 0)
+    totalPrice: pi_items.reduce(
+      (sum, p) =>
+        sum +
+        (p.amount_in_usd || 0) +
+        (p.freight_amount || 0) +
+        (p.insurance_amount || 0),
+      0
+    ),
   };
-
+  useEffect(() => {
+    setPiItems((prev) =>
+      prev.map((item) => ({
+        ...item,
+        amount_in_usd: item.unit * item.unit_price,
+        freight_amount: item.freight_unit * item.freight_unit_price,
+        insurance_amount: item.insurance_unit * item.insurance_unit_price,
+      }))
+    );
+  }, [pi_items.map(i =>
+    `${i.unit}-${i.unit_price}-${i.freight_unit}-${i.freight_unit_price}-${i.insurance_unit}-${i.insurance_unit_price}`
+  )]);
   return (
     <AppLayout allowedRoles={["employee", "admin"]}>
       <div className="space-y-6">
