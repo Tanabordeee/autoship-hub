@@ -119,7 +119,31 @@ export default function SIGeneration() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-
+      const res_excel = await api.post('/si-excel', {
+        gross_weight,
+        measurement: measurements,
+        port_of_loading,
+        port_of_discharge,
+        number_of_original_bs: number_of_original_bs.toString(),
+        no_of_packages,
+        user_id: parseInt(user_id),
+        pi_id,
+        lc_id,
+        seal_no,
+        vehicle_register_id,
+        booking_id,
+        transaction_id,
+        output_path: "E:\\job\\autoship-hub-server\\app\\pdf"
+      }, {
+        responseType: 'blob'
+      });
+      const url_excel = window.URL.createObjectURL(res_excel.data);
+      const link_excel = document.createElement('a');
+      link_excel.href = url_excel;
+      link_excel.setAttribute('download', `SI_${Date.now()}.xlsx`);
+      document.body.appendChild(link_excel);
+      link_excel.click();
+      document.body.removeChild(link_excel);
       // Still set truthy to show "generated" state, or we could redirect
       SetSiDocument(true);
     } catch (error) {
