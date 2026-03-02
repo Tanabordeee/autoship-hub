@@ -72,6 +72,25 @@ export default function CommercialInvoice() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      const res_excel = await api.post("/commercial_invoice_excel", {
+        director,
+        bank,
+        lc_id,
+        pi_id,
+        si_id,
+        bv_id,
+        transaction_id,
+        booking_id
+      }, {
+        responseType: 'blob'
+      })
+      const url_excel = window.URL.createObjectURL(new Blob([res_excel.data]));
+      const link_excel = document.createElement('a');
+      link_excel.href = url_excel;
+      link_excel.setAttribute('download', `commercial_invoice_${Date.now()}.xlsx`);
+      document.body.appendChild(link_excel);
+      link_excel.click();
+      document.body.removeChild(link_excel);
       SetCommercialInvoice(true);
     } catch (e) {
       console.log(e);
