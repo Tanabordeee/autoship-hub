@@ -156,6 +156,11 @@ export default function Dashboard() {
       }
       return;
     }
+    if (process === "insurance_check" && status === "pending") {
+      setActiveProcess("insurance_check");
+      navigate("/insurance-check");
+      return;
+    }
 
     // 🔹 ถ้า completed → ไปขั้นถัดไป
     if (status === 'completed') {
