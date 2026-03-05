@@ -136,6 +136,10 @@ export default function Dashboard() {
     }
     if (process === PROCESS_ALIASES['bl'] && status === "confirm" || status === "pending") {
       setActiveProcess(PROCESS_ALIASES['bv']);
+      if (status == "pending") {
+        navigate("/bl-check");
+        return;
+      }
       navigate(PROCESS_ROUTES[PROCESS_ALIASES['bv']]);
       return;
     }
