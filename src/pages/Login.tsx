@@ -39,15 +39,6 @@ export default function Login() {
     setIsLoading(false);
   };
 
-  const handleDemoLogin = async (role: 'employee' | 'admin') => {
-    const emails = {
-      employee: 'test@gmail.com',
-      admin: 'yok@gmail.com',
-    };
-    setEmail(emails[role]);
-    setPassword('test123456');
-  };
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
@@ -96,28 +87,6 @@ export default function Login() {
                 {isLoading ? 'Signing in...' : 'Sign In'}
               </Button>
             </form>
-
-            <div className="mt-6">
-              <p className="text-sm text-center text-muted-foreground mb-3">
-                Demo accounts (password: demo123)
-              </p>
-              <div className="flex flex-col gap-2">
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => handleDemoLogin('employee')}
-                >
-                  Login as Employee
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => handleDemoLogin('admin')}
-                >
-                  Login as Admin
-                </Button>
-              </div>
-            </div>
           </CardContent>
         </Card>
       </div>
