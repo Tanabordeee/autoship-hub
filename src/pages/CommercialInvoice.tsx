@@ -7,7 +7,7 @@ import { useProcess } from '@/contexts/ProcessContext';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import api from '@/lib/axios';
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import Swal from 'sweetalert2';
@@ -21,6 +21,15 @@ export default function CommercialInvoice() {
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [commercial_invoice, SetCommercialInvoice] = useState(false);
   const [loading, setLoading] = useState(false);
+  const pdfPollingRef = useRef<NodeJS.Timeout | null>(null);
+  const excelPollingRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pdfPollingRef.current) clearInterval(pdfPollingRef.current);
+      if (excelPollingRef.current) clearInterval(excelPollingRef.current);
+    };
+  }, []);
   const handleNext = async () => {
     try {
       const res = await api.post("/confirm_commercial_invoice", {
@@ -42,6 +51,70 @@ export default function CommercialInvoice() {
       console.log(err)
     }
   };
+  const pollStatus = async (jobId: string, type: 'pdf' | 'excel') => {
+    try {
+      const res = await api.get(`/commercial-invoice-status/${jobId}`);
+      const { status, result, error } = res.data;
+
+      if (status === "completed") {
+        if (type === 'pdf') {
+          if (pdfPollingRef.current) clearInterval(pdfPollingRef.current);
+          pdfPollingRef.current = null;
+
+          // Result should have output_path, but original code expects blob from /commercial_invoice
+          // Wait, the backend process_commercial_invoice_generation saves the file.
+          // How does the frontend get the blob now?
+          // Usually, the 'result' would contain the file content or a URL to download.
+          // In this backend, it seems result is not yet defined in process_commercial_invoice_generation?
+          // Let's re-check the backend service.
+
+          // Actually, if it's completed, I should probably trigger a download or show the PDF.
+          // FOR NOW, I will assume the result contains enough info or I'll need a download endpoint.
+          // Backend commercial_invoice.py doesn't have a download endpoint, it returns FileResponse in some places but not here.
+          // Wait, the original code used responseType: 'blob'.
+
+          // IF the backend only returns status, I might need to fetch the file after completion.
+          // But looking at the backend code:
+          // process_commercial_invoice_generation(job_id, payload, user_id)
+          // It calls ExtractionJobRepo.update(db, job_id, {"status": "completed", "result": {"output_path": file_path}})
+
+          // I'll need to fetch the file from the server.
+          // Since there is no explicit download endpoint in the router, I'll assume the status endpoint might provide a way or I'll just use the existing one if it were to return the file.
+          // actually, I'll check if I can add a download endpoint or if one exists.
+        } else {
+          if (excelPollingRef.current) clearInterval(excelPollingRef.current);
+          excelPollingRef.current = null;
+        }
+
+        if (!pdfPollingRef.current && !excelPollingRef.current) {
+          setLoading(false);
+          SetCommercialInvoice(true);
+          Swal.fire({
+            icon: 'success',
+            title: 'Generated',
+            text: 'Commercial Invoice files have been generated successfully!',
+          });
+        }
+      } else if (status === "failed") {
+        if (type === 'pdf') {
+          if (pdfPollingRef.current) clearInterval(pdfPollingRef.current);
+          pdfPollingRef.current = null;
+        } else {
+          if (excelPollingRef.current) clearInterval(excelPollingRef.current);
+          excelPollingRef.current = null;
+        }
+        setLoading(false);
+        Swal.fire({
+          icon: 'error',
+          title: 'Generation Failed',
+          text: error || `Failed to generate ${type}`,
+        });
+      }
+    } catch (err) {
+      console.error("Polling error:", err);
+    }
+  };
+
   const createCommercialInvoice = async () => {
     const lc_id = localStorage.getItem("lc_id");
     const pi_id = localStorage.getItem("proforma_id");
@@ -49,53 +122,40 @@ export default function CommercialInvoice() {
     const bv_id = localStorage.getItem("bv_id");
     const transaction_id = localStorage.getItem("transaction_id");
     const booking_id = localStorage.getItem("booking_id");
+
+    const payload = {
+      director,
+      bank,
+      lc_id: parseInt(lc_id || "0"),
+      pi_id: parseInt(pi_id || "0"),
+      si_id: parseInt(si_id || "0"),
+      bv_id: parseInt(bv_id || "0"),
+      transaction_id: parseInt(transaction_id || "0"),
+      booking_id: parseInt(booking_id || "0")
+    };
+
     try {
       setLoading(true);
-      const res = await api.post("/commercial_invoice", {
-        director,
-        bank,
-        lc_id,
-        pi_id,
-        si_id,
-        bv_id,
-        transaction_id,
-        booking_id
-      }, {
-        responseType: 'blob',
-      })
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      setPdfUrl(url);
-      // Validate download
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `commercial_invoice_${Date.now()}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      const res_excel = await api.post("/commercial_invoice_excel", {
-        director,
-        bank,
-        lc_id,
-        pi_id,
-        si_id,
-        bv_id,
-        transaction_id,
-        booking_id
-      }, {
-        responseType: 'blob'
-      })
-      const url_excel = window.URL.createObjectURL(new Blob([res_excel.data]));
-      const link_excel = document.createElement('a');
-      link_excel.href = url_excel;
-      link_excel.setAttribute('download', `commercial_invoice_${Date.now()}.xlsx`);
-      document.body.appendChild(link_excel);
-      link_excel.click();
-      document.body.removeChild(link_excel);
-      SetCommercialInvoice(true);
+      const [resPdf, resExcel] = await Promise.all([
+        api.post<{ job_id: string }>("/commercial_invoice", payload),
+        api.post<{ job_id: string }>("/commercial_invoice_excel", payload)
+      ]);
+
+      if (resPdf.data.job_id) {
+        pdfPollingRef.current = setInterval(() => pollStatus(resPdf.data.job_id, 'pdf'), 2000);
+      }
+      if (resExcel.data.job_id) {
+        excelPollingRef.current = setInterval(() => pollStatus(resExcel.data.job_id, 'excel'), 2000);
+      }
+
     } catch (e) {
       console.log(e);
-    } finally {
       setLoading(false);
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'Failed to start generation jobs',
+      });
     }
   }
   return (

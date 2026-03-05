@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, FileSearch, AlertCircle, Check, X, CheckCheck } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { BLType, OCRPage } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
@@ -32,6 +32,15 @@ export default function BLCheck() {
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+      }
+    };
+  }, []);
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BL ${extractedData?.bl_number} Rejected`)
     const body = encodeURIComponent(`
@@ -210,6 +219,65 @@ export default function BLCheck() {
     return () => { cancelled = true; };
   }, []);
 
+  const pollExtractionStatus = async (jobId: string) => {
+    try {
+      const res = await api.get(`/extract-bl-status/${jobId}`);
+      const { status, result, error } = res.data;
+
+      if (status === "completed") {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+        setLoading(false);
+
+        setExtractedData(result);
+        const getLocalStorageId = (key: string): number | null => {
+          const item = localStorage.getItem(key);
+          if (!item) return null;
+          try {
+            const parsed = JSON.parse(item);
+            if (Array.isArray(parsed)) {
+              return parsed.length > 0 ? parseInt(parsed[parsed.length - 1]) : null;
+            }
+            return parseInt(item);
+          } catch {
+            return parseInt(item);
+          }
+        };
+
+        const pi_id = getLocalStorageId("proforma_id");
+        const lc_id = getLocalStorageId("lc_id");
+        const vehicle_register_id = getLocalStorageId("vehicle_register_id");
+        const si_id = getLocalStorageId("si_id");
+        const booking_id = getLocalStorageId("booking_id");
+        const checkRes = await api.post("/get-check-bl", {
+          pi_id,
+          lc_id,
+          vehicle_register_id,
+          booking_id,
+          si_id,
+        });
+        setcheckData(checkRes.data);
+        setActiveVersion(history.length);
+      } else if (status === "failed") {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+        setLoading(false);
+        console.error("Extraction failed:", error);
+        Swal.fire({
+          icon: "error",
+          title: "Extraction Failed",
+          text: error || "An error occurred during extraction",
+        });
+      }
+    } catch (err) {
+      console.error("Polling error:", err);
+    }
+  };
+
   const handleExtract = async () => {
     const transaction_id = localStorage.getItem("transaction_id")
     const formData = new FormData();
@@ -218,43 +286,13 @@ export default function BLCheck() {
     formData.append("transaction_id", transaction_id || "")
     try {
       setLoading(true)
-      const response = await api.post('/extract-bl', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-      setExtractedData(response.data);
-      const getLocalStorageId = (key: string): number | null => {
-        const item = localStorage.getItem(key);
-        if (!item) return null;
-        try {
-          const parsed = JSON.parse(item);
-          if (Array.isArray(parsed)) {
-            return parsed.length > 0 ? parseInt(parsed[parsed.length - 1]) : null;
-          }
-          return parseInt(item);
-        } catch {
-          return parseInt(item);
-        }
-      };
-
-      const pi_id = getLocalStorageId("proforma_id");
-      const lc_id = getLocalStorageId("lc_id");
-      const vehicle_register_id = getLocalStorageId("vehicle_register_id");
-      const si_id = getLocalStorageId("si_id")
-      const booking_id = getLocalStorageId("booking_id");
-      const checkData = await api.post("/get-check-bl", {
-        pi_id,
-        lc_id,
-        vehicle_register_id,
-        booking_id,
-        si_id
-      })
-      setcheckData(checkData.data)
-      setActiveVersion(history.length);
-      try {
-        setocrLoading(true)
-        const resocr = await api.post<any[]>(
+      const [res, ocrRes] = await Promise.all([
+        api.post<{ job_id: string; status: string }>('/extract-bl', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }),
+        api.post<any[]>(
           "/boundingbox",
           formData,
           { headers: { "Content-Type": "multipart/form-data" } }
@@ -262,16 +300,31 @@ export default function BLCheck() {
           console.error("Bounding box extraction failed:", err);
           return { data: null };
         })
-        setOcrData(resocr.data)
-      } catch (err) {
-        console.log(err)
-      } finally {
-        setocrLoading(false)
+      ]);
+
+      setOcrData(ocrRes.data);
+
+      const jobId = res.data.job_id;
+      if (jobId) {
+        pollingIntervalRef.current = setInterval(() => {
+          pollExtractionStatus(jobId);
+        }, 2000);
+      } else {
+        setLoading(false);
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "Failed to start extraction job",
+        });
       }
     } catch (e) {
-      console.log(e)
-    } finally {
-      setLoading(false)
+      console.log(e);
+      setLoading(false);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Failed to connect to extraction service",
+      });
     }
   };
 
@@ -371,11 +424,11 @@ export default function BLCheck() {
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
                     <div className="flex items-center gap-2">
                       <div className='flex justify-between w-full'>
-                      <h3 className="font-semibold text-lg">Extracted Information</h3>
-                      <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)} disabled={isHistory}>
-                        <CheckCheck className="w-4 h-4 mr-1" />
-                        {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
-                      </Button>
+                        <h3 className="font-semibold text-lg">Extracted Information</h3>
+                        <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)} disabled={isHistory}>
+                          <CheckCheck className="w-4 h-4 mr-1" />
+                          {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
+                        </Button>
                       </div>
                     </div>
                     <div className="flex flex-col gap-4">
@@ -385,7 +438,7 @@ export default function BLCheck() {
                           value={currentVersionData.bl_number || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, bl_number: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -394,7 +447,7 @@ export default function BLCheck() {
                           value={currentVersionData.jo_number || ''}
                           onChange={(value) => setExtractedData({ ...currentVersionData, jo_number: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">

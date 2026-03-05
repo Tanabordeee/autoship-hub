@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, FileSearch, AlertCircle, Check, X, Edit, CheckCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { BVType } from '@/types';
 import bvpdf from "@/assets/bv.pdf"
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
@@ -35,6 +35,15 @@ export default function BVCheck() {
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+      }
+    };
+  }, []);
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BV ${extractedData?.bv_ref_no} Rejected`)
     const body = encodeURIComponent(`
@@ -95,6 +104,51 @@ export default function BVCheck() {
     return () => { cancelled = true; };
   }, []);
 
+  const pollExtractionStatus = async (jobId: string) => {
+    try {
+      const res = await api.get(`/extract-bv-status/${jobId}`);
+      const { status, result, error } = res.data;
+
+      if (status === "completed") {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+        setLoading(false);
+
+        const newExtractedData = result;
+        if (extractedData) {
+          setHistory((prev) => [...prev, extractedData]);
+        }
+        setExtractedData(newExtractedData);
+
+        setHistory((prev) => {
+          setActiveVersion(prev.length);
+          return prev;
+        });
+
+        const res_check = await api.post("/check-bv", {
+          chassis: selectedChassis,
+        });
+        setcheckData(res_check.data);
+      } else if (status === "failed") {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+        setLoading(false);
+        console.error("Extraction failed:", error);
+        Swal.fire({
+          icon: "error",
+          title: "Extraction Failed",
+          text: error || "An error occurred during extraction",
+        });
+      }
+    } catch (err) {
+      console.error("Polling error:", err);
+    }
+  };
+
   const handleNext = () => {
     setActiveProcess("insurance_check");
     navigate("/insurance-check");
@@ -118,31 +172,13 @@ export default function BVCheck() {
     formData.append("file", file!)
     try {
       setLoading(true)
-      const res = await api.post("/extract-bv", formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      })
-
-      const newExtractedData = res.data;
-
-      if (extractedData) {
-        setHistory(prev => [...prev, extractedData]);
-      }
-      setExtractedData(newExtractedData);
-
-      setHistory(prev => {
-        setActiveVersion(prev.length);
-        return prev;
-      });
-
-      const res_check = await api.post("/check-bv", {
-        chassis: selectedChassis
-      })
-      setcheckData(res_check.data)
-      try {
-        setocrLoading(true)
-        const resocr = await api.post<any[]>(
+      const [res, ocrRes] = await Promise.all([
+        api.post<{ job_id: string; status: string }>("/extract-bv", formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }),
+        api.post<any[]>(
           "/boundingbox",
           formData,
           { headers: { "Content-Type": "multipart/form-data" } }
@@ -150,16 +186,31 @@ export default function BVCheck() {
           console.error("Bounding box extraction failed:", err);
           return { data: null };
         })
-        setOcrData(resocr.data)
-      } catch (err) {
-        console.log(err)
-      } finally {
-        setocrLoading(false)
+      ]);
+
+      setOcrData(ocrRes.data);
+
+      const jobId = res.data.job_id;
+      if (jobId) {
+        pollingIntervalRef.current = setInterval(() => {
+          pollExtractionStatus(jobId);
+        }, 2000);
+      } else {
+        setLoading(false);
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "Failed to start extraction job",
+        });
       }
     } catch (e) {
       console.log(e)
-    } finally {
-      setLoading(false)
+      setLoading(false);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Failed to connect to extraction service",
+      });
     }
   };
 
@@ -343,13 +394,13 @@ export default function BVCheck() {
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
                     <div className="flex items-center gap-2">
                       <div className='flex justify-between w-full'>
-                      <h3 className="font-semibold text-lg">Extracted Information</h3>
-                      <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)} disabled={isHistory}>
-                        <CheckCheck className="w-4 h-4 mr-1" />
-                        {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
-                      </Button>
+                        <h3 className="font-semibold text-lg">Extracted Information</h3>
+                        <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)} disabled={isHistory}>
+                          <CheckCheck className="w-4 h-4 mr-1" />
+                          {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
+                        </Button>
                       </div>
- 
+
                     </div>
                     <div className="flex flex-col gap-4">
                       <div className="space-y-2">
@@ -358,7 +409,7 @@ export default function BVCheck() {
                           value={currentVersionData.bv_ref_no || ''}
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, bv_ref_no: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
@@ -367,178 +418,178 @@ export default function BVCheck() {
                           value={currentVersionData.type_of_vehicle || ""}
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, type_of_vehicle: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='MAKE'
-                        value={currentVersionData.make}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, make: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <EditableField 
-                        label='MODEL'
-                        value={currentVersionData.model}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, model: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='MAKE'
+                          value={currentVersionData.make}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, make: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='SEAT'
-                        value={currentVersionData.seat}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, seat: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='MODEL'
+                          value={currentVersionData.model}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, model: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='COMMONLY CALLED'
-                        value={currentVersionData.commonly_called}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, commonly_called: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <EditableField 
-                        label='MANUFACTURE GRADE'
-                        value={currentVersionData.manufacture_grade}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, manufacture_grade: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='SEAT'
+                          value={currentVersionData.seat}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, seat: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='BODY COLOUR'
-                        value={currentVersionData.body_colour}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, body_colour: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='COMMONLY CALLED'
+                          value={currentVersionData.commonly_called}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, commonly_called: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='FUEL TYPE'
-                        value={currentVersionData.fuel_type}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, fuel_type: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <EditableField 
-                        label='YEAR OF MANUFACTURE'
-                        value={currentVersionData.year_of_manufacture}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, year_of_manufacture: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <EditableField 
-                        label='INSPECTION MILEAGE'
-                        value={currentVersionData.inspection_mileage}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, inspection_mileage: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <EditableField 
-                        label='ENGINE CAPACITY'
-                        value={currentVersionData.engine_capacity}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, engine_capacity:value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='MANUFACTURE GRADE'
+                          value={currentVersionData.manufacture_grade}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, manufacture_grade: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='ENGINE NO'
-                        value={currentVersionData.engine_no}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, engine_no: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='BODY COLOUR'
+                          value={currentVersionData.body_colour}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, body_colour: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='DRIVING SYSTEM'
-                        value={currentVersionData.driving_system}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, driving_system:value })}
-onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                      <EditableField
-                        label='MARK OF ACCIDENT ON CHASSIS'
-                        value={currentVersionData.marks_of_accident_on_chassis}
-                         onFocusSearch={(value) => setFieldSearch(value)}
-                         markAllCorrectTrigger={markAllCorrectTrigger}
-                         onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, marks_of_accident_on_chassis: value })}
-                         />
-                      </div>
-                      <div className="space-y-2">
-                        <EditableField
-                        label='CONDITION OF CHASSIS'
-                        value={currentVersionData.condition_of_chassis}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, condition_of_chassis: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <EditableField 
-                        label='COUNTRY OF ORIGIN'
-                        value={currentVersionData.country_of_origin}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, country_of_origin:value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='FUEL TYPE'
+                          value={currentVersionData.fuel_type}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, fuel_type: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='YEAR MONTH OF FIRST REGISTRATION'
-                        value={currentVersionData.year_month_of_first_registration}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, year_month_of_first_registration: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='YEAR OF MANUFACTURE'
+                          value={currentVersionData.year_of_manufacture}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, year_of_manufacture: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='CODE NO'
-                        value={currentVersionData.code_no}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, code_no:value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='INSPECTION MILEAGE'
+                          value={currentVersionData.inspection_mileage}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, inspection_mileage: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='DATE'
-                        value={currentVersionData.date}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, date: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='ENGINE CAPACITY'
+                          value={currentVersionData.engine_capacity}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, engine_capacity: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                       <div className="space-y-2">
                         <EditableField
-                        label='LC NO'
-                        value={currentVersionData.lc_no}
-                        onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, lc_no: value })}
-                        onFocusSearch={(value) => setFieldSearch(value)}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
+                          label='ENGINE NO'
+                          value={currentVersionData.engine_no}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, engine_no: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <EditableField
+                          label='DRIVING SYSTEM'
+                          value={currentVersionData.driving_system}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, driving_system: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <EditableField
+                          label='MARK OF ACCIDENT ON CHASSIS'
+                          value={currentVersionData.marks_of_accident_on_chassis}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, marks_of_accident_on_chassis: value })}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <EditableField
+                          label='CONDITION OF CHASSIS'
+                          value={currentVersionData.condition_of_chassis}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, condition_of_chassis: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <EditableField
+                          label='COUNTRY OF ORIGIN'
+                          value={currentVersionData.country_of_origin}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, country_of_origin: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <EditableField
+                          label='YEAR MONTH OF FIRST REGISTRATION'
+                          value={currentVersionData.year_month_of_first_registration}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, year_month_of_first_registration: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <EditableField
+                          label='CODE NO'
+                          value={currentVersionData.code_no}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, code_no: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <EditableField
+                          label='DATE'
+                          value={currentVersionData.date}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, date: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <EditableField
+                          label='LC NO'
+                          value={currentVersionData.lc_no}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, lc_no: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
                         />
                       </div>
                     </div>

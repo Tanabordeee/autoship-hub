@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Upload, Shield, AlertCircle, Check, X, FileSearch, CheckCheck } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { InsuranceType } from '@/types';
+import { useState, useEffect, useRef } from 'react';
+import { InsuranceType, OCRPage } from '@/types';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { useProcess } from '@/contexts/ProcessContext';
@@ -29,10 +29,19 @@ export default function InsuranceCheck() {
   const [pdfScale, setPdfScale] = useState(1.0);
   const [hasConfirmed, setHasConfirmed] = useState(false);
   const [fileInputKey, setFileInputKey] = useState(0);
-  const [ocrData, setOcrData] = useState<any[] | null>(null);
+  const [ocrData, setOcrData] = useState<OCRPage[] | null>(null);
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+      }
+    };
+  }, []);
   const getInsuranceInstructions = () => {
     if (!checkData?.lc?.document_require_46a?.items) return "";
     const insuranceDoc = checkData.lc.document_require_46a.items.find(
@@ -198,50 +207,80 @@ PAP Team
     return () => { cancelled = true; };
   }, []);
 
+  const pollExtractionStatus = async (jobId: string) => {
+    try {
+      const res = await api.get(`/extract-insurance-status/${jobId}`);
+      const { status, result, error } = res.data;
+
+      if (status === "completed") {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+        setExtractedData(result);
+        setLoading(false);
+
+        const getLocalStorageId = (key: string): number | null => {
+          const item = localStorage.getItem(key);
+          if (!item) return null;
+          try {
+            const parsed = JSON.parse(item);
+            if (Array.isArray(parsed)) {
+              return parsed.length > 0 ? parseInt(parsed[parsed.length - 1]) : null;
+            }
+            return parseInt(item);
+          } catch {
+            return parseInt(item);
+          }
+        };
+
+        const lc_id = getLocalStorageId("lc_id");
+        const pi_id = getLocalStorageId("proforma_id")
+        const vr_id = getLocalStorageId("vehicle_register_id")
+        const booking_id = getLocalStorageId("booking_id")
+        const bl_id = getLocalStorageId("bl_id")
+        const resCheck = await api.post("/check-insurance", {
+          lc_id,
+          pi_id,
+          vr_id,
+          booking_id,
+          bl_id
+        });
+        setcheckData(resCheck.data);
+        setActiveVersion(history.length); // Set active version to the newly extracted data
+      } else if (status === "failed") {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+        setLoading(false);
+        console.error("Extraction failed:", error);
+        Swal.fire({
+          icon: "error",
+          title: "Extraction Failed",
+          text: error || "An error occurred during extraction",
+        });
+      }
+    } catch (err) {
+      console.error("Polling error:", err);
+    }
+  };
+
   const handleExtract = async () => {
-    const transaction_id = localStorage.getItem("transaction_id");
+    const transaction_id = localStorage.getItem("transaction_id")
     const formData = new FormData();
     if (!file) return;
     formData.append('file', file);
-    formData.append("transaction_id", transaction_id || "");
-
+    formData.append("transaction_id", transaction_id || "")
     try {
-      setLoading(true);
-      const getLocalStorageId = (key: string): number | null => {
-        const item = localStorage.getItem(key);
-        if (!item) return null;
-        try {
-          const parsed = JSON.parse(item);
-          if (Array.isArray(parsed)) {
-            return parsed.length > 0 ? parseInt(parsed[parsed.length - 1]) : null;
-          }
-          return parseInt(item);
-        } catch {
-          return parseInt(item);
-        }
-      };
-
-      const lc_id = getLocalStorageId("lc_id");
-      const pi_id = getLocalStorageId("proforma_id")
-      const vr_id = getLocalStorageId("vehicle_register_id")
-      const booking_id = getLocalStorageId("booking_id")
-      const bl_id = getLocalStorageId("bl_id")
-      const checkRes = await api.post("/check-insurance", {
-        lc_id,
-        pi_id,
-        vr_id,
-        booking_id,
-        bl_id
-      });
-      setcheckData(checkRes.data);
-      const response = await api.post('/extract-insurance', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      setExtractedData(response.data);
-      setActiveVersion(history.length);
-      try {
-        setocrLoading(true)
-        const resocr = await api.post<any[]>(
+      setLoading(true)
+      const [res, ocrRes] = await Promise.all([
+        api.post<{ job_id: string; status: string }>('/extract-insurance', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }),
+        api.post<any[]>(
           "/boundingbox",
           formData,
           { headers: { "Content-Type": "multipart/form-data" } }
@@ -249,16 +288,31 @@ PAP Team
           console.error("Bounding box extraction failed:", err);
           return { data: null };
         })
-        setOcrData(resocr.data)
-      } catch (err) {
-        console.log(err)
-      } finally {
-        setocrLoading(false)
+      ]);
+
+      setOcrData(ocrRes.data);
+
+      const jobId = res.data.job_id;
+      if (jobId) {
+        pollingIntervalRef.current = setInterval(() => {
+          pollExtractionStatus(jobId);
+        }, 2000);
+      } else {
+        setLoading(false);
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "Failed to start extraction job",
+        });
       }
     } catch (e) {
-      console.error(e);
-    } finally {
+      console.log(e);
       setLoading(false);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Failed to connect to extraction service",
+      });
     }
   };
 
@@ -362,11 +416,11 @@ PAP Team
                   <div className="grid gap-4 border p-4 rounded-lg bg-card w-full">
                     <div className="flex items-center gap-2">
                       <div className='flex justify-between w-full'>
-                      <h3 className="font-semibold text-lg">Extracted Information</h3>
-                      <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)} disabled={isHistory}>
-                        <CheckCheck className="w-4 h-4 mr-1" />
-                        {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
-                      </Button>
+                        <h3 className="font-semibold text-lg">Extracted Information</h3>
+                        <Button type="button" variant="outline" size="sm" onClick={() => setMarkAllCorrectTrigger((t) => t + 1)} disabled={isHistory}>
+                          <CheckCheck className="w-4 h-4 mr-1" />
+                          {lang === "th" ? "ติ๊กถูกทั้งหมด (ที่ยังไม่ติ๊ก)" : "Mark all correct (unmarked only)"}
+                        </Button>
                       </div>
                     </div>
                     <div className="flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
