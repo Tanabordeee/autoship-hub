@@ -174,8 +174,8 @@ export default function Dashboard() {
   };
 
   const completedCount = transactions.filter(t => t.status === 'completed').length;
-  const rejectedCount = transactions.filter(t => t.status === 'rejected').length;
-  const inProgressCount = transactions.filter(t => !['completed', 'rejected'].includes(t.status)).length;
+  const rejectedCount = transactions.filter(t => ['reject', 'rejected'].includes(t.status?.toLowerCase())).length;
+  const inProgressCount = transactions.filter(t => !['completed', 'rejected'].includes(t.status?.toLowerCase())).length;
 
   // Get the 5 most recent transactions
   const recentTransactions = [...transactions]
@@ -205,7 +205,7 @@ export default function Dashboard() {
             <Card key={stat.title}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {lang === "th" ? stat.title === "Completed" ? "เสร็จสิ้น" : stat.title === "Rejected" || stat.title === "rejected" ? "ถูกปฏิเสธ" : stat.title === "In Progress" ? "กำลังดำเนินการ" : stat.title : stat.title}
+                  {lang === "th" ? stat.title === "Completed" ? "เสร็จสิ้น" : stat.title === "Rejected" ? "ถูกปฏิเสธ" : stat.title === "In Progress" ? "กำลังดำเนินการ" : stat.title : stat.title}
                 </CardTitle>
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
               </CardHeader>
@@ -304,6 +304,7 @@ function QuickAction({
   const statusMap: Record<string, { labelTh: string; labelEn: string; text: string; bg: string }> = {
     completed: { labelTh: 'เสร็จสิ้นแล้ว', labelEn: 'Completed', text: 'text-emerald-700', bg: 'bg-emerald-100' },
     rejected: { labelTh: 'ถูกปฏิเสธ', labelEn: 'Rejected', text: 'text-rose-700', bg: 'bg-rose-100' },
+    reject: { labelTh: 'ถูกปฏิเสธ', labelEn: 'Rejected', text: 'text-rose-700', bg: 'bg-rose-100' }, // ✅ เพิ่ม
     confirm: { labelTh: 'ยืนยันแล้ว', labelEn: 'Confirmed', text: 'text-blue-700', bg: 'bg-blue-100' },
     in_progress: { labelTh: 'กำลังดำเนินการ', labelEn: 'In Progress', text: 'text-amber-700', bg: 'bg-amber-100' },
     pending: { labelTh: 'รอดำเนินการ', labelEn: 'Pending', text: 'text-amber-700', bg: 'bg-amber-100' },
