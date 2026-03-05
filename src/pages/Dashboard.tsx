@@ -134,9 +134,9 @@ export default function Dashboard() {
         return;
       }
     }
-    if (process === PROCESS_ALIASES['bl'] && status === "confirm" || status === "pending") {
+    if (process === PROCESS_ALIASES['bl'] && (status === "confirm" || status === "pending")) {
       setActiveProcess(PROCESS_ALIASES['bv']);
-      if (status == "pending") {
+      if (status === "pending") {
         navigate("/bl-check");
         return;
       }
