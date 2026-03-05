@@ -44,6 +44,15 @@ export default function LCCheck() {
   const [ocrData, setOcrData] = useState<any[] | null>(null);
   const [fieldSearch, setFieldSearch] = useState('');
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+      }
+    };
+  }, []);
   useEffect(() => {
     fetchPIs();
   }, []);
@@ -160,6 +169,50 @@ export default function LCCheck() {
     setActiveProcess("booking");
   };
 
+  const pollExtractionStatus = async (jobId: string) => {
+    try {
+      const res = await api.get(`/extract-lc-status/${jobId}`);
+      const { status, result, error } = res.data;
+
+      if (status === "completed") {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+        setLoading(false);
+
+        const pdf_url = file ? URL.createObjectURL(file) : "";
+        const newVersion = history.length + 1;
+
+        setExtractedData({
+          ...result,
+          version: newVersion,
+          pdf_url: pdf_url
+        });
+
+        setActiveVersion(history.length);
+        setIsConfirm(false);
+        setHasConfirmed(false);
+      } else if (status === "failed") {
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+        setLoading(false);
+        console.error("Extraction failed:", error);
+        Swal.fire({
+          icon: "error",
+          title: "Extraction Failed",
+          text: error || "An error occurred during extraction",
+        });
+      }
+    } catch (err) {
+      console.error("Polling error:", err);
+      // We don't stop polling on a single network error, 
+      // but you might want to add a retry limit.
+    }
+  };
+
   const handleExtract = async () => {
     try {
       if (!file) return;
@@ -170,7 +223,7 @@ export default function LCCheck() {
       setLoading(true);
 
       const [res, ocrRes] = await Promise.all([
-        api.post<LCDocument>(
+        api.post<{ job_id: string; status: string }>(
           "/extract-lc",
           formData,
           { headers: { "Content-Type": "multipart/form-data" } }
@@ -185,24 +238,30 @@ export default function LCCheck() {
         })
       ]);
 
-      setLoading(false);
-
-      const pdf_url = URL.createObjectURL(file);
-      const newVersion = history.length + 1;
-
-      setExtractedData({
-        ...res.data,
-        version: newVersion,
-        pdf_url: pdf_url
-      });
       setOcrData(ocrRes.data);
 
-      setActiveVersion(history.length);
-      setIsConfirm(false);
-      setHasConfirmed(false);
+      const jobId = res.data.job_id;
+      if (jobId) {
+        // Start polling
+        pollingIntervalRef.current = setInterval(() => {
+          pollExtractionStatus(jobId);
+        }, 2000);
+      } else {
+        setLoading(false);
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text: "Failed to start extraction job",
+        });
+      }
     } catch (err) {
       console.error("Extract LC failed:", err);
       setLoading(false);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Failed to connect to extraction service",
+      });
     }
   };
   const handleExportExcel = async () => {
