@@ -114,7 +114,7 @@ export default function Dashboard() {
       return;
     }
     if (process === "si_generation" && ['completed', 'confirm'].includes(status)) {
-      setActiveProcess('insurance_check');
+      setActiveProcess('bv_check');
       navigate('/bl-check');
       return;
     }
