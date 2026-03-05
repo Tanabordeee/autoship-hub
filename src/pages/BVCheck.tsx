@@ -131,6 +131,25 @@ export default function BVCheck() {
           chassis: selectedChassis,
         });
         setcheckData(res_check.data);
+
+        // NEW: Call boundingbox after extraction is completed
+        try {
+          setocrLoading(true);
+          const formData = new FormData();
+          if (file) {
+            formData.append('file', file);
+            const resocr = await api.post<any[]>(
+              "/boundingbox",
+              formData,
+              { headers: { "Content-Type": "multipart/form-data" } }
+            );
+            setOcrData(resocr.data);
+          }
+        } catch (err) {
+          console.error("Bounding box extraction failed:", err);
+        } finally {
+          setocrLoading(false);
+        }
       } else if (status === "failed") {
         if (pollingIntervalRef.current) {
           clearInterval(pollingIntervalRef.current);
@@ -172,23 +191,11 @@ export default function BVCheck() {
     formData.append("file", file!)
     try {
       setLoading(true)
-      const [res, ocrRes] = await Promise.all([
-        api.post<{ job_id: string; status: string }>("/extract-bv", formData, {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        }),
-        api.post<any[]>(
-          "/boundingbox",
-          formData,
-          { headers: { "Content-Type": "multipart/form-data" } }
-        ).catch(err => {
-          console.error("Bounding box extraction failed:", err);
-          return { data: null };
-        })
-      ]);
-
-      setOcrData(ocrRes.data);
+      const res = await api.post<{ job_id: string; status: string }>("/extract-bv", formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
 
       const jobId = res.data.job_id;
       if (jobId) {

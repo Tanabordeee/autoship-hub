@@ -42,6 +42,7 @@ export default function LCCheck() {
   const [scale, setScale] = useState(1.0);
 
   const [ocrData, setOcrData] = useState<any[] | null>(null);
+  const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState('');
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -193,6 +194,25 @@ export default function LCCheck() {
         setActiveVersion(history.length);
         setIsConfirm(false);
         setHasConfirmed(false);
+
+        // NEW: Call boundingbox after extraction is completed
+        try {
+          setocrLoading(true);
+          const formData = new FormData();
+          if (file) {
+            formData.append('file', file);
+            const resocr = await api.post<any[]>(
+              "/boundingbox",
+              formData,
+              { headers: { "Content-Type": "multipart/form-data" } }
+            );
+            setOcrData(resocr.data);
+          }
+        } catch (err) {
+          console.error("Bounding box extraction failed:", err);
+        } finally {
+          setocrLoading(false);
+        }
       } else if (status === "failed") {
         if (pollingIntervalRef.current) {
           clearInterval(pollingIntervalRef.current);
@@ -222,23 +242,11 @@ export default function LCCheck() {
       formData.append("transaction_id", localStorage.getItem("transaction_id") || "");
       setLoading(true);
 
-      const [res, ocrRes] = await Promise.all([
-        api.post<{ job_id: string; status: string }>(
-          "/extract-lc",
-          formData,
-          { headers: { "Content-Type": "multipart/form-data" } }
-        ),
-        api.post<any[]>(
-          "/boundingbox",
-          formData,
-          { headers: { "Content-Type": "multipart/form-data" } }
-        ).catch(err => {
-          console.error("Bounding box extraction failed:", err);
-          return { data: null };
-        })
-      ]);
-
-      setOcrData(ocrRes.data);
+      const res = await api.post<{ job_id: string; status: string }>(
+        "/extract-lc",
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
 
       const jobId = res.data.job_id;
       if (jobId) {
