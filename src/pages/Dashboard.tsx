@@ -118,6 +118,7 @@ export default function Dashboard() {
       navigate('/bl-check');
       return;
     }
+
     if (process === 'proforma_invoice') {
       if (status === 'approved') {
         // ไป LC เลย
@@ -133,7 +134,7 @@ export default function Dashboard() {
         return;
       }
     }
-    if (process === PROCESS_ALIASES['bl'] && status === "confirm") {
+    if (process === PROCESS_ALIASES['bl'] && status === "confirm" || status === "pending") {
       setActiveProcess(PROCESS_ALIASES['bv']);
       navigate(PROCESS_ROUTES[PROCESS_ALIASES['bv']]);
       return;
