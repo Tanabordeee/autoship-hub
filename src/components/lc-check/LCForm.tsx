@@ -33,6 +33,25 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
     const handleFocus = (_field: keyof LCDocument, value: string) => {
         onFieldSearch?.(value);
     };
+    const extractDate6 = (val?: string) => {
+        if (!val) return '';
+        const digits = val.replace(/\D/g, ''); // เอาเฉพาะตัวเลข
+        return digits.slice(0, 6); // เอา 6 ตัวแรก
+    };
+    const parseLCDate = (val?: string) => {
+        if (!val || val.length < 6) return null;
+
+        const year = 2000 + parseInt(val.slice(0, 2));
+        const month = parseInt(val.slice(2, 4)) - 1;
+        const day = parseInt(val.slice(4, 6));
+
+        return new Date(year, month, day);
+    };
+
+    const monthDiff = (d1: Date, d2: Date) => {
+        return (d2.getFullYear() - d1.getFullYear()) * 12 +
+            (d2.getMonth() - d1.getMonth());
+    };
     useEffect(() => {
         if (!pi || pi.length === 0) return;
 
@@ -119,7 +138,28 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
         if (readOnly) return;
         onUpdate({ ...data, [field]: value });
     };
+    const date31C = parseLCDate(extractDate6(data.date_of_issue_31c));
+    const date44C = parseLCDate(extractDate6(data.latest_date_of_shipment_44c));
+    const date31D = parseLCDate(extractDate6(data.date_and_place_of_expiry_31d));
 
+    let error44C = '';
+    let error31D = '';
+
+    if (date31C && date44C) {
+        const diff = monthDiff(date31C, date44C);
+
+        if (diff < 1) {
+            error44C = '44C ต้องห่างจาก 31C อย่างน้อย 1 เดือน';
+        }
+    }
+
+    if (date31C && date31D) {
+        const diff = monthDiff(date31C, date31D);
+
+        if (diff < 2) {
+            error31D = '31D ต้องมากกว่า 31C อย่างน้อย 2 เดือน';
+        }
+    }
     return (
         <div className="grid gap-4 border p-4 rounded-lg bg-card w-full max-h-[90vh] overflow-y-auto">
             <h3 className="font-semibold text-lg">Extracted Information</h3>
@@ -160,7 +200,7 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                 <div className="space-y-2">
                     <EditableField
                         label="Date of Issue (31C)"
-                        value={data.date_of_issue_31c}
+                        value={extractDate6(data.date_of_issue_31c)}
                         onChange={(value) => handleChange('date_of_issue_31c', value)}
                         markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
@@ -182,13 +222,14 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                 <div className="space-y-2">
                     <EditableField
                         label="Date/Place Expiry (31D)"
-                        value={data.date_and_place_of_expiry_31d}
+                        value={extractDate6(data.date_and_place_of_expiry_31d)}
                         onChange={(value) => handleChange('date_and_place_of_expiry_31d', value)}
                         markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('date_and_place_of_expiry_31d', val)}
                         onBlur={(value) => handleBlur('date_and_place_of_expiry_31d', value)}
                     />
+                    {error31D && <span className="text-red-500 text-xs">{error31D}</span>}
                 </div>
                 <div className="space-y-2">
                     <label htmlFor="applicant_50" className="flex items-center gap-2">
@@ -300,13 +341,14 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                 <div className="space-y-2">
                     <EditableField
                         label="Latest Date of Shipment (44C)"
-                        value={data.latest_date_of_shipment_44c}
+                        value={extractDate6(data.latest_date_of_shipment_44c)}
                         onChange={(value) => handleChange('latest_date_of_shipment_44c', value)}
                         markAllCorrectTrigger={markAllCorrectTrigger}
                         readOnly={readOnly}
                         onFocusSearch={(val) => handleFocus('latest_date_of_shipment_44c', val)}
                         onBlur={(value) => handleBlur('latest_date_of_shipment_44c', value)}
                     />
+                    {error44C && <span className="text-red-500 text-xs">{error44C}</span>}
                 </div>
                 <div className="space-y-2">
                     <EditableField
@@ -553,8 +595,8 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                                     value={item.description || ''}
                                     multiline
                                     rows={5}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        readOnly={readOnly}
+                                    markAllCorrectTrigger={markAllCorrectTrigger}
+                                    readOnly={readOnly}
                                     onFocusSearch={(val) => onFieldSearch?.(val)}
                                     onChange={(val) => {
                                         if (readOnly) return;
@@ -623,8 +665,8 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                                                     document_require_46a: { ...data.document_require_46a, items: newItems }
                                                 });
                                             }}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        readOnly={readOnly}
+                                            markAllCorrectTrigger={markAllCorrectTrigger}
+                                            readOnly={readOnly}
                                             multiline={true}
                                             rows={5}
                                             onFocusSearch={(val) => onFieldSearch?.(val)}
@@ -674,8 +716,8 @@ export function LCForm({ data, onUpdate, readOnly = false, pi, onFieldSearch, on
                                                                 },
                                                             });
                                                         }}
-                        markAllCorrectTrigger={markAllCorrectTrigger}
-                        readOnly={readOnly}
+                                                        markAllCorrectTrigger={markAllCorrectTrigger}
+                                                        readOnly={readOnly}
                                                         multiline={true}
                                                         rows={4}
                                                     />
