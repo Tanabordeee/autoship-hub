@@ -16,7 +16,7 @@ import Swal from 'sweetalert2';
 import EditableField from '@/components/lc-check/Editable';
 import ChassisStatus from '@/components/ChassisStatus';
 export default function Booking() {
-  const [chassis, setChassis] = useState<string[]>([]);
+  const [chassis, setChassis] = useState<any[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BookingType | null>(null);
   const { lang } = useChangeLanguage();
@@ -32,7 +32,35 @@ export default function Booking() {
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  // เพิ่ม useEffect หลังจาก setSelectedChassis
+  useEffect(() => {
+    if (!selectedChassis) return;
+    const selectedItem = chassis.find(item => item.description === selectedChassis)
+    if (!selectedItem || selectedItem.booking_id == null) {
+      console.log(selectedItem.booking_id)
+      setExtractedData(null);
+      setOcrData(null);
+      setFile(null);
+      return;
+    }
+    localStorage.setItem("booking_id", JSON.stringify(selectedItem.booking_id));
+    setFile(null);
+    setExtractedData(null);
+    setOcrData(null);
+    const fetchBookingVersions = async () => {
+      try {
+        // ส่ง request ไป backend
+        const res = await api.post("/get-booking", { id: selectedItem.booking_id });
 
+        const data = res.data;
+        setExtractedData(data);
+      } catch (err) {
+        console.error("Fetch BL versions failed:", err);
+      }
+    };
+
+    fetchBookingVersions();
+  }, [selectedChassis]);
   useEffect(() => {
     return () => {
       if (pollingIntervalRef.current) {
@@ -49,12 +77,8 @@ export default function Booking() {
     if (!pi_ids) {
       return
     }
-    const res = await api.post("/proforma_invoices/chassis", {
-      pi_ids
-    })
-    // Ensure chassis numbers are unique to avoid duplicate key warnings
-    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
-    setChassis(uniqueChassis)
+    const res = await api.get(`/pi_items/${pi_ids}`)
+    setChassis(res.data)
   }
   useEffect(() => {
     handleChassis()
@@ -247,11 +271,16 @@ export default function Booking() {
                 onChange={(e) => setSelectedChassis(e.target.value)}
               >
                 <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
-                {chassis?.map((chassis) => (
-                  <option key={chassis} value={chassis}>
-                    {chassis}
-                  </option>
-                ))}
+                {chassis.map((item) => {
+                  return (
+                    <option
+                      key={item.id}
+                      value={item.description}
+                    >
+                      {item.description}
+                    </option>
+                  )
+                })}
               </select>
             </div>
 

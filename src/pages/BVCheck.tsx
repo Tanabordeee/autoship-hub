@@ -24,7 +24,7 @@ export default function BVCheck() {
   const navigate = useNavigate();
   const { setActiveProcess } = useProcess();
   const [selectedChassis, setSelectedChassis] = useState("");
-  const [chassis, setChassis] = useState<string[]>([])
+  const [chassis, setChassis] = useState<any[]>([])
   const [loading, setLoading] = useState(false);
   const [hasConfirmed, setHasConfirmed] = useState(false);
   // Versioning State
@@ -45,6 +45,43 @@ export default function BVCheck() {
       }
     };
   }, []);
+  // เพิ่ม useEffect หลังจาก setSelectedChassis
+  useEffect(() => {
+    if (!selectedChassis) return;
+    const selectedItem = chassis.find(item => item.description === selectedChassis)
+    if (!selectedItem || selectedItem.bv_id == null) {
+      setHistory([]);
+      setExtractedData(null);
+      setOcrData(null);
+      setActiveVersion(0);
+      setHasConfirmed(false);
+      setFile(null);
+      return;
+    }
+    localStorage.setItem("bv_id", JSON.stringify(selectedItem.bv_id));
+    setFile(null);
+    setExtractedData(null);
+    setOcrData(null);
+    // ฟังก์ชันดึง BL versions ใหม่
+    const fetchBVVersions = async () => {
+      try {
+        // ส่ง request ไป backend
+        const res = await api.post("/bv-all-version", { id: selectedItem.bv_id });
+
+        const data = res.data;
+        const list = Array.isArray(data) ? data : data ? [data] : [];
+
+        setHistory(list);
+        setExtractedData(null);
+        setActiveVersion(0);
+        setHasConfirmed(list.length > 0);
+      } catch (err) {
+        console.error("Fetch BL versions failed:", err);
+      }
+    };
+
+    fetchBVVersions();
+  }, [selectedChassis]);
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BV ${extractedData?.bv_ref_no} Rejected`)
     const body = encodeURIComponent(`
@@ -66,12 +103,8 @@ export default function BVCheck() {
     if (!pi_ids) {
       return
     }
-    const res = await api.post("/proforma_invoices/chassis", {
-      pi_ids
-    })
-    // Ensure chassis numbers are unique to avoid duplicate key warnings
-    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
-    setChassis(uniqueChassis)
+    const res = await api.get(`/pi_items/${pi_ids}`)
+    setChassis(res.data)
   }
   useEffect(() => {
     handleChassis()
@@ -339,11 +372,18 @@ export default function BVCheck() {
                 onChange={(e) => setSelectedChassis(e.target.value)}
               >
                 <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
-                {chassis.map((chassis) => (
-                  <option key={chassis} value={chassis}>
-                    {chassis}
-                  </option>
-                ))}
+                {chassis.map((item) => {
+                  const disabled = !item.booking_id || !item.vehicle_register_id || !item.si_id
+                  return (
+                    <option
+                      key={item.id}
+                      value={item.description}
+                      disabled={disabled}
+                    >
+                      {item.description}
+                    </option>
+                  )
+                })}
               </select>
             </div>
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">

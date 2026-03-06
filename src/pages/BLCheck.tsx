@@ -34,19 +34,15 @@ export default function BLCheck() {
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const [chassis, setChassis] = useState<string[]>([])
+  const [chassis, setChassis] = useState<any[]>([])
   const [selectedChassis, setSelectedChassis] = useState("");
   const handleChassis = async () => {
     const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
     if (!pi_ids) {
       return
     }
-    const res = await api.post("/proforma_invoices/chassis", {
-      pi_ids
-    })
-    // Ensure chassis numbers are unique to avoid duplicate key warnings
-    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
-    setChassis(uniqueChassis)
+    const res = await api.get(`/pi_items/${pi_ids}`)
+    setChassis(res.data)
   }
   useEffect(() => {
     handleChassis()
@@ -58,6 +54,44 @@ export default function BLCheck() {
       }
     };
   }, []);
+  // เพิ่ม useEffect หลังจาก setSelectedChassis
+  useEffect(() => {
+    if (!selectedChassis) return;
+    const selectedItem = chassis.find(item => item.description === selectedChassis)
+    if (!selectedItem || selectedItem.bl_id == null) {
+      setHistory([]);
+      setExtractedData(null);
+      setOcrData(null);
+      setActiveVersion(0);
+      setHasConfirmed(false);
+      setFile(null);
+      setFileInputKey(prev => prev + 1); // รีเซ็ต input file
+      return;
+    }
+    localStorage.setItem("bl_id", JSON.stringify(selectedItem.bl_id));
+    setFile(null);
+    setExtractedData(null);
+    setOcrData(null);
+    // ฟังก์ชันดึง BL versions ใหม่
+    const fetchBLVersions = async () => {
+      try {
+        // ส่ง request ไป backend
+        const res = await api.post("/bl-all-version", { id: selectedItem.bl_id });
+
+        const data = res.data;
+        const list = Array.isArray(data) ? data : data ? [data] : [];
+
+        setHistory(list);
+        setExtractedData(null);
+        setActiveVersion(0);
+        setHasConfirmed(list.length > 0);
+      } catch (err) {
+        console.error("Fetch BL versions failed:", err);
+      }
+    };
+
+    fetchBLVersions();
+  }, [selectedChassis]);
   const openRejectEmail = (to: string) => {
     const subject = encodeURIComponent(`BL ${extractedData?.bl_number} Rejected`)
     const body = encodeURIComponent(`
@@ -400,11 +434,18 @@ export default function BLCheck() {
                 onChange={(e) => setSelectedChassis(e.target.value)}
               >
                 <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
-                {chassis.map((chassis) => (
-                  <option key={chassis} value={chassis}>
-                    {chassis}
-                  </option>
-                ))}
+                {chassis.map((item) => {
+                  const disabled = !item.booking_id || !item.vehicle_register_id || !item.si_id
+                  return (
+                    <option
+                      key={item.id}
+                      value={item.description}
+                      disabled={disabled}
+                    >
+                      {item.description}
+                    </option>
+                  )
+                })}
               </select>
             </div>
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">

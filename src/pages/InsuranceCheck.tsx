@@ -45,6 +45,43 @@ export default function InsuranceCheck() {
     setChassis(res.data)
   }
   useEffect(() => {
+    if (!selectedChassis) return;
+    const selectedItem = chassis.find(item => item.description === selectedChassis)
+    if (!selectedItem || selectedItem.insurance_id == null) {
+      setHistory([]);
+      setExtractedData(null);
+      setOcrData(null);
+      setActiveVersion(0);
+      setHasConfirmed(false);
+      setFile(null);
+      setFileInputKey(prev => prev + 1); // รีเซ็ต input file
+      return;
+    }
+    localStorage.setItem("insurance_id", JSON.stringify(selectedItem.insurance_id));
+    setFile(null);
+    setExtractedData(null);
+    setOcrData(null);
+    // ฟังก์ชันดึง BL versions ใหม่
+    const fetchInsuranceVersions = async () => {
+      try {
+        // ส่ง request ไป backend
+        const res = await api.post("/insurance-all-version", { id: selectedItem.insurance_id });
+
+        const data = res.data;
+        const list = Array.isArray(data) ? data : data ? [data] : [];
+
+        setHistory(list);
+        setExtractedData(null);
+        setActiveVersion(0);
+        setHasConfirmed(list.length > 0);
+      } catch (err) {
+        console.error("Fetch BL versions failed:", err);
+      }
+    };
+
+    fetchInsuranceVersions();
+  }, [selectedChassis]);
+  useEffect(() => {
     handleChassis()
   }, []);
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);

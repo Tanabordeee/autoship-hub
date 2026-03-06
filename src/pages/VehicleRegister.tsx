@@ -40,23 +40,47 @@ export default function VehicleRegister() {
     navigate('/si-generation');
   };
   const [selectedChassis, setSelectedChassis] = useState<string>("");
-  const [chassis, setChassis] = useState<string[]>([])
+  const [chassis, setChassis] = useState<any[]>([])
   const handleChassis = async () => {
     const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
     if (!pi_ids) {
       return
     }
-    const res = await api.post("/proforma_invoices/chassis", {
-      pi_ids
-    })
-    // Ensure chassis numbers are unique to avoid duplicate key warnings
-    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
-    setChassis(uniqueChassis)
+    const res = await api.get(`/pi_items/${pi_ids}`)
+    setChassis(res.data)
   }
   useEffect(() => {
     handleChassis()
   }, []);
+  // เพิ่ม useEffect หลังจาก setSelectedChassis
+  useEffect(() => {
+    if (!selectedChassis) return;
+    const selectedItem = chassis.find(item => item.description === selectedChassis)
+    if (!selectedItem || selectedItem.vehicle_register_id == null) {
+      console.log(selectedItem.vehicle_register_id)
+      setExtractedData(null);
+      setOcrData(null);
+      setFile(null);
+      return;
+    }
+    localStorage.setItem("vehicle_register_id", JSON.stringify(selectedItem.vehicle_register_id));
+    setFile(null);
+    setExtractedData(null);
+    setOcrData(null);
+    const fetchVehicleRegisterVersion = async () => {
+      try {
+        // ส่ง request ไป backend
+        const res = await api.post("/get-vehicle-register", { id: selectedItem.vehicle_register_id });
 
+        const data = res.data;
+        setExtractedData(data);
+      } catch (err) {
+        console.error("Fetch BL versions failed:", err);
+      }
+    };
+
+    fetchVehicleRegisterVersion();
+  }, [selectedChassis]);
   // โหลด Vehicle Register ที่เคยยืนยันแล้วเมื่อมี vehicle_register_id ใน localStorage
   useEffect(() => {
     const raw = localStorage.getItem('vehicle_register_id');
@@ -244,11 +268,16 @@ export default function VehicleRegister() {
                 onChange={(e) => setSelectedChassis(e.target.value)}
               >
                 <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
-                {chassis.map((chassis) => (
-                  <option key={chassis} value={chassis}>
-                    {chassis}
-                  </option>
-                ))}
+                {chassis.map((item) => {
+                  return (
+                    <option
+                      key={item.id}
+                      value={item.description}
+                    >
+                      {item.description}
+                    </option>
+                  )
+                })}
               </select>
             </div>
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
