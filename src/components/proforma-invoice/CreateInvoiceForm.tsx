@@ -484,7 +484,7 @@ export function CreateInvoiceForm({
                 removeProduct={removeProduct}
             />
 
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={isDuplicate}>
                 Create Pro-forma Invoice
             </Button>
         </form>
