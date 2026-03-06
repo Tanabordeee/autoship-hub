@@ -34,19 +34,15 @@ export default function InsuranceCheck() {
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
-  const [chassis, setChassis] = useState<string[]>([])
+  const [chassis, setChassis] = useState<any[]>([])
   const [selectedChassis, setSelectedChassis] = useState("");
   const handleChassis = async () => {
     const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
     if (!pi_ids) {
       return
     }
-    const res = await api.post("/proforma_invoices/chassis", {
-      pi_ids
-    })
-    // Ensure chassis numbers are unique to avoid duplicate key warnings
-    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
-    setChassis(uniqueChassis)
+    const res = await api.get(`/pi_items/${pi_ids}`)
+    setChassis(res.data)
   }
   useEffect(() => {
     handleChassis()
@@ -390,11 +386,19 @@ PAP Team
                 onChange={(e) => setSelectedChassis(e.target.value)}
               >
                 <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
-                {chassis.map((chassis) => (
-                  <option key={chassis} value={chassis}>
-                    {chassis}
-                  </option>
-                ))}
+                {chassis.map((item) => {
+                  const disabled = !item.booking_id || !item.vehicle_register_id || !item.si_id || !item.bl_id || !item.bv_id
+
+                  return (
+                    <option
+                      key={item.id}
+                      value={item.description}
+                      disabled={disabled}
+                    >
+                      {item.description}
+                    </option>
+                  )
+                })}
               </select>
             </div>
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">

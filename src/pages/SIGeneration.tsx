@@ -19,7 +19,7 @@ export default function SIGeneration() {
   const { setActiveProcess } = useProcess();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [chassis, setChassis] = useState<string[]>([])
+  const [chassis, setChassis] = useState<any[]>([])
   const handleNext = async () => {
     try {
       await api.post("/confirm_si", {
@@ -72,12 +72,8 @@ export default function SIGeneration() {
     if (!pi_ids) {
       return
     }
-    const res = await api.post("/proforma_invoices/chassis", {
-      pi_ids
-    })
-    // Ensure chassis numbers are unique to avoid duplicate key warnings
-    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
-    setChassis(uniqueChassis)
+    const res = await api.get(`/pi_items/${pi_ids}`)
+    setChassis(res.data)
   }
   useEffect(() => {
     handleChassis()
@@ -210,16 +206,31 @@ export default function SIGeneration() {
           <Label htmlFor="chassis-select">{lang === "th" ? "เลือก Chassis" : "Select Chassis"}</Label>
           <select
             id="chassis-select"
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             value={selectedChassis}
             onChange={(e) => setSelectedChassis(e.target.value)}
           >
-            <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
-            {chassis.map((chassis) => (
-              <option key={chassis} value={chassis}>
-                {chassis}
-              </option>
-            ))}
+            <option value="">
+              {lang === "th"
+                ? "-- กรุณาเลือก Chassis --"
+                : "-- Please Select Chassis --"}
+            </option>
+
+            {chassis.map((item) => {
+              const disabled =
+                !item.booking_id || !item.vehicle_register_id
+
+              return (
+                <option
+                  key={item.id}
+                  value={item.description}
+                  disabled={disabled}
+                >
+                  {item.description}
+                  {disabled ? " ( รอ booking หรือ vehicle )" : ""}
+                </option>
+              )
+            })}
           </select>
         </div>
         <Card>
