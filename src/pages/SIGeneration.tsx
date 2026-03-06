@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { toWords } from "number-to-words"
 import api from "@/lib/axios";
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
+import ChassisStatus from '@/components/ChassisStatus';
 export default function SIGeneration() {
   const { lang } = useChangeLanguage();
   const { user } = useAuth();
@@ -198,9 +199,12 @@ export default function SIGeneration() {
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">SI Generation</h1>
-          <p className="text-muted-foreground">{lang === "th" ? "สร้างใบ Shipping Instructions" : "Generate Shipping Instructions from transaction data"} </p>
+        <div className='flex justify-between'>
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">SI Generation</h1>
+            <p className="text-muted-foreground">{lang === "th" ? "สร้างใบ Shipping Instructions" : "Generate Shipping Instructions from transaction data"} </p>
+          </div>
+          <ChassisStatus piId={JSON.parse(localStorage.getItem("proforma_id") || "")} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="chassis-select">{lang === "th" ? "เลือก Chassis" : "Select Chassis"}</Label>

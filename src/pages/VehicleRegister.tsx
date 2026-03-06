@@ -13,6 +13,7 @@ import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import api from '@/lib/axios';
 import Swal from 'sweetalert2';
 import EditableField from '@/components/lc-check/Editable';
+import ChassisStatus from '@/components/ChassisStatus';
 export default function VehicleRegister() {
   const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
@@ -221,11 +222,13 @@ export default function VehicleRegister() {
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Vehicle Registration</h1>
-          <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสาร Vehicle Registration" : "Extract information from vehicle registration documents"}</p>
+        <div className='flex justify-between'>
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Vehicle Registration</h1>
+            <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสาร Vehicle Registration" : "Extract information from vehicle registration documents"}</p>
+          </div>
+          <ChassisStatus piId={JSON.parse(localStorage.getItem("proforma_id") || "")} />
         </div>
-
         <Card>
           <CardHeader>
             <CardTitle>{lang === "th" ? "อัปโหลดเอกสาร Vehicle Registration" : "Upload Vehicle Registration"}</CardTitle>

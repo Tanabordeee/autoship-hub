@@ -14,6 +14,7 @@ import api from '@/lib/axios';
 import { Textarea } from '@/components/ui/textarea';
 import Swal from 'sweetalert2';
 import EditableField from '@/components/lc-check/Editable';
+import ChassisStatus from '@/components/ChassisStatus';
 export default function BLCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BLType | null>(null);
@@ -377,9 +378,12 @@ export default function BLCheck() {
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">BL Check</h1>
-          <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสาร BL" : "Upload and verify BL documents"}</p>
+        <div className='flex justify-between'>
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">BL Check</h1>
+            <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสาร BL" : "Upload and verify BL documents"}</p>
+          </div>
+          <ChassisStatus piId={JSON.parse(localStorage.getItem("proforma_id") || "")} />
         </div>
         <Card>
           <CardHeader>

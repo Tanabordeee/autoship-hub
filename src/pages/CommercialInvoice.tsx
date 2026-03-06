@@ -11,6 +11,7 @@ import { useState, useRef, useEffect } from 'react';
 import api from '@/lib/axios';
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import Swal from 'sweetalert2';
+import ChassisStatus from '@/components/ChassisStatus';
 export default function CommercialInvoice() {
   const { lang } = useChangeLanguage();
   const { setActiveProcess } = useProcess();
@@ -178,10 +179,12 @@ export default function CommercialInvoice() {
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Commercial Invoice</h1>
-          <p className="text-muted-foreground">{lang === "th" ? "สร้าง Commercial Invoice จากข้อมูลธุรกรรม" : "Generate Commercial Invoice from transaction data"}</p>
-
+        <div className='flex justify-between'>
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Commercial Invoice</h1>
+            <p className="text-muted-foreground">{lang === "th" ? "สร้าง Commercial Invoice จากข้อมูลธุรกรรม" : "Generate Commercial Invoice from transaction data"}</p>
+          </div>
+          <ChassisStatus piId={JSON.parse(localStorage.getItem("proforma_id") || "")} />
         </div>
         <Card>
           <CardHeader>

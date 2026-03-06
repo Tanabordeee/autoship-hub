@@ -15,6 +15,7 @@ import api from '@/lib/axios';
 import { Loader2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import EditableField from '@/components/lc-check/Editable';
+import ChassisStatus from '@/components/ChassisStatus';
 export default function BVCheck() {
   const [file, setFile] = useState<File | null>(null);
   const [extractedData, setExtractedData] = useState<BVType | null>(null);
@@ -316,11 +317,13 @@ export default function BVCheck() {
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">BV Check</h1>
-          <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสาร BV" : "Upload and verify BV documents"}</p>
+        <div className='flex justify-between'>
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">BV Check</h1>
+            <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสาร BV" : "Upload and verify BV documents"}</p>
+          </div>
+          <ChassisStatus piId={JSON.parse(localStorage.getItem("proforma_id") || "")} />
         </div>
-
         <Card>
           <CardHeader>
             <CardTitle>{lang === "th" ? "อัปโหลดเอกสาร BV" : "Upload BV Document"}</CardTitle>

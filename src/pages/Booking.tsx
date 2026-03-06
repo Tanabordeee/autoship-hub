@@ -14,6 +14,7 @@ import api from '@/lib/axios';
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import Swal from 'sweetalert2';
 import EditableField from '@/components/lc-check/Editable';
+import ChassisStatus from '@/components/ChassisStatus';
 export default function Booking() {
   const [chassis, setChassis] = useState<string[]>([]);
   const [file, setFile] = useState<File | null>(null);
@@ -223,11 +224,13 @@ export default function Booking() {
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Container Booking</h1>
-          <p className="text-muted-foreground">{lang === "th" ? "อัพโหลดและประมวลผลเอกสารการจองตู้คอนเทนเนอร์" : "Upload and process booking documents"}</p>
+        <div className='flex justify-between'>
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Container Booking</h1>
+            <p className="text-muted-foreground">{lang === "th" ? "อัพโหลดและประมวลผลเอกสารการจองตู้คอนเทนเนอร์" : "Upload and process booking documents"}</p>
+          </div>
+          <ChassisStatus piId={JSON.parse(localStorage.getItem("proforma_id") || "")} />
         </div>
-
         <Card>
           <CardHeader>
             <CardTitle>{lang === "th" ? "อัพโหลดไฟล์เอกสารการจองตู้คอนเทนเนอร์" : "Upload Booking Document"}</CardTitle>
