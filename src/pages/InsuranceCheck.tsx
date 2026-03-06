@@ -33,8 +33,24 @@ export default function InsuranceCheck() {
   const [ocrLoading, setocrLoading] = useState(false);
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
+  const [chassis, setChassis] = useState<string[]>([])
+  const [selectedChassis, setSelectedChassis] = useState("");
+  const handleChassis = async () => {
+    const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
+    if (!pi_ids) {
+      return
+    }
+    const res = await api.post("/proforma_invoices/chassis", {
+      pi_ids
+    })
+    // Ensure chassis numbers are unique to avoid duplicate key warnings
+    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
+    setChassis(uniqueChassis)
+  }
+  useEffect(() => {
+    handleChassis()
+  }, []);
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
-
   useEffect(() => {
     return () => {
       if (pollingIntervalRef.current) {
@@ -78,6 +94,7 @@ PAP Team
         ...extractedData,
         transaction_id: parseInt(transaction_id || "0"),
         version_insurance: activeVersion,
+        chassis_no: selectedChassis
       });
       localStorage.setItem("insurance_id", res.data.id);
       if (status === "confirm") {
@@ -361,6 +378,22 @@ PAP Team
             <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อตรวจสอบกับฐานข้อมูล" : "Upload a PDF file to verify against database records"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="chassis-select">{lang === "th" ? "เลือก Chassis" : "Select Chassis"}</Label>
+              <select
+                id="chassis-select"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedChassis}
+                onChange={(e) => setSelectedChassis(e.target.value)}
+              >
+                <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
+                {chassis.map((chassis) => (
+                  <option key={chassis} value={chassis}>
+                    {chassis}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
               <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <div className="space-y-2">
@@ -369,6 +402,7 @@ PAP Team
                   <span className="text-muted-foreground"> or drag and drop</span>
                 </Label>
                 <Input
+                  disabled={!selectedChassis}
                   key={fileInputKey}
                   id="insurance-file"
                   type="file"

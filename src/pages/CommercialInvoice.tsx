@@ -23,7 +23,23 @@ export default function CommercialInvoice() {
   const [loading, setLoading] = useState(false);
   const pdfPollingRef = useRef<NodeJS.Timeout | null>(null);
   const excelPollingRef = useRef<NodeJS.Timeout | null>(null);
-
+  const [chassis, setChassis] = useState<string[]>([])
+  const [selectedChassis, setSelectedChassis] = useState("");
+  const handleChassis = async () => {
+    const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
+    if (!pi_ids) {
+      return
+    }
+    const res = await api.post("/proforma_invoices/chassis", {
+      pi_ids
+    })
+    // Ensure chassis numbers are unique to avoid duplicate key warnings
+    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
+    setChassis(uniqueChassis)
+  }
+  useEffect(() => {
+    handleChassis()
+  }, []);
   useEffect(() => {
     return () => {
       if (pdfPollingRef.current) clearInterval(pdfPollingRef.current);
@@ -35,7 +51,8 @@ export default function CommercialInvoice() {
       const res = await api.post("/confirm_commercial_invoice", {
         transaction_id: localStorage.getItem("transaction_id"),
         director,
-        bank
+        bank,
+        chassis_no: selectedChassis
       })
       localStorage.setItem("commercial_invoice_id", res.data.id);
       if (res.status === 200) {
@@ -53,67 +70,66 @@ export default function CommercialInvoice() {
   };
   const pollStatus = async (jobId: string, type: 'pdf' | 'excel') => {
     try {
+
       const res = await api.get(`/commercial-invoice-status/${jobId}`);
-      const { status, result, error } = res.data;
+      const { status, result } = res.data;
 
       if (status === "completed") {
-        if (type === 'pdf') {
-          if (pdfPollingRef.current) clearInterval(pdfPollingRef.current);
-          pdfPollingRef.current = null;
 
-          // Result should have output_path, but original code expects blob from /commercial_invoice
-          // Wait, the backend process_commercial_invoice_generation saves the file.
-          // How does the frontend get the blob now?
-          // Usually, the 'result' would contain the file content or a URL to download.
-          // In this backend, it seems result is not yet defined in process_commercial_invoice_generation?
-          // Let's re-check the backend service.
+        const filePath = result?.output_path
 
-          // Actually, if it's completed, I should probably trigger a download or show the PDF.
-          // FOR NOW, I will assume the result contains enough info or I'll need a download endpoint.
-          // Backend commercial_invoice.py doesn't have a download endpoint, it returns FileResponse in some places but not here.
-          // Wait, the original code used responseType: 'blob'.
+        if (type === "pdf" && filePath) {
 
-          // IF the backend only returns status, I might need to fetch the file after completion.
-          // But looking at the backend code:
-          // process_commercial_invoice_generation(job_id, payload, user_id)
-          // It calls ExtractionJobRepo.update(db, job_id, {"status": "completed", "result": {"output_path": file_path}})
+          const file = await api.get("/download-file", {
+            params: { path: filePath },
+            responseType: "blob"
+          })
 
-          // I'll need to fetch the file from the server.
-          // Since there is no explicit download endpoint in the router, I'll assume the status endpoint might provide a way or I'll just use the existing one if it were to return the file.
-          // actually, I'll check if I can add a download endpoint or if one exists.
-        } else {
-          if (excelPollingRef.current) clearInterval(excelPollingRef.current);
-          excelPollingRef.current = null;
+          const url = URL.createObjectURL(file.data)
+
+          setPdfUrl(url)   // ⭐ สำคัญ
+          const a = document.createElement("a")
+          a.href = url
+          a.download = "commercial_invoice.pdf"
+          a.click()
+          if (pdfPollingRef.current) {
+            clearInterval(pdfPollingRef.current)
+            pdfPollingRef.current = null
+          }
+
+        }
+
+        if (type === "excel" && filePath) {
+
+          const file = await api.get("/download-file", {
+            params: { path: filePath },
+            responseType: "blob"
+          })
+
+          const url = window.URL.createObjectURL(file.data)
+
+          const a = document.createElement("a")
+          a.href = url
+          a.download = "commercial_invoice.xlsx"
+          a.click()
+
+          if (excelPollingRef.current) {
+            clearInterval(excelPollingRef.current)
+            excelPollingRef.current = null
+          }
         }
 
         if (!pdfPollingRef.current && !excelPollingRef.current) {
-          setLoading(false);
-          SetCommercialInvoice(true);
-          Swal.fire({
-            icon: 'success',
-            title: 'Generated',
-            text: 'Commercial Invoice files have been generated successfully!',
-          });
+          setLoading(false)
+          SetCommercialInvoice(true)
         }
-      } else if (status === "failed") {
-        if (type === 'pdf') {
-          if (pdfPollingRef.current) clearInterval(pdfPollingRef.current);
-          pdfPollingRef.current = null;
-        } else {
-          if (excelPollingRef.current) clearInterval(excelPollingRef.current);
-          excelPollingRef.current = null;
-        }
-        setLoading(false);
-        Swal.fire({
-          icon: 'error',
-          title: 'Generation Failed',
-          text: error || `Failed to generate ${type}`,
-        });
+
       }
+
     } catch (err) {
-      console.error("Polling error:", err);
+      console.error(err)
     }
-  };
+  }
 
   const createCommercialInvoice = async () => {
     const lc_id = localStorage.getItem("lc_id");
@@ -131,7 +147,8 @@ export default function CommercialInvoice() {
       si_id: parseInt(si_id || "0"),
       bv_id: parseInt(bv_id || "0"),
       transaction_id: parseInt(transaction_id || "0"),
-      booking_id: parseInt(booking_id || "0")
+      booking_id: parseInt(booking_id || "0"),
+      chassis_no: selectedChassis,
     };
 
     try {
@@ -170,6 +187,22 @@ export default function CommercialInvoice() {
           <CardHeader>
             <CardTitle>{lang === "th" ? "สร้าง Commercial Invoice" : "Generate Commercial Invoice"}</CardTitle>
             <br />
+            <div className="space-y-2">
+              <Label htmlFor="chassis-select">{lang === "th" ? "เลือก Chassis" : "Select Chassis"}</Label>
+              <select
+                id="chassis-select"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedChassis}
+                onChange={(e) => setSelectedChassis(e.target.value)}
+              >
+                <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
+                {chassis.map((chassis) => (
+                  <option key={chassis} value={chassis}>
+                    {chassis}
+                  </option>
+                ))}
+              </select>
+            </div>
             <p className='text-sm font-bold'>{lang === "th" ? "ชื่อ Director" : "Director Name"}</p>
             <Input placeholder="ใส่ชื่อ Director" value={director} onChange={(e) => setDirector(e.target.value)} />
             <p className='text-sm font-bold'>{lang === "th" ? "ชื่อธนาคาร" : "Bank Name"}</p>
@@ -195,7 +228,7 @@ export default function CommercialInvoice() {
                 <p className="font-medium">Ready for Commercial Invoice generation</p>
               </div>
             )}
-            <Button className="w-full" disabled={!director || !bank} onClick={createCommercialInvoice}>
+            <Button className="w-full" disabled={!director || !bank || !selectedChassis} onClick={createCommercialInvoice}>
               {lang === "th" ? "สร้าง Commercial Invoice" : "Generate Commercial Invoice"}
             </Button>
             <Button className='w-full' onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>

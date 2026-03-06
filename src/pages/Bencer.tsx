@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useProcess } from '@/contexts/ProcessContext';
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import api from '@/lib/axios';
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
 import Swal from 'sweetalert2';
@@ -22,7 +22,23 @@ export default function Bencer() {
   const [loading, setLoading] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [scale, setScale] = useState(1.0);
-
+  const [chassis, setChassis] = useState<string[]>([])
+  const [selectedChassis, setSelectedChassis] = useState("");
+  const handleChassis = async () => {
+    const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
+    if (!pi_ids) {
+      return
+    }
+    const res = await api.post("/proforma_invoices/chassis", {
+      pi_ids
+    })
+    // Ensure chassis numbers are unique to avoid duplicate key warnings
+    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
+    setChassis(uniqueChassis)
+  }
+  useEffect(() => {
+    handleChassis()
+  }, []);
   const handleNext = async () => {
     try {
       const res = await api.post("/confirm_bencer", {
@@ -60,7 +76,8 @@ export default function Bencer() {
         transaction_id,
         commercial_invoice_id,
         date,
-        director
+        director,
+        chassis_no: selectedChassis
       }, {
         responseType: 'blob',
       })
@@ -104,6 +121,22 @@ export default function Bencer() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
+              <Label htmlFor="chassis-select">{lang === "th" ? "เลือก Chassis" : "Select Chassis"}</Label>
+              <select
+                id="chassis-select"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedChassis}
+                onChange={(e) => setSelectedChassis(e.target.value)}
+              >
+                <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
+                {chassis.map((chassis) => (
+                  <option key={chassis} value={chassis}>
+                    {chassis}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="date">DATE</Label>
               <Input id="date" value={date} onChange={(e) => setDate(e.target.value)} type="date" />
             </div>
@@ -137,7 +170,7 @@ export default function Bencer() {
               )
             )}
 
-            <Button className="w-full" disabled={!date || !director || loading} onClick={createBencer}>
+            <Button className="w-full" disabled={!date || !director || loading || !selectedChassis} onClick={createBencer}>
               {lang === "th" ? "สร้าง Bencer" : "Generate Bencer"}
             </Button>
             <Button className='w-full' disabled={!bencer_document || loading} onClick={handleNext}>{lang === "th" ? "ยืนยัน" : "Confirm"}</Button>

@@ -33,7 +33,23 @@ export default function BLCheck() {
   const [fieldSearch, setFieldSearch] = useState<string | null>(null);
   const [markAllCorrectTrigger, setMarkAllCorrectTrigger] = useState(0);
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
-
+  const [chassis, setChassis] = useState<string[]>([])
+  const [selectedChassis, setSelectedChassis] = useState("");
+  const handleChassis = async () => {
+    const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
+    if (!pi_ids) {
+      return
+    }
+    const res = await api.post("/proforma_invoices/chassis", {
+      pi_ids
+    })
+    // Ensure chassis numbers are unique to avoid duplicate key warnings
+    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
+    setChassis(uniqueChassis)
+  }
+  useEffect(() => {
+    handleChassis()
+  }, []);
   useEffect(() => {
     return () => {
       if (pollingIntervalRef.current) {
@@ -84,7 +100,8 @@ export default function BLCheck() {
         seal_no: extractedData?.seal_no,
         size_no: extractedData?.size_no,
         version_bl: activeVersion,
-        action_status: status // Optional: if backend needs to know it was a rejection
+        action_status: status,// Optional: if backend needs to know it was a rejection
+        chassis: selectedChassis
       })
       localStorage.setItem("bl_id", res.data.id);
       if (status === "confirm") {
@@ -364,13 +381,28 @@ export default function BLCheck() {
           <h1 className="text-2xl font-bold text-foreground">BL Check</h1>
           <p className="text-muted-foreground">{lang === "th" ? "อัปโหลดและตรวจสอบเอกสาร BL" : "Upload and verify BL documents"}</p>
         </div>
-
         <Card>
           <CardHeader>
             <CardTitle>{lang === "th" ? "อัปโหลดเอกสาร BL" : "Upload BL Document"}</CardTitle>
             <CardDescription>{lang === "th" ? "อัปโหลดไฟล์ PDF เพื่อตรวจสอบกับฐานข้อมูล" : "Upload a PDF file to verify against database records"}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="chassis-select">{lang === "th" ? "เลือก Chassis" : "Select Chassis"}</Label>
+              <select
+                id="chassis-select"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedChassis}
+                onChange={(e) => setSelectedChassis(e.target.value)}
+              >
+                <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
+                {chassis.map((chassis) => (
+                  <option key={chassis} value={chassis}>
+                    {chassis}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
               <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <div className="space-y-2">
@@ -379,6 +411,7 @@ export default function BLCheck() {
                   <span className="text-muted-foreground"> or drag and drop</span>
                 </Label>
                 <Input
+                  disabled={!selectedChassis}
                   key={fileInputKey}
                   id="bl-file"
                   type="file"

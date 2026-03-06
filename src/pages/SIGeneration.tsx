@@ -8,7 +8,7 @@ import { useChangeLanguage } from '@/contexts/ChangeLanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProcess } from '@/contexts/ProcessContext';
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toWords } from "number-to-words"
 import api from "@/lib/axios";
 import PDFScopeViewer from '@/components/lc-check/PDFScopeViewer';
@@ -18,6 +18,7 @@ export default function SIGeneration() {
   const { setActiveProcess } = useProcess();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [chassis, setChassis] = useState<string[]>([])
   const handleNext = async () => {
     try {
       await api.post("/confirm_si", {
@@ -65,7 +66,21 @@ export default function SIGeneration() {
     setImagePreview(null);
     setImageBase64(null);
   };
-
+  const handleChassis = async () => {
+    const pi_ids = JSON.parse(localStorage.getItem("proforma_id") || "")
+    if (!pi_ids) {
+      return
+    }
+    const res = await api.post("/proforma_invoices/chassis", {
+      pi_ids
+    })
+    // Ensure chassis numbers are unique to avoid duplicate key warnings
+    const uniqueChassis = Array.isArray(res.data) ? Array.from(new Set(res.data as string[])) : [];
+    setChassis(uniqueChassis)
+  }
+  useEffect(() => {
+    handleChassis()
+  }, []);
   const create_si = async () => {
     try {
       const getLocalStorageId = (key: string): number | null => {
@@ -103,6 +118,7 @@ export default function SIGeneration() {
         vehicle_register_id,
         booking_id,
         transaction_id,
+        chassis_no: selectedChassis,
         output_path: "E:\\job\\autoship-hub-server\\app\\pdf"
       }, {
         responseType: 'blob'
@@ -133,6 +149,7 @@ export default function SIGeneration() {
         vehicle_register_id,
         booking_id,
         transaction_id,
+        chassis_no: selectedChassis,
         output_path: "E:\\job\\autoship-hub-server\\app\\pdf"
       }, {
         responseType: 'blob'
@@ -167,6 +184,7 @@ export default function SIGeneration() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [selectedChassis, setSelectedChassis] = useState("");
   const isFormValid =
     gross_weight.trim() !== '' &&
     measurements.trim() !== '' &&
@@ -175,6 +193,7 @@ export default function SIGeneration() {
     number_of_original_bs > 0 &&
     no_of_packages.trim() !== '' &&
     seal_no.trim() !== '' &&
+    selectedChassis !== '' &&
     imageFile !== null;
   return (
     <AppLayout allowedRoles={['employee', 'admin']}>
@@ -183,7 +202,22 @@ export default function SIGeneration() {
           <h1 className="text-2xl font-bold text-foreground">SI Generation</h1>
           <p className="text-muted-foreground">{lang === "th" ? "สร้างใบ Shipping Instructions" : "Generate Shipping Instructions from transaction data"} </p>
         </div>
-
+        <div className="space-y-2">
+          <Label htmlFor="chassis-select">{lang === "th" ? "เลือก Chassis" : "Select Chassis"}</Label>
+          <select
+            id="chassis-select"
+            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            value={selectedChassis}
+            onChange={(e) => setSelectedChassis(e.target.value)}
+          >
+            <option value="">{lang === "th" ? "-- กรุณาเลือก Chassis --" : "-- Please Select Chassis --"}</option>
+            {chassis.map((chassis) => (
+              <option key={chassis} value={chassis}>
+                {chassis}
+              </option>
+            ))}
+          </select>
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>{lang === "th" ? "สร้างใบ SI DOCUMENT" : "Generate Shipping Instructions"}</CardTitle>
