@@ -494,7 +494,7 @@ export default function LCCheck() {
               className='w-full'
               disabled={isHistory || loading || hasConfirmed}
             >
-              {loading ? <Spinner /> : (lang === "th" ? "ยืนยัน" : "Confirm")}
+              {loading ? <Spinner /> : (lang === "th" ? "บันทึกลงฐานข้อมูล" : "Save to database")}
             </Button>
 
             <div className="flex items-center gap-2 bg-accent/50 justify-between rounded-lg">
