@@ -428,7 +428,7 @@ export default function LCCheck() {
                   </CardHeader>
                   <CardContent className="p-0 flex-1 min-h-[600px] flex flex-col relative overflow-hidden">
                     {ocrLoading && (
-                      <div className="flex items-center justify-center h-[600px] bg-muted rounded-md text-muted-foreground transition-all duration-300">
+                      <div className="transition-all duration-300">
                         {lang === "th" ? "กำลังโหลด" : "Loading"}
                       </div>
                     )}
