@@ -427,6 +427,11 @@ export default function LCCheck() {
                     <CardTitle>ORIGINAL LC {activeVersion === history.length ? `(Current V${activeVersion + 1})` : `(V${activeVersion + 1})`}</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 flex-1 min-h-[600px] flex flex-col relative overflow-hidden">
+                    {ocrLoading && (
+                      <div className="flex items-center justify-center h-[600px] bg-muted rounded-md text-muted-foreground transition-all duration-300">
+                        {lang === "th" ? "กำลังโหลด" : "Loading"}
+                      </div>
+                    )}
                     {currentVersionData?.pdf_url || file ? (
                       <PDFScopeViewer
                         pdfFile={file}
