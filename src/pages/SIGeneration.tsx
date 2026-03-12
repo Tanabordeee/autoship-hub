@@ -20,6 +20,7 @@ export default function SIGeneration() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [chassis, setChassis] = useState<any[]>([])
+  const [container_no, SetContainerNo] = useState("");
   const handleNext = async () => {
     try {
       await api.post("/confirm_si", {
@@ -116,7 +117,8 @@ export default function SIGeneration() {
         booking_id,
         transaction_id,
         chassis_no: selectedChassis,
-        output_path: "E:\\job\\autoship-hub-server\\app\\pdf"
+        output_path: "E:\\job\\autoship-hub-server\\app\\pdf",
+        container_no
       }, {
         responseType: 'blob'
       });
@@ -147,7 +149,8 @@ export default function SIGeneration() {
         booking_id,
         transaction_id,
         chassis_no: selectedChassis,
-        output_path: "E:\\job\\autoship-hub-server\\app\\pdf"
+        output_path: "E:\\job\\autoship-hub-server\\app\\pdf",
+        container_no
       }, {
         responseType: 'blob'
       });
@@ -267,6 +270,10 @@ export default function SIGeneration() {
               <div className="flex flex-col gap-2">
                 <Label htmlFor="seal_no">Seal No</Label>
                 <Input id="seal_no" value={seal_no} className='w-[100%]' type="text" placeholder="Enter Seal No" onChange={(e) => Setseal_no(e.target.value)} />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="container_no">Container No</Label>
+                <Input id="container_no" value={container_no} className='w-[100%]' type="text" placeholder="Enter Container No" onChange={(e) => SetContainerNo(e.target.value)} />
               </div>
             </div>
 
