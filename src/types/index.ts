@@ -354,6 +354,7 @@ export interface BVType{
   bv_ref_no:string;
   lc_id?:string;
   version_bv:number;
+  chassis_no:string;
   bv_mismatch_pages: bv_mismatch[];
 }
 

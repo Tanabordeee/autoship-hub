@@ -83,7 +83,7 @@ export default function BLCheck() {
 
         setHistory(list);
         setExtractedData(null);
-        setActiveVersion(0);
+        setActiveVersion(list.length > 0 ? list.length - 1 : 0);
         setHasConfirmed(list.length > 0);
       } catch (err) {
         console.error("Fetch BL versions failed:", err);
@@ -252,7 +252,7 @@ export default function BLCheck() {
         if (list.length > 0) {
           setHistory(list);
           setExtractedData(null);
-          setActiveVersion(0);
+          setActiveVersion(list.length - 1);
           setHasConfirmed(true);
           return api.post("/get-check-bl", {
             pi_id: getLocalStorageId("proforma_id"),
@@ -484,25 +484,35 @@ export default function BLCheck() {
               <div className='flex gap-5 justify-between items-stretch'>
                 <div className="w-[80%] min-w-0 max-h-[95vh] overflow-y-auto">
                   {/* Version Tabs */}
-                  {(history.length > 0) && (
+                  {(history.length > 0 || extractedData) && (
                     <div className="flex gap-2 mb-4">
-                      {history.map((_, idx) => (
+                      {history.map((_, idx) => {
+                        const isLatestInHistory = idx === history.length - 1;
+                        const label = (isLatestInHistory && !extractedData)
+                          ? `Current (V${idx + 1})`
+                          : `Version ${idx + 1}`;
+
+                        return (
+                          <Button
+                            key={idx}
+                            variant={idx === activeVersion ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setActiveVersion(idx)}
+                          >
+                            {label}
+                          </Button>
+                        );
+                      })}
+
+                      {extractedData && (
                         <Button
-                          key={idx}
-                          variant={idx === activeVersion ? "default" : "outline"}
+                          variant={activeVersion === history.length ? "default" : "outline"}
                           size="sm"
-                          onClick={() => setActiveVersion(idx)}
+                          onClick={() => setActiveVersion(history.length)}
                         >
-                          Version {idx + 1}
+                          Current (V{history.length + 1})
                         </Button>
-                      ))}
-                      <Button
-                        variant={activeVersion === history.length ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setActiveVersion(history.length)}
-                      >
-                        Current (V{history.length + 1})
-                      </Button>
+                      )}
                     </div>
                   )}
 

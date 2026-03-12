@@ -73,7 +73,7 @@ export default function BVCheck() {
 
         setHistory(list);
         setExtractedData(null);
-        setActiveVersion(0);
+        setActiveVersion(list.length > 0 ? list.length - 1 : 0);
         setHasConfirmed(list.length > 0);
       } catch (err) {
         console.error("Fetch BL versions failed:", err);
@@ -125,7 +125,7 @@ export default function BVCheck() {
         if (list.length > 0) {
           setHistory(list);
           setExtractedData(null);
-          setActiveVersion(0);
+          setActiveVersion(list.length - 1);
           setHasConfirmed(true);
           return api.post("/check-bv", { chassis: selectedChassis || '' });
         }
@@ -419,25 +419,35 @@ export default function BVCheck() {
               <div className='flex gap-5 justify-between items-stretch'>
                 <div className="w-full max-h-[95vh] overflow-y-auto">
                   {/* Version Tabs */}
-                  {(history.length > 0) && (
+                  {(history.length > 0 || extractedData) && (
                     <div className="flex gap-2 mb-4">
-                      {history.map((_, idx) => (
+                      {history.map((_, idx) => {
+                        const isLatestInHistory = idx === history.length - 1;
+                        const label = (isLatestInHistory && !extractedData)
+                          ? `Current (V${idx + 1})`
+                          : `Version ${idx + 1}`;
+
+                        return (
+                          <Button
+                            key={idx}
+                            variant={idx === activeVersion ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setActiveVersion(idx)}
+                          >
+                            {label}
+                          </Button>
+                        );
+                      })}
+
+                      {extractedData && (
                         <Button
-                          key={idx}
-                          variant={idx === activeVersion ? "default" : "outline"}
+                          variant={activeVersion === history.length ? "default" : "outline"}
                           size="sm"
-                          onClick={() => setActiveVersion(idx)}
+                          onClick={() => setActiveVersion(history.length)}
                         >
-                          Version {idx + 1}
+                          Current (V{history.length + 1})
                         </Button>
-                      ))}
-                      <Button
-                        variant={activeVersion === history.length ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setActiveVersion(history.length)}
-                      >
-                        Current (V{history.length + 1})
-                      </Button>
+                      )}
                     </div>
                   )}
 
@@ -638,6 +648,15 @@ export default function BVCheck() {
                           label='LC NO'
                           value={currentVersionData.lc_no}
                           onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, lc_no: value })}
+                          onFocusSearch={(value) => setFieldSearch(value)}
+                          markAllCorrectTrigger={markAllCorrectTrigger}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <EditableField
+                          label='CHASSIS NO'
+                          value={currentVersionData.chassis_no}
+                          onChange={(value) => !isHistory && setExtractedData({ ...currentVersionData, chassis_no: value })}
                           onFocusSearch={(value) => setFieldSearch(value)}
                           markAllCorrectTrigger={markAllCorrectTrigger}
                         />
